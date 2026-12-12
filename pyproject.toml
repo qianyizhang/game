@@ -6,6 +6,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+  "repo-kit==0.1.0",
   "ruff==0.17.1",
   "mypy==2.4.0",
   "fake-bpy-module-5.2==20260730",
@@ -36,3 +37,6 @@ select = ["E", "F", "I", "B", "UP"]
 python_version = "3.12"
 strict = true
 files = ["packages/dcc-workbench/blender", "packages/dcc-workbench/subjects/canid/authoring", "packages/dcc-workbench/subjects/boar/authoring", "packages/dcc-workbench/subjects/raven/authoring", "packages/dcc-workbench/subjects/otter/authoring", "packages/dcc-workbench/subjects/night-passage/authoring"]
+
+[tool.uv.sources]
+repo-kit = { path = "tools/vendor/repo_kit-0.1.0-py3-none-any.whl" }

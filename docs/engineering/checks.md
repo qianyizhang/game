@@ -23,6 +23,10 @@ port 4178 development session separate.
 
 [SVG Pose Lab](../../packages/svg-pose-lab/README.md) uses `npm run test:svg-lab` for path geometry and `npm run test:browser:svg-lab` for the offline editor journey. Root `npm run check` includes the path tests; safety-core CI and the local changed-scope runner include both. The browser command builds and opens the single HTML file without a dev server.
 
+## Advisory file growth
+
+Run `uv run --locked repo-kit check sizes` from the root. Add `--base main` for a branch comparison. Warnings are advisory. The Python dev group pins repo-kit 0.1.0 from `qianyizhang/repo-kit@54cb94f`. The [local wheel](../../tools/vendor/repo_kit-0.1.0-py3-none-any.whl) and its hash in `uv.lock` keep the check available offline.
+
 ## Gate selection
 
 Choose local checks by affected behavior and dependency risk, not change size alone.
