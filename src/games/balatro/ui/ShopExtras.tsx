@@ -1,12 +1,54 @@
+import { useId } from 'react';
 import { PACK_BY_ID, VOUCHER_BY_ID, TAGS } from '../content/shop';
 import { JOKER_BY_ID } from '../content/jokers';
 import { CONSUMABLE_BY_ID } from '../content/consumables';
 import { HANDS } from '../domain/poker';
+import { JOKER_LIMIT, spendingPreview } from '../domain/game';
 import type { Command, RunState } from '../domain/types';
 import { PlayingCard } from './Card';
 import { ShopArt } from './ShopArt';
 import { JokerArt, ConsumableArt } from './Artwork';
 type Props = { run: RunState; dispatch: (command: Command) => boolean };
+
+export function SpendButton({
+  run,
+  dispatch,
+  command,
+  price,
+  label,
+  full,
+}: Props & {
+  command: Extract<Command, { type: 'buy' | 'buyVoucher' | 'buyPack' | 'reroll' }>;
+  price: number;
+  label: string;
+  full?: 'joker' | 'consumable';
+}) {
+  const id = useId();
+  const preview = spendingPreview(
+    run,
+    price,
+    command.type === 'buyVoucher' ? (run.voucherOffer ?? undefined) : undefined,
+  );
+  const detail = full
+    ? `$${price} · ${full === 'joker' ? 'Sell a Joker first' : 'Use or sell one first'}`
+    : preview.shortfall
+      ? `Need $${preview.shortfall} more`
+      : `$${preview.cash} left · $${preview.interest} interest`;
+  return (
+    <div className="shop-spend">
+      <button
+        className={command.type === 'reroll' ? 'secondary' : undefined}
+        aria-describedby={id}
+        disabled={!!full || !!preview.shortfall}
+        onClick={() => dispatch(command)}
+      >
+        {full ? 'Slots full' : `${label} · $${price}`}
+      </button>
+      <small id={id}>{detail}</small>
+    </div>
+  );
+}
+
 export function SkipBlind({ run, dispatch }: Props) {
   if (run.blind === 2) return null;
   const tag = run.skipTags[run.blind],
@@ -35,9 +77,13 @@ export function ShopExtras({ run, dispatch }: Props) {
             <span className="eyebrow">ONE OFFER PER ANTE</span>
             <h3>{VOUCHER_BY_ID[run.voucherOffer].name}</h3>
             <p>{VOUCHER_BY_ID[run.voucherOffer].text}</p>
-            <button disabled={run.cash < 10} onClick={() => dispatch({ type: 'buyVoucher' })}>
-              Buy voucher · $10
-            </button>
+            <SpendButton
+              run={run}
+              dispatch={dispatch}
+              command={{ type: 'buyVoucher' }}
+              label="Buy voucher"
+              price={VOUCHER_BY_ID[run.voucherOffer].price}
+            />
           </article>
         )}
         {run.packs.map((offer) => {
@@ -53,14 +99,17 @@ export function ShopExtras({ run, dispatch }: Props) {
                   ? 'Planets apply immediately.'
                   : pack.kind === 'card'
                     ? 'Cards join your deck.'
-                    : 'Jokers need a free slot.'}
+                    : run.jokers.length === JOKER_LIMIT
+                      ? 'Sell a Joker before taking one.'
+                      : 'Jokers need a free slot.'}
               </p>
-              <button
-                disabled={run.cash < offer.price}
-                onClick={() => dispatch({ type: 'buyPack', id: offer.id })}
-              >
-                Open pack · ${offer.price}
-              </button>
+              <SpendButton
+                run={run}
+                dispatch={dispatch}
+                command={{ type: 'buyPack', id: offer.id }}
+                label="Open pack"
+                price={offer.price}
+              />
             </article>
           );
         })}
@@ -97,7 +146,7 @@ export function PackChoice({ run, dispatch }: Props) {
               </>
             )}
             <button
-              disabled={choice.kind === 'joker' && run.jokers.length >= 5}
+              disabled={choice.kind === 'joker' && run.jokers.length >= JOKER_LIMIT}
               onClick={() => dispatch({ type: 'choosePack', id: choice.id })}
             >
               {choice.kind === 'planet' ? 'Use planet' : 'Take card'}

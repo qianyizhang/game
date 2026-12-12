@@ -1,11 +1,18 @@
 import { BlindIntro } from './BlindIntro';
 import type { CSSProperties } from 'react';
 import { STARTING_DECKS } from '../content/startingDecks';
-import { ShopExtras, PackChoice, OwnedVouchers } from './ShopExtras';
+import { ShopExtras, PackChoice, OwnedVouchers, SpendButton } from './ShopExtras';
 import { activeBoss, currentBoss } from '../content/blinds';
 import { CONSUMABLE_BY_ID } from '../content/consumables';
 import { JOKER_BY_ID } from '../content/jokers';
-import { CONSUMABLE_LIMIT, interestCap, JOKER_LIMIT, rerollPrice, sellPrice } from '../domain/game';
+import {
+  CONSUMABLE_LIMIT,
+  interestCap,
+  interestOnClear,
+  JOKER_LIMIT,
+  rerollPrice,
+  sellPrice,
+} from '../domain/game';
 import { HANDS } from '../domain/poker';
 import { isDebuffed } from '../domain/scoring';
 import type { Command, RunState, ScoreResult } from '../domain/types';
@@ -33,7 +40,7 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
         <div>
           <span className="eyebrow">
             ANTE {run.ante} / 8 · {run.difficulty ?? 'standard'} ·{' '}
-            {STARTING_DECKS[run.startingDeck ?? 'classic'].name}
+            {STARTING_DECKS[run.startingDeck ?? 'classic'].name} deck
           </span>
           <h2>{run.blind === 2 ? boss.name : ['Small Blind', 'Big Blind'][run.blind]}</h2>
         </div>
@@ -237,15 +244,16 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
                 <strong>${run.cash}</strong>
               </div>
               <div className="shop-footer">
-                <button
-                  className="secondary"
-                  disabled={run.cash < rerollPrice(run)}
-                  onClick={() => dispatch({ type: 'reroll' })}
-                >
-                  ↻ Reroll · ${rerollPrice(run)}
-                </button>
-                <span className="muted small">
-                  Earn $1 per $5 held on a clear. Interest caps at ${interestCap(run)}.
+                <SpendButton
+                  run={run}
+                  dispatch={dispatch}
+                  command={{ type: 'reroll' }}
+                  label="↻ Reroll"
+                  price={rerollPrice(run)}
+                />
+                <span className="muted small" role="status">
+                  <strong>${interestOnClear(run)} interest if held to next clear.</strong> $1 per $5
+                  held · caps at ${interestCap(run)}
                 </span>
               </div>
               <button className="primary" onClick={() => dispatch({ type: 'leaveShop' })}>
@@ -274,18 +282,18 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
                       <ConsumableArt id={definition.id} />
                     )}
                     <span className="eyebrow">
-                      {offer.kind === 'joker'
-                        ? 'family' in definition && definition.family
-                        : 'Consumable'}
+                      {'family' in definition ? `Joker · ${definition.family}` : 'Consumable'}
                     </span>
                     <h3>{definition.name}</h3>
                     <p>{definition.description}</p>
-                    <button
-                      disabled={run.cash < offer.price || full}
-                      onClick={() => dispatch({ type: 'buy', offerId: offer.id })}
-                    >
-                      {full ? 'Slots full' : `Buy · $${offer.price}`}
-                    </button>
+                    <SpendButton
+                      run={run}
+                      dispatch={dispatch}
+                      command={{ type: 'buy', offerId: offer.id }}
+                      label="Buy"
+                      price={offer.price}
+                      full={full ? offer.kind : undefined}
+                    />
                   </article>
                 );
               })}

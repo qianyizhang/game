@@ -165,6 +165,7 @@ test('laptop deck selection, blind choices and hand controls fit before scrollin
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   const deck = page.getByRole('radio', { name: /Deep Pockets/ });
+  await expect(deck).toHaveAccessibleName(/Deep Pockets deck.*\$2 interest if held/);
   await expect(page.getByRole('radio', { name: /Classic/ })).toBeChecked();
   await page.getByLabel('Blindside difficulty').selectOption('severe');
   await deck.check();
@@ -212,11 +213,29 @@ test('shop keeps spending controls visible and Guide agrees after Seed Money', a
   for (let n = 0; n < 4 && (await saved(page)).state.phase === 'playing'; n++)
     await playBestHand(page);
   const voucher = page.getByRole('button', { name: /Buy voucher/ });
+  await expect(page.locator('.shop-footer [role=status]')).toContainText('$2 interest if held');
+  await expect(page.locator('.shop-footer button')).toHaveAccessibleDescription(
+    '$5 left · $1 interest',
+  );
+  await expect(
+    page.locator('.shop-card').filter({ hasText: 'Mercury' }).getByRole('button'),
+  ).toHaveAccessibleDescription('$7 left · $1 interest');
+  await expect(page.getByRole('button', { name: 'Open pack · $8' })).toHaveAccessibleDescription(
+    '$2 left · $0 interest',
+  );
+  await expect(voucher).toHaveAccessibleDescription('$0 left · $0 interest');
   await voucher.scrollIntoViewIfNeeded();
   for (const selector of ['.wallet', '.shop-footer button', '.shop-heading .primary'])
     await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: info.outputPath('offers.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await voucher.scrollIntoViewIfNeeded();
+  await expect(page.locator('.shop-heading')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: info.outputPath('offers-phone.png') });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await voucher.click();
+  await expect(page.locator('.shop-footer button')).toBeDisabled();
+  await expect(page.locator('.shop-footer button')).toHaveAccessibleDescription('Need $5 more');
   await page.getByRole('button', { name: 'Guide', exact: true }).click();
   await expect(page.locator('.shop-footer')).toContainText('caps at $10');
   await expect(page.locator('.guide')).toContainText('maximum $10');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JOKERS } from '../content/jokers';
 import { CONSUMABLES } from '../content/consumables';
-import { createRun, transition } from './game';
+import { createRun, interestOnClear, spendingPreview, transition } from './game';
 import type { Command, RunState } from './types';
 
 const apply = (run: RunState, command: Command) => {
@@ -58,6 +58,22 @@ describe('run resources and lifecycle', () => {
     expect(run.phase).toBe('shop');
     expect(run.cash).toBe(33); // 25 + 3 reward + 0 spare + 5 interest
     expect(run.shop).toHaveLength(7);
+  });
+  it('quotes interest with the purchased voucher before the next actual payout', () => {
+    let run = shop();
+    run.cash = 49;
+    run.voucherOffer = 'interest';
+    expect(spendingPreview(run, 10)).toEqual({ cash: 39, interest: 5 });
+    const quote = spendingPreview(run, 10, run.voucherOffer);
+    expect(quote).toEqual({ cash: 39, interest: 7 });
+    expect(spendingPreview(run, 50)).toEqual({ shortfall: 1 });
+    expect(interestOnClear(run)).toBe(5);
+    run = apply(run, { type: 'buyVoucher' });
+    expect({ cash: run.cash, interest: interestOnClear(run) }).toEqual(quote);
+    run = apply(apply(run, { type: 'leaveShop' }), { type: 'startBlind' });
+    run.target = 1;
+    run = apply(run, { type: 'play', cards: [run.hand[0]] });
+    expect(run.notice).toContain('$7 interest');
   });
   it('purchases and sells only once, enforces slots and increases reroll price', () => {
     let run = shop();

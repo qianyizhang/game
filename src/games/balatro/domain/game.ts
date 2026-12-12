@@ -31,7 +31,16 @@ export const handSize = (run: RunState) =>
   Number(run.vouchers.includes('handSize')) +
   countRule(run, 'extraCard') -
   (activeBoss(run) === 'narrow' ? 2 : 0);
-export const interestCap = (run: RunState) => (run.vouchers.includes('interest') ? 10 : 5);
+export const interestCap = (run: Pick<RunState, 'vouchers'>) =>
+  run.vouchers.includes('interest') ? 10 : 5;
+export const interestOnClear = (run: Pick<RunState, 'cash' | 'vouchers'>) =>
+  Math.min(interestCap(run), Math.floor(run.cash / 5));
+export function spendingPreview(run: RunState, price: number, voucher?: string) {
+  const cash = run.cash - price;
+  if (cash < 0) return { shortfall: -cash };
+  const vouchers = voucher ? [...run.vouchers, voucher] : run.vouchers;
+  return { cash, interest: interestOnClear({ cash, vouchers }) };
+}
 export const initialRerollPrice = (run: RunState) => (run.vouchers.includes('rerolls') ? 3 : 5);
 export const rerollPrice = (run: RunState) => initialRerollPrice(run) + run.rerolls;
 export function blindResources(run: RunState) {
@@ -140,7 +149,7 @@ function generateShop(run: RunState): void {
 
 function winBlind(run: RunState): void {
   const reward = [3, 4, 5][run.blind];
-  const interest = Math.min(interestCap(run), Math.floor(run.cash / 5));
+  const interest = interestOnClear(run);
   const jokerIncome = run.jokers.reduce(
     (sum, j) => sum + (JOKER_BY_ID[j.definitionId].income?.(run, j) ?? 0),
     0,
@@ -243,10 +252,11 @@ export function transition(previous: RunState, command: Command): Transition {
       break;
     }
     case 'buyVoucher': {
-      if (run.phase !== 'shop' || !run.voucherOffer || run.cash < 10)
+      if (run.phase !== 'shop' || !run.voucherOffer)
         return reject('Voucher unavailable or insufficient cash.');
       const voucher = VOUCHER_BY_ID[run.voucherOffer];
-      run.cash -= 10;
+      if (run.cash < voucher.price) return reject('Voucher unavailable or insufficient cash.');
+      run.cash -= voucher.price;
       run.vouchers.push(voucher.id);
       run.voucherOffer = null;
       if (voucher.id === 'discount') {

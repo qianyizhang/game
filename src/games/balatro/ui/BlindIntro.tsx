@@ -1,6 +1,6 @@
 import { currentBoss, targetFor } from '../content/blinds';
 import { STARTING_DECKS, isStartingDeck } from '../content/startingDecks';
-import { blindResources } from '../domain/game';
+import { blindResources, interestOnClear } from '../domain/game';
 import { DIFFICULTIES, type Command, type RunState } from '../domain/types';
 import { BossArt } from './Artwork';
 import { SkipBlind } from './ShopExtras';
@@ -65,10 +65,12 @@ export function BlindIntro({
                   }}
                 />
                 <span>
-                  <strong>{deck.name}</strong>
+                  <strong>{deck.name} deck</strong>
                   <small>
-                    ${deck.cash} · {deck.discards} discards per blind
+                    ${deck.cash} · ${interestOnClear({ cash: deck.cash, vouchers: [] })} interest if
+                    held
                   </small>
+                  <small>{deck.discards} discards per blind</small>
                 </span>
               </label>
             ))}

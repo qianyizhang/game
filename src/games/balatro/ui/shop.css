@@ -101,6 +101,22 @@
 .shop-card button:disabled {
   opacity: 0.55;
 }
+.shop-spend {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.shop-spend small {
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.shop-footer .small strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
 .shop-footer {
   display: flex;
   gap: 20px;
@@ -133,6 +149,7 @@
     margin: 0 auto 8px;
   }
   .shop-card p,
+  .shop-spend small,
   .shop-footer .small {
     font-size: 12px;
   }
@@ -234,7 +251,28 @@
   .shop .shop-card {
     min-width: 0;
   }
+  .shop .extras-grid {
+    gap: 9px;
+    margin: 10px 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  }
+  .shop .extras-grid article {
+    padding: 10px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .shop .extras-grid button {
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+  .shop .extras-grid .shop-spend {
+    width: 100%;
+  }
   .shop-footer .small {
-    font-size: 9px;
+    font-size: 11px;
+    text-align: center;
+  }
+  .shop-footer .small strong {
+    display: inline;
   }
 }
