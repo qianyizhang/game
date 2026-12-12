@@ -234,6 +234,9 @@ test(
     const canvas = page.locator('.ew-canvas-wrap canvas');
     await expect(canvas).toBeVisible();
     await canvas.focus();
+    // The first animation frame publishes both counters after the canvas mounts.
+    await expect(canvas).toHaveAttribute('data-frames', /^[1-9]\d*$/);
+    await expect(canvas).toHaveAttribute('data-ticks', /^\d+$/);
     const framesBefore = await canvas.evaluate((c) => ({
       frames: Number(c.dataset.frames),
       ticks: Number(c.dataset.ticks),
