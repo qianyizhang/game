@@ -156,12 +156,12 @@
   background-image: radial-gradient(ellipse at 45% 30%, #22463866, transparent 60%);
 }
 .topbar {
-  height: 77px;
+  min-height: 77px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  padding: 8px 32px;
   gap: 16px;
   background: #102d2788;
 }
@@ -682,7 +682,7 @@
     padding: 22px 18px;
   }
   .topbar {
-    padding: 0 20px;
+    padding-inline: 20px;
   }
   .inspector {
     padding: 25px 15px;
@@ -799,8 +799,7 @@
     font-size: 15px;
   }
   .topbar {
-    height: 57px;
-    padding: 0 16px;
+    padding-inline: 16px;
     gap: 10px;
   }
   .breadcrumb {
@@ -889,4 +888,74 @@
   .new-run-dialog {
     padding: 28px 23px;
   }
+}
+
+.app-shell .practice-banner button {
+  color: #302c19;
+  text-decoration: underline;
+}
+.app-shell .practice-banner button:hover {
+  color: #fff;
+}
+.app-shell .practice-banner button:focus-visible {
+  outline-color: #302c19;
+}
+@media (max-width: 1000px) {
+  .app-shell .topbar {
+    min-height: 57px;
+  }
+  .app-shell .breadcrumb {
+    display: none;
+  }
+  .app-shell .topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    row-gap: 6px;
+  }
+  .app-shell .practice-banner {
+    font-size: 12px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 640px) {
+  .app-shell .practice-banner {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .app-shell .topbar-actions button {
+    font-size: 11px;
+    padding: 8px 5px;
+  }
+}
+
+.app-shell .focus-switch {
+  white-space: nowrap;
+  color: var(--gold);
+  border-color: #96875f;
+}
+.focus-switch kbd {
+  font: inherit;
+  margin-left: 8px;
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.table-focus .sidebar,
+.table-focus .practice-entry,
+.table-focus .game-layout > .inspector,
+.table-focus .footer {
+  display: none;
+}
+.app-shell.table-focus .topbar {
+  min-height: 52px;
+}
+.app-shell.table-focus .game-layout {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.app-shell.table-focus .focus-switch {
+  color: #192d26;
+  background: var(--gold);
 }

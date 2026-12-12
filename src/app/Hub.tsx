@@ -208,6 +208,16 @@ function GameHub() {
       )}
     </>
   );
+  const cardGameProps = {
+    onSwitch: change,
+    onChallenges: () => showChallenges(true),
+    workshopLinks: !challengeOpen && (
+      <div role="group" aria-label="Workshop tools" className="workshop-links">
+        <span className="eyebrow">Workshop tools</span>
+        {workshopLinks}
+      </div>
+    ),
+  };
   return (
     <ContentBoundary key={game} navigation={<GamePicker current={game} onSwitch={recoverGame} />}>
       <div hidden={artOpen || dccOpen}>
@@ -237,22 +247,11 @@ function GameHub() {
                 <DiabloApp />
               </div>
             ) : game === 'spire' ? (
-              <SpireApp onSwitch={change} onChallenges={() => showChallenges(true)} />
+              <SpireApp {...cardGameProps} />
             ) : game === 'battlegrounds' ? (
-              <BattlegroundsApp onSwitch={change} onChallenges={() => showChallenges(true)} />
+              <BattlegroundsApp {...cardGameProps} />
             ) : (
-              <BalatroApp
-                workshopLinks={
-                  !challengeOpen && (
-                    <div role="group" aria-label="Workshop tools" className="workshop-links">
-                      <span className="eyebrow">Workshop tools</span>
-                      {workshopLinks}
-                    </div>
-                  )
-                }
-                onSwitch={change}
-                onChallenges={() => showChallenges(true)}
-              />
+              <BalatroApp {...cardGameProps} />
             )}
           </Suspense>
         </div>
@@ -268,7 +267,7 @@ function GameHub() {
             <Challenges onExit={() => showChallenges(false)} />
           </Suspense>
         )}
-        {game !== 'balatro' || challengeOpen ? workshopLinks : null}
+        {!GAME_METADATA[game].workshopTools || challengeOpen ? workshopLinks : null}
       </div>
       {artOpen && !dccOpen && (
         <Suspense

@@ -1,0 +1,139 @@
+/* Keep the hand, target and Joker order together as the rack fills up. */
+@media (min-width: 1000px) {
+  .table-focus.balatro-theme .table-area {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 36%);
+    align-items: center;
+    column-gap: 30px;
+    padding: 16px 32px;
+  }
+  .table-focus.balatro-theme .table-area > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .table-focus.balatro-theme .table-area > .round-strip {
+    grid-column: 1;
+  }
+  .table-focus.balatro-theme .table-area > .upcoming {
+    grid-area: 1 / 2;
+    padding: 0 0 16px 22px;
+    border-left: 1px solid var(--line);
+  }
+  .table-focus .upcoming p {
+    font-size: 12px;
+    color: #c8d3c3;
+  }
+  .table-focus .upcoming .eyebrow {
+    color: var(--gold);
+    font-size: 10px;
+  }
+  .table-focus .upcoming .seed-label {
+    max-width: 90px;
+  }
+  .table-focus .inventory-header {
+    margin-bottom: 8px;
+  }
+  .table-focus .joker-rack {
+    margin-bottom: 14px;
+  }
+  .table-focus .joker-rack .owned-joker {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 10px;
+    min-height: 128px;
+  }
+  .table-focus .owned-joker .blindside-art {
+    grid-row: 1 / 4;
+    align-self: center;
+  }
+  .table-focus .owned-joker p {
+    font-size: 11px;
+  }
+  .table-focus .joker-actions {
+    grid-column: 1 / -1;
+  }
+  .table-focus .joker-actions button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .table-focus .joker-rack .empty-joker {
+    min-height: 128px;
+  }
+  .table-focus.balatro-theme .playmat:has(.hand-cards) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 0;
+  }
+  .table-focus .playmat:has(.hand-cards) > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .table-focus .playmat:has(.hand-cards) > .scoreboard {
+    grid-column: 1;
+    border-right: 1px solid var(--line);
+  }
+  .table-focus .playmat:has(.hand-cards) > .hand-preview {
+    grid-area: 1 / 2;
+    border-bottom: 1px solid var(--line);
+  }
+  .table-focus .hand-sort {
+    padding-top: 12px;
+  }
+  .table-focus .card-column {
+    flex-basis: 103px;
+    max-width: 103px;
+  }
+  .table-focus .hand-cards .playing-card {
+    height: 139px;
+  }
+  .table-focus .hand-cards {
+    gap: 14px;
+    min-height: 183px;
+  }
+  .table-focus.balatro-theme .hand-actions {
+    justify-content: center;
+    padding: 14px;
+  }
+  .table-focus .deck-counter {
+    margin-left: 8px;
+  }
+  .table-focus .selection-count,
+  .table-focus .deck-counter {
+    font-size: 12px;
+  }
+  .table-focus .consumable-bar {
+    padding: 12px 0;
+    min-height: 0;
+    border: 0;
+  }
+  .table-focus .consumable-bar:not(:has(.pocket)),
+  .table-focus .playmat .boss-banner {
+    /* In this layout the boss name and restriction already sit beside the bankroll. */
+    display: none;
+  }
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  .table-focus.balatro-theme .table-area {
+    padding-block: 10px;
+  }
+  .table-focus.balatro-theme .scoreboard,
+  .table-focus.balatro-theme .hand-preview {
+    padding-block: 8px;
+  }
+  .table-focus .scoreboard strong {
+    margin-block: 0;
+  }
+  .table-focus .hand-sort {
+    padding-block: 6px 2px;
+  }
+  .table-focus .hand-cards .playing-card {
+    height: 125px;
+  }
+  .table-focus .hand-cards {
+    min-height: 165px;
+  }
+  .table-focus.balatro-theme .hand-actions {
+    padding-block: 8px 12px;
+  }
+}

@@ -10,6 +10,12 @@ interface Controls {
   importFile: (file: File) => Promise<boolean>;
   restart: (seed: string) => void;
 }
+export interface CardGameProps {
+  onSwitch: (id: GameId) => void;
+  workshopLinks?: ReactNode;
+  onChallenges: () => void;
+}
+
 export function GameShell({
   title,
   subtitle,
@@ -24,11 +30,10 @@ export function GameShell({
   tools,
   workshopLinks,
   onChallenges,
-}: {
+}: CardGameProps & {
   title: string;
   subtitle: string;
   gameId: GameId;
-  onSwitch: (id: GameId) => void;
   controls: Controls;
   children: ReactNode | ((openNewRun: () => void) => ReactNode);
   view: 'play' | 'collection' | 'guide';
@@ -36,9 +41,8 @@ export function GameShell({
   defaultSeed: string;
   createSeed?: () => string;
   tools?: ReactNode;
-  workshopLinks?: ReactNode;
-  onChallenges: () => void;
 }) {
+  const [focused, setFocused] = useState(false);
   const [newRun, setNewRun] = useState(false);
   const [seed, setSeed] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -47,8 +51,18 @@ export function GameShell({
     if (newRun) dialog.current?.showModal();
     else dialog.current?.close();
   }, [newRun]);
+  useEffect(() => {
+    if (!focused) return;
+    const exit = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      if (document.querySelector('dialog[open]')) return;
+      setFocused(false);
+    };
+    window.addEventListener('keydown', exit);
+    return () => window.removeEventListener('keydown', exit);
+  }, [focused]);
   return (
-    <div className={`app-shell ${gameId}-theme`}>
+    <div className={`app-shell ${gameId}-theme${focused ? ' table-focus' : ''}`}>
       <nav className="sidebar" aria-label="Main navigation">
         <a
           className="brand"
@@ -117,6 +131,20 @@ export function GameShell({
             <strong>{title.toUpperCase()}</strong>
           </div>
           <div className="topbar-actions">
+            {view === 'play' && (
+              <button
+                className="focus-switch"
+                title={
+                  focused
+                    ? 'Restore navigation and inspector (Esc)'
+                    : 'Hide navigation and inspector'
+                }
+                onClick={() => setFocused(!focused)}
+              >
+                {focused ? 'Exit focus' : 'Focus mode'}
+                {focused && <kbd aria-hidden="true">Esc</kbd>}
+              </button>
+            )}
             {tools}
             <span className="save-status">
               <i />

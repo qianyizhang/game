@@ -1,8 +1,8 @@
 import { blindsidePacks } from '../../../mods/blindside';
 import { STARTING_DECKS } from '../content/startingDecks';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocalGame } from '../../../app/useLocalGame';
-import { GameShell } from '../../../app/GameShell';
+import { GameShell, type CardGameProps } from '../../../app/GameShell';
 import { replayCodec } from '../../../shared/replay';
 import { blindsideSession } from '../application/session';
 import { scoreHand } from '../domain/scoring';
@@ -10,12 +10,12 @@ import type { Command } from '../domain/types';
 import { Table } from './Table';
 import { Inspector } from './Inspector';
 import { Collection } from './Collection';
-import type { GameId } from '../../../app/GamePicker';
 import { Playback } from '../../../shared/Playback';
 import { WorkshopTools } from '../../../app/WorkshopTools';
 import { BLINDSIDE_SCENARIOS } from '../application/scenario';
 import { handSummary, ScoringTable } from './ScoringTable';
 import { useTableSound } from './tableSound';
+import './focus.css';
 
 type View = 'play' | 'collection' | 'guide';
 
@@ -106,15 +106,7 @@ function Workshop() {
   );
 }
 
-export function BlindsideApp({
-  onSwitch,
-  onChallenges,
-  workshopLinks,
-}: {
-  onSwitch: (id: GameId) => void;
-  onChallenges: () => void;
-  workshopLinks?: ReactNode;
-}) {
+export function BlindsideApp({ onSwitch, onChallenges, workshopLinks }: CardGameProps) {
   const game = useLocalGame(blindsideSession, 'FIRST-LIGHT');
   const run = game.state;
   const [view, setView] = useState<View>('play');

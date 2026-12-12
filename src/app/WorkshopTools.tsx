@@ -27,7 +27,9 @@ export function WorkshopTools<S extends { seed: string }, C>({
   }, [open]);
   return (
     <>
-      <button onClick={() => setOpen(true)}>Practice lab</button>
+      <button className="practice-entry" onClick={() => setOpen(true)}>
+        Practice lab
+      </button>
       {game.isPractice && (
         <span className="practice-banner">
           <strong>PRACTICE</strong>

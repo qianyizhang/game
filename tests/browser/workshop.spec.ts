@@ -261,3 +261,52 @@ test('v5 run and practice checkpoints reopen separately without changing the old
   for (const [key, value] of Object.entries(slots))
     expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(value);
 });
+
+test('focus mode fits a full Joker rack and keeps the selected hand and paused score intact', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const lab = replayCodec(blindsideSession.rules, true);
+  const practice = () => page.evaluate((key) => localStorage.getItem(key), lab.key);
+  await button('Practice lab').click();
+  await page.getByLabel('Scenario seed').fill('WORKSHOP-FOCUS');
+  await page.getByLabel('Scenario setup').fill(
+    JSON.stringify({
+      ante: 4,
+      jokers: ['spark', 'hearts', 'granite', 'bankroll', 'echo'],
+    }),
+  );
+  await page.getByRole('button', { name: /Start practice scenario/ }).click();
+  await button('Deck').click();
+  const card = page.locator('.hand-cards .playing-card').first();
+  await card.click();
+  const before = await practice();
+  await button('Focus mode').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('navigation')).toBeHidden();
+  await expect(button('Practice lab')).toBeHidden();
+  await expect(button('Return to normal run')).toBeVisible();
+  await expect(page.locator('.inspector')).toBeHidden();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  for (const selector of ['.joker-rack', '.upcoming', '.hand-cards', '.hand-actions'])
+    await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: info.outputPath('focus-rack.png'), animations: 'disabled' });
+  await button('+ New run').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(button('Exit focus')).toBeVisible();
+  expect(await practice()).toBe(before);
+  await page.getByRole('button', { name: /^Play hand/ }).click();
+  await expect(page.locator('.hand-actions')).toBeInViewport({ ratio: 1 });
+  await button('Inspect last action').click();
+  await button('Next event').click();
+  const after = await practice();
+  await page.keyboard.press('Escape');
+  await expect(button('Focus mode')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your evolving deck' })).toBeVisible();
+  await expect(page.getByLabel('Resolution event')).toHaveValue('1');
+  expect(await practice()).toBe(after);
+});

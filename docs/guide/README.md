@@ -6,6 +6,8 @@ Open **Explore all games** below any game picker, or visit `/?guide=games`, for 
 
 Use **Look up a term** or `/?guide=glossary` for the [visual glossary](glossary.md): game mechanics, AI policies and experiment language in plain words, with searchable abbreviations and worked examples.
 
+In Blindside, Spire and Last Hearth, **Focus mode** hides navigation, the inspector and the Practice lab launcher. **Exit focus** or **Esc** brings them back. An open dialog gets Esc first. Your selection and playback position stay in place. Reloading restores the full workshop.
+
 | Task                                                       | Guide                             |
 | ---------------------------------------------------------- | --------------------------------- |
 | Create a trusted local content pack; preview and replay it | [Modding](modding.md)             |

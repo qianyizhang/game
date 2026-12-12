@@ -12,8 +12,7 @@ import { ArenaInspector } from './ArenaInspector';
 import { DIFFICULTIES, RIVAL_STYLES, type Difficulty } from '../domain/arena';
 import { hearthPacks } from '../../../mods/hearth';
 import { useState } from 'react';
-import { GameShell } from '../../../app/GameShell';
-import type { GameId } from '../../../app/GamePicker';
+import { GameShell, type CardGameProps } from '../../../app/GameShell';
 import { useLocalGame } from '../../../app/useLocalGame';
 import { WorkshopTools } from '../../../app/WorkshopTools';
 import { HEARTH_SCENARIOS } from '../application/scenario';
@@ -24,13 +23,7 @@ import { POOL_COPIES } from '../domain/recruitment';
 import { MinionCard, minionKeywordText } from './MinionCard';
 import { CombatPlayer } from './CombatPlayer';
 
-export function BattlegroundsApp({
-  onSwitch,
-  onChallenges,
-}: {
-  onSwitch: (id: GameId) => void;
-  onChallenges: () => void;
-}) {
+export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: CardGameProps) {
   const [mode, setMode] = useState<'classic' | 'mixed'>(() => {
     try {
       return localStorage.getItem('card-workshop.hearth-mode') === 'mixed' ? 'mixed' : 'classic';
@@ -69,6 +62,7 @@ export function BattlegroundsApp({
   };
   return (
     <GameShell
+      workshopLinks={workshopLinks}
       title="Last Hearth"
       subtitle="A Battlegrounds study"
       gameId="battlegrounds"

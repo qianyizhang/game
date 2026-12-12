@@ -1,8 +1,7 @@
 import { RelicArt, PotionArt } from './WorldItemArt';
 import { spirePacks } from '../../../mods/spire';
 import { useState } from 'react';
-import { GameShell } from '../../../app/GameShell';
-import type { GameId } from '../../../app/GamePicker';
+import { GameShell, type CardGameProps } from '../../../app/GameShell';
 import { useLocalGame } from '../../../app/useLocalGame';
 import { spireSession } from '../application/session';
 import { CARDS } from '../content/cards';
@@ -16,13 +15,7 @@ import { Playback } from '../../../shared/Playback';
 import { Resolution } from './Resolution';
 import { WorkshopTools } from '../../../app/WorkshopTools';
 import { SPIRE_SCENARIOS } from '../application/scenario';
-export function SpireApp({
-  onSwitch,
-  onChallenges,
-}: {
-  onSwitch: (id: GameId) => void;
-  onChallenges: () => void;
-}) {
+export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProps) {
   const game = useLocalGame(spireSession, 'IRONCLAD-01'),
     run = game.state;
   const [view, setView] = useState<'play' | 'collection' | 'guide'>('play');
@@ -33,6 +26,7 @@ export function SpireApp({
   const targetId = enemies.some((e) => e.id === target) ? target! : enemies[0]?.id;
   return (
     <GameShell
+      workshopLinks={workshopLinks}
       title="Slay the Spire"
       subtitle={`${run.character === 'silent' ? 'Silent' : 'Ironclad'} · Ascension ${run.ascension}`}
       gameId="spire"
