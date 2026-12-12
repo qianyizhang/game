@@ -232,17 +232,17 @@ function GameHub() {
             }
           >
             {game === 'night-passage' ? (
-              <div>
+              <div className="standalone-game">
                 <GamePicker current={game} onSwitch={change} />
                 <NightPassageApp />
               </div>
             ) : game === 'cartographer' ? (
-              <div>
+              <div className="standalone-game">
                 <GamePicker current={game} onSwitch={change} />
                 <CartographerApp />
               </div>
             ) : game === 'diablo2' ? (
-              <div>
+              <div className="standalone-game">
                 <GamePicker current={game} onSwitch={change} />
                 <DiabloApp />
               </div>

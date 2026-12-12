@@ -1,6 +1,59 @@
 import { expect, test } from '@playwright/test';
 import { blindsideSession } from '../../src/games/balatro/application/session';
 
+test('phone navigation leaves room to play and keeps guides and tools within reach', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/?game=balatro');
+  const picker = page.getByRole('combobox', { name: 'Choose game' });
+  const more = page.getByRole('button', { name: 'More', exact: true });
+  const guide = page.getByRole('link', { name: 'Explore all games' });
+  const tools = page.getByRole('group', { name: 'Workshop tools' });
+  for (const game of [
+    'balatro',
+    'spire',
+    'battlegrounds',
+    'cartographer',
+    'diablo2',
+    'night-passage',
+  ]) {
+    const cards = ['balatro', 'spire', 'battlegrounds'].includes(game);
+    await picker.selectOption(game);
+    await expect(page.locator(cards ? '.table-area' : '.standalone-game')).toBeVisible();
+    await expect(picker).toHaveValue(game);
+    expect((await picker.boundingBox())!.width).toBeGreaterThan(175);
+    await expect(guide).toBeHidden();
+    await expect(tools).toBeHidden();
+    if (cards) {
+      expect((await page.locator('.table-area').boundingBox())!.y).toBeLessThan(210);
+      await expect(page.getByRole('button', { name: '◇ Challenges' })).toBeInViewport();
+      if (game === 'spire')
+        await expect(page.getByLabel('Ascension', { exact: true })).toBeInViewport({ ratio: 1 });
+    }
+    await more.press('Enter');
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(guide).toHaveAttribute('href', `?guide=games&game=${game}`);
+    await expect(page.getByRole('link', { name: 'Look up a term' })).toBeVisible();
+    if (cards) await expect(tools.getByRole('button', { name: /3D art gallery/ })).toBeVisible();
+    if (game === 'balatro') await page.screenshot({ path: info.outputPath('phone-more.png') });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await guide.press('Escape');
+    await expect(more).toBeFocused();
+    await expect(guide).toBeHidden();
+    if (cards) {
+      await page.getByRole('button', { name: 'Collection', exact: true }).click();
+      await page.getByRole('button', { name: 'Back to play' }).click();
+      await expect(page.getByRole('button', { name: 'Focus mode', exact: true })).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+});
+
 test('a loading game keeps navigation available without replacing another game save', async ({
   page,
 }) => {

@@ -184,6 +184,12 @@
   align-items: center;
   gap: 8px;
 }
+.run-files {
+  display: contents;
+}
+.back-to-play {
+  display: none;
+}
 .topbar-actions button {
   font-size: 11px;
   padding: 8px 10px;
@@ -750,6 +756,11 @@
   }
 }
 @media (max-width: 700px) {
+  .topbar-actions .back-to-play {
+    display: block;
+    color: var(--gold);
+    border-color: #96875f;
+  }
   .app-shell {
     display: block;
   }
@@ -918,6 +929,12 @@
   }
 }
 @media (max-width: 640px) {
+  .app-shell .run-files {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: space-around;
+  }
   .app-shell .practice-banner {
     flex-basis: 100%;
     order: 1;

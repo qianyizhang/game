@@ -45,9 +45,11 @@ test('illustrated guide explains all games and returns to the saved run', async 
   expect(await page.evaluate((key) => localStorage.getItem(key), blindsideSession.key)).toBe(
     before,
   );
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('link', { name: 'Explore all games' }).click();
   await page.getByRole('link', { name: 'Play Slay the Spire', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Choose game' })).toHaveValue('spire');
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('link', { name: 'Explore all games' }).click();
   await expect(page.getByRole('link', { name: 'Return to Slay the Spire' })).toBeVisible();
   expect(errors).toEqual([]);

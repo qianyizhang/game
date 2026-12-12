@@ -1,6 +1,6 @@
 # Visual glossary
 
-Open **Look up a term** below the game picker, or visit `/?guide=glossary`.
+Open **Look up a term** beside the game picker or visit `/?guide=glossary`. On small screens, open **More** first.
 The illustrated game guide also links directly to each game's terms.
 
 The glossary translates game mechanics, AI policy language, evaluation terminology and

@@ -66,6 +66,7 @@ export function GameShell({
       <nav className="sidebar" aria-label="Main navigation">
         <a
           className="brand"
+          aria-label="Card Workshop · Back to play"
           href="#"
           onClick={(e) => {
             e.preventDefault();
@@ -79,50 +80,54 @@ export function GameShell({
             WORKSHOP<span className="brand-period">.</span>
           </span>
         </a>
-        <GamePicker current={gameId} onSwitch={onSwitch} />
-        <button
-          aria-current={view === 'play' ? 'page' : undefined}
-          className={`game-choice ${view === 'play' ? 'selected' : ''}`}
-          onClick={() => onView('play')}
-        >
-          <span>{GAME_METADATA[gameId].icon}</span>
-          <div>
-            <strong>{title}</strong>
-            <small>{subtitle}</small>
+        <GamePicker current={gameId} onSwitch={onSwitch} workshopLinks={workshopLinks}>
+          <button
+            aria-current={view === 'play' ? 'page' : undefined}
+            className={`game-choice ${view === 'play' ? 'selected' : ''}`}
+            onClick={() => onView('play')}
+          >
+            <span>{GAME_METADATA[gameId].icon}</span>
+            <div>
+              <strong>{title}</strong>
+              <small>{subtitle}</small>
+            </div>
+          </button>
+          <div className="nav-divider" />
+          <div className="game-tabs">
+            <button className="nav-link" data-challenge-entry onClick={onChallenges}>
+              ◇ Challenges
+            </button>
+            <button
+              aria-label="Collection"
+              aria-current={view === 'collection' ? 'page' : undefined}
+              className={`nav-link ${view === 'collection' ? 'active' : ''}`}
+              onClick={() => onView('collection')}
+            >
+              ▦ Collection
+            </button>
+            <button
+              aria-label="Rules & workshop"
+              aria-current={view === 'guide' ? 'page' : undefined}
+              className={`nav-link ${view === 'guide' ? 'active' : ''}`}
+              onClick={() => onView('guide')}
+            >
+              ⌘ Rules & workshop
+            </button>
           </div>
-        </button>
-        <div className="nav-divider" />
-        <button className="nav-link" data-challenge-entry onClick={onChallenges}>
-          ◇ Challenges
-        </button>
-        <button
-          aria-label="Collection"
-          aria-current={view === 'collection' ? 'page' : undefined}
-          className={`nav-link ${view === 'collection' ? 'active' : ''}`}
-          onClick={() => onView('collection')}
-        >
-          ▦ Collection
-        </button>
-        <button
-          aria-label="Rules & workshop"
-          aria-current={view === 'guide' ? 'page' : undefined}
-          className={`nav-link ${view === 'guide' ? 'active' : ''}`}
-          onClick={() => onView('guide')}
-        >
-          ⌘ Rules & workshop
-        </button>
-        {workshopLinks}
-        <div className="sidebar-bottom">
-          <span className="sidebar-flower">✳</span>
-          <p>
-            Learn the rules.
-            <br />
-            Find the edges.
-            <br />
-            <strong>Make something fun.</strong>
-          </p>
-          <small>LOCAL PLAY · READABLE RULES</small>
-        </div>
+        </GamePicker>
+        {!workshopLinks && (
+          <div className="sidebar-bottom">
+            <span className="sidebar-flower">✳</span>
+            <p>
+              Learn the rules.
+              <br />
+              Find the edges.
+              <br />
+              <strong>Make something fun.</strong>
+            </p>
+            <small>LOCAL PLAY · READABLE RULES</small>
+          </div>
+        )}
       </nav>
       <div className="workspace">
         <header className="topbar">
@@ -131,7 +136,7 @@ export function GameShell({
             <strong>{title.toUpperCase()}</strong>
           </div>
           <div className="topbar-actions">
-            {view === 'play' && (
+            {view === 'play' ? (
               <button
                 className="focus-switch"
                 title={
@@ -144,17 +149,23 @@ export function GameShell({
                 {focused ? 'Exit focus' : 'Focus mode'}
                 {focused && <kbd aria-hidden="true">Esc</kbd>}
               </button>
+            ) : (
+              <button className="back-to-play" onClick={() => onView('play')}>
+                ← Back to play
+              </button>
             )}
             {tools}
-            <span className="save-status">
-              <i />
-              {controls.saveStatus}
-            </span>
-            <button onClick={controls.download}>Export</button>
-            <button onClick={() => file.current?.click()}>Import</button>
-            <button className="new-run" onClick={() => setNewRun(true)}>
-              + New run
-            </button>
+            <div className="run-files">
+              <span className="save-status">
+                <i />
+                {controls.saveStatus}
+              </span>
+              <button onClick={controls.download}>Export</button>
+              <button onClick={() => file.current?.click()}>Import</button>
+              <button className="new-run" onClick={() => setNewRun(true)}>
+                + New run
+              </button>
+            </div>
           </div>
         </header>
         {controls.error && (

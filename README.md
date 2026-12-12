@@ -23,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL. **Explore all games** explains goals, first moves and controls; **Look up a term** opens the visual glossary. **Export** saves replay JSON; **Import** validates and reconstructs accepted commands.
+Open the Vite URL. **Explore all games** explains goals, first moves and controls. **Look up a term** opens the visual glossary. On small screens both links are under **More**. **Export** saves replay JSON. **Import** validates and reconstructs accepted commands.
 
 ## Learn and modify
 

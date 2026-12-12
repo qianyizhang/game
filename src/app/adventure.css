@@ -1,25 +1,3 @@
-.game-picker {
-  margin: -24px 0 22px;
-}
-.game-picker label {
-  display: block;
-  color: #9fb397;
-  font-size: 8px;
-  letter-spacing: 0.1em;
-  font-weight: 700;
-  margin-bottom: 9px;
-}
-.game-picker select {
-  width: 100%;
-  border: 1px solid #55705a;
-  border-radius: 5px;
-  padding: 9px 5px;
-  color: #e3e8ca;
-  background: #18392e;
-  font:
-    10px system-ui,
-    sans-serif;
-}
 .spire-theme {
   --gold: #ebbf76;
   --orange: #ea9a65;
@@ -563,43 +541,6 @@
   }
 }
 @media (max-width: 700px) {
-  .game-picker {
-    margin: 0 0 0 auto;
-    max-width: 160px;
-    order: 10;
-  }
-  .game-picker label {
-    display: none;
-  }
-  .game-picker select {
-    font-size: 9px;
-    padding: 8px 3px;
-  }
-  .sidebar {
-    flex-wrap: wrap;
-  }
-  .sidebar > .nav-link {
-    display: flex;
-    order: 11;
-    flex: 1;
-    justify-content: center;
-    margin: 0;
-  }
-  .sidebar .brand {
-    margin-right: auto;
-  }
-  .spire-theme .sidebar,
-  .battlegrounds-theme .sidebar {
-    flex-wrap: wrap;
-  }
-  .spire-theme .sidebar > .nav-link,
-  .battlegrounds-theme .sidebar > .nav-link {
-    display: flex;
-    order: 11;
-    flex: 1;
-    justify-content: center;
-    margin: 0;
-  }
   .adventure-resources {
     font-size: 12px;
     gap: 10px;

@@ -2,7 +2,9 @@
 
 Start with [play locally](../../README.md#play-locally). The repository README describes the games and supported content.
 
-Open **Explore all games** below any game picker, or visit `/?guide=games`, for an illustrated introduction to all six games. Each entry explains the workshop name, its genre or inspiration, first moves, goal and controls. **Play** opens the selected game with its existing local save; it does not start a new run.
+On small screens, **More** beside the game picker opens the guides and any workshop tools. **Esc** closes the menu and returns focus to **More**. Use **Back to play** to leave a collection or rules page.
+
+Open **Explore all games** or visit `/?guide=games` for an illustrated introduction to all six games. Each entry explains the workshop name, its genre or inspiration, first moves, goal and controls. **Play** opens the selected game with its existing local save.
 
 Use **Look up a term** or `/?guide=glossary` for the [visual glossary](glossary.md): game mechanics, AI policies and experiment language in plain words, with searchable abbreviations and worked examples.
 

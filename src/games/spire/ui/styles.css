@@ -232,6 +232,25 @@
   gap: 25px;
   margin-bottom: 35px;
 }
+.sts-room .run-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  align-items: end;
+}
+.sts-room .run-options label,
+.sts-room .run-options select {
+  min-width: 0;
+  width: 100%;
+}
+.sts-room .run-options label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sts-room .run-options select {
+  font-size: 14px;
+  min-height: 40px;
+}
 .sts-intro .fighter-portrait {
   height: 260px;
   width: 220px;
@@ -378,18 +397,45 @@
   }
 }
 @media (max-width: 600px) {
+  .spire-table:has(.neow) .relic-rack {
+    margin: 10px 0;
+  }
+  .spire-table:has(.neow) .adventure-resources {
+    white-space: nowrap;
+  }
+  .spire-table:has(.neow) .adventure-notice {
+    padding: 7px 10px;
+    margin: 10px 0;
+  }
+  .sts-room.neow {
+    padding: 14px !important;
+  }
   .sts-intro {
-    gap: 5px;
+    display: flow-root;
+    margin-bottom: 10px;
+  }
+  .sts-intro .eyebrow {
+    display: none;
   }
   .sts-intro .fighter-portrait {
-    width: 100px;
-    height: 160px;
+    float: left;
+    width: 30%;
+    max-width: 112px;
+    height: auto;
+    margin-right: 12px;
   }
   .sts-intro h1 {
-    font-size: 28px;
+    margin: 0;
+    font-size: clamp(22px, 6.8vw, 28px);
   }
   .sts-intro p {
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 6px 0 0;
+  }
+  .sts-room.neow .run-options {
+    gap: 10px;
+    margin: 12px 0;
   }
   .sts-battlefield {
     flex-direction: column;
