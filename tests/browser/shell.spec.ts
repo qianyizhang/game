@@ -48,8 +48,8 @@ test('a failed game module keeps keyboard navigation to the saved run and can re
   await expect(picker).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await picker.focus();
-  await page.keyboard.press('Home');
-  await page.keyboard.press('Enter');
+  // Native typeahead must reach Blindside by name, including on macOS.
+  await page.keyboard.press('b');
   await expect(page.locator('.playing-card')).toHaveCount(8);
   await expect(page).toHaveTitle('Blindside · Card Workshop');
   await expect(page.getByRole('heading', { name: 'Could not open this game' })).toHaveCount(0);

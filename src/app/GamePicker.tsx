@@ -18,7 +18,7 @@ export function GamePicker({
       >
         {Object.entries(GAME_METADATA).map(([id, game]) => (
           <option key={id} value={id}>
-            {game.icon} {game.name}
+            {game.name}
             {game.detail ? ` · ${game.detail}` : ''}
           </option>
         ))}
