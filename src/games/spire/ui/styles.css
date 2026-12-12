@@ -289,114 +289,6 @@
 .sts-room > button {
   margin: 10px 10px 10px 0;
 }
-.sts-map-panel {
-  background: #e9ddbd;
-  color: #534736;
-  container-type: inline-size;
-}
-.map-heading {
-  text-align: center;
-  padding: 22px 15px 10px;
-  border-bottom: 1px solid #c8b992;
-}
-.map-heading h2 {
-  font-family: Georgia, serif;
-  font-size: 28px;
-  margin: 6px;
-}
-.map-heading p {
-  font-size: 12px;
-}
-.sts-map-scroll {
-  height: 560px;
-  overflow: auto;
-  background: radial-gradient(ellipse at center, #f2e8cb, #ddceaa);
-}
-.sts-map-pan-hint {
-  display: none;
-}
-@container (max-width: 359px) {
-  .sts-map-pan-hint {
-    display: inline;
-  }
-}
-.sts-map-canvas {
-  position: relative;
-  height: 1220px;
-  width: min(100%, 492px);
-  min-width: 360px;
-  margin: auto;
-}
-.sts-map-canvas > svg {
-  position: absolute;
-  width: 100%;
-  height: 1220px;
-  overflow: visible;
-}
-.sts-map-canvas line {
-  stroke: #8f8063;
-  stroke-width: 2;
-  stroke-dasharray: 4 6;
-}
-.sts-map-canvas line.traveled {
-  stroke: #9e4633;
-  stroke-width: 3;
-  stroke-dasharray: none;
-}
-.sts-map-node {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border: 2px solid transparent;
-  background: #e4d5b0;
-  color: #76694f;
-  padding: 0 !important;
-  opacity: 1 !important;
-}
-.sts-map-node span {
-  font-size: 25px;
-}
-.sts-map-node.reachable {
-  color: #452f23;
-  border: 2px solid #af683e;
-  box-shadow: 0 0 0 5px #b7894122;
-  background: #f7e8bc;
-}
-.sts-map-node.reachable:hover {
-  background: #fff2cd;
-  transform: translate(-50%, -50%) scale(1.12);
-}
-.sts-map-node.visited {
-  border-color: #a34835;
-  color: #a34835;
-}
-.sts-map-node small {
-  position: absolute;
-  right: -7px;
-  bottom: -4px;
-  font-size: 20px;
-}
-.sts-map-node.boss {
-  width: 64px;
-  height: 64px;
-}
-.sts-map-node.boss span {
-  font-size: 40px;
-}
-.sts-map-legend {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 13px;
-  padding: 18px;
-  font-size: 11px;
-  border-top: 1px solid #c0ae83;
-}
 .spire-theme .potion-belt {
   display: flex;
   align-items: center;
@@ -548,9 +440,6 @@
   }
   .spire-theme .combat-top > div:nth-child(2) {
     display: none;
-  }
-  .spire-theme .sts-map-scroll {
-    height: 480px;
   }
   .spire-theme .ability-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

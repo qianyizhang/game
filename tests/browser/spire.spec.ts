@@ -187,6 +187,7 @@ test(
   'Spire map, targeted combat, reward, save/resume and collection',
   { tag: '@smoke' },
   async ({ page }, info) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -194,6 +195,25 @@ test(
     await expect(page.getByRole('heading', { name: 'The Ironclad' })).toBeVisible();
     await page.getByRole('button', { name: 'Obtain +8 Max HP', exact: true }).click();
     await expect(page.locator('.sts-map-scroll')).toBeVisible();
+    const mapSave = await saved(page);
+    const available = page.locator('.sts-map-node.reachable');
+    for (const room of await available.all()) await expect(room).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.sts-boss-brief')).toContainText('Hexaghost');
+    const firstRoom = page.getByRole('button', { name: 'Floor 1 lane 1 fight' });
+    await page.locator('.sts-map-scroll').focus();
+    await page.keyboard.press('Tab');
+    await expect(firstRoom).toBeFocused();
+    await expect(firstRoom).toHaveAccessibleDescription('Next floor · unknown room');
+    await expect(page.locator('.sts-map-node.next')).toHaveAccessibleName(
+      'Floor 2 lane 1 unknown room',
+    );
+    await expect(page.locator('.sts-map-node.next')).toBeDisabled();
+    await expect(page.locator('line.preview')).toHaveAttribute('data-to', 'act1-1-0');
+    await available.nth(1).hover();
+    await expect(page.locator('.sts-map-node.next')).toHaveAccessibleName(
+      'Floor 2 lane 2 unknown room',
+    );
+    expect(await saved(page)).toEqual(mapSave);
     await page.screenshot({ path: info.outputPath('spire-map.png'), fullPage: true });
     await page.getByRole('button', { name: 'Floor 1 lane 1 fight' }).click();
     await expect(page.locator('.battle-hand .ability-card')).toHaveCount(5);
@@ -237,6 +257,9 @@ test(
       }
     }
     await expect(page.getByRole('heading', { name: 'Choose a card' })).toBeVisible();
+    await page.locator('.sts-boss-brief summary').click();
+    await expect(page.locator('.sts-boss-brief p')).toContainText('Divider scales with your HP');
+    await expect(page.locator('.reward-cards .ability-card')).toHaveCount(3);
     await page.locator('.reward-cards .ability-card').first().click();
     const before = await saved(page);
     expect(before.state.deck).toHaveLength(11);

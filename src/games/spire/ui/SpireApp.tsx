@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { GameShell, type CardGameProps } from '../../../app/GameShell';
 import { useLocalGame } from '../../../app/useLocalGame';
 import { spireSession, spireV3 } from '../application/session';
-import { CARDS } from '../content/cards';
+import { CARDS, CARD_BY_ID } from '../content/cards';
 import { ACT_NAMES, POTIONS, RELICS, RELIC_BY_ID } from '../content/world';
 import { aliveEnemies } from '../domain/combat';
 import { AbilityCard, DeckList } from './Card';
 import { Battle } from './Combat';
 import { RouteMap } from './Map';
+import { BossBrief } from './BossBrief';
 import { Room } from './Rooms';
 import { Playback } from '../../../shared/Playback';
 import { Resolution } from './Resolution';
@@ -23,6 +24,13 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
   const [target, setTarget] = useState<string | null>(null);
   const [tab, setTab] = useState('Log');
   const [query, setQuery] = useState('');
+  const lastCommand = game.session.replay.commands.at(-1);
+  const notice =
+    run.phase === 'map' && lastCommand?.type === 'takeReward'
+      ? lastCommand.card
+        ? `Added ${CARD_BY_ID[lastCommand.card].name}${run.deck.at(-1)?.upgraded ? '+' : ''} to your deck.`
+        : 'Skipped the card reward.'
+      : run.notice;
   const [previous] = useState(() => {
     try {
       return localStorage.getItem(spireV3.key);
@@ -186,7 +194,9 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
         </main>
       ) : (
         <main className="game-layout">
-          <div className={`table-area spire-table${run.phase === 'combat' ? ' in-combat' : ''}`}>
+          <div
+            className={`table-area spire-table${run.phase === 'combat' ? ' in-combat' : run.phase === 'map' ? ' on-map' : ''}`}
+          >
             {previous && !game.isPractice && run.version >= 4 && run.phase === 'neow' && (
               <p className="legacy-runs small">
                 <button
@@ -202,8 +212,8 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
             <div className="round-strip">
               <div>
                 <span className="eyebrow">
-                  {run.character.toUpperCase()} · A{run.ascension} · ACT {run.act} / 3 · ROOM{' '}
-                  {Math.max(1, run.row + 1)} / 16
+                  {run.character.toUpperCase()} · A{run.ascension} · ACT {run.act} / 3 ·{' '}
+                  {run.phase === 'map' ? 'ROUTE MAP' : `ROOM ${Math.max(1, run.row + 1)} / 16`}
                   {run.version === 3 && ' · v3 rules'}
                 </span>
                 <h2>{ACT_NAMES[run.act - 1]}</h2>
@@ -232,7 +242,7 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
               }
               role="status"
             >
-              {run.notice}
+              {notice}
             </div>
             <Playback
               sequence={`${game.timelineRevision}-${run.seed}-${run.resolution.sequence}`}
@@ -250,7 +260,12 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
                   onTarget={setTarget}
                 />
               ) : (
-                <Room run={run} dispatch={game.dispatch} />
+                <>
+                  {['event', 'rest', 'reward', 'shop'].includes(run.phase) && (
+                    <BossBrief run={run} />
+                  )}
+                  <Room run={run} dispatch={game.dispatch} />
+                </>
               )}
               <div className="potion-belt">
                 <span className="eyebrow">POTIONS {run.potions.length}/3</span>
@@ -306,11 +321,23 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
               </>
             )}
             <div className="inspector-help">
-              <strong>Read the next move.</strong>
-              <p>
-                Enemy intent shows the next action before your Block. Select an enemy to aim
-                targeted cards and potions.
-              </p>
+              {run.phase === 'map' ? (
+                <>
+                  <strong>Plan your route</strong>
+                  <p>
+                    Hover or focus a marked room to trace its paths. An unknown room can lead to an
+                    event, a fight, a shop or treasure.
+                  </p>
+                </>
+              ) : run.phase === 'combat' ? (
+                <>
+                  <strong>Read the next move.</strong>
+                  <p>
+                    Enemy intent shows the next action before your Block. Select an enemy to aim
+                    targeted cards and potions.
+                  </p>
+                </>
+              ) : null}
             </div>
           </aside>
         </main>

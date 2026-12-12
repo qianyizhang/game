@@ -1,4 +1,4 @@
-import type { Enemy, Intent, SpireState } from './types';
+import type { Enemy, EnemyDefinition, Intent, SpireState } from './types';
 
 export const ASCENSIONS = [
   'Standard ascent',
@@ -53,7 +53,11 @@ const DAMAGE: Record<string, Record<string, number>> = {
   deca: { Beam: 12 },
   timeEater: { Reverberate: 8, 'Head Slam': 32 },
 };
-export function ascensionIntent(enemy: Enemy, original: Intent, kind: string): Intent {
+export function ascensionIntent(
+  enemy: Pick<Enemy, 'ascension' | 'definitionId'>,
+  original: Intent,
+  kind: string,
+): Intent {
   const threshold =
     kind === 'boss'
       ? 4
@@ -80,4 +84,18 @@ export function ascensionIntent(enemy: Enemy, original: Intent, kind: string): I
     if (enemy.definitionId === 'cultist' && effect.type === 'special') effect.amount = 4;
   }
   return intent;
+}
+
+/** These two printed descriptions include a base hit that changes with Ascension. */
+export function enemyDescription(enemy: EnemyDefinition, ascension: number) {
+  if (enemy.id !== 'slimeBoss' && enemy.id !== 'sentry') return enemy.description;
+  const move = enemy.intents.find((m) => m.name === (enemy.id === 'sentry' ? 'Beam' : 'Slam'))!;
+  const damage = ascensionIntent(
+    { definitionId: enemy.id, ascension },
+    move,
+    enemy.kind,
+  ).effects.find((e) => e.type === 'damage')!;
+  return enemy.id === 'sentry'
+    ? `Artifact blocks one debuff. Alternates ${damage.amount} damage with two Dazed.`
+    : `Slam deals ${damage.amount} damage on turn three. Losing half its HP forces a split.`;
 }

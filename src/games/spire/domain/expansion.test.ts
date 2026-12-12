@@ -2,6 +2,8 @@ import { generateMap } from './map';
 import { describe, expect, it } from 'vitest';
 import { CARD_BY_ID } from '../content/cards';
 import { BOSS_POOLS } from '../content/bosses';
+import { ENEMY_BY_ID } from '../content/world';
+import { enemyDescription } from './difficulty';
 import { spireSession } from '../application/session';
 import { createSpire, transitionSpire } from './game';
 import { startCombat, playCard, chooseCard, endTurn, intentText } from './combat';
@@ -22,6 +24,12 @@ function fight(cards: string[], enemy: string, character: Character = 'ironclad'
   return r;
 }
 describe('original boss mechanisms', () => {
+  it('keeps route and encounter notes on the correct side of the damage thresholds', () => {
+    expect(enemyDescription(ENEMY_BY_ID.slimeBoss, 3)).toContain('35 damage');
+    expect(enemyDescription(ENEMY_BY_ID.slimeBoss, 4)).toContain('38 damage');
+    expect(enemyDescription(ENEMY_BY_ID.sentry, 2)).toContain('9 damage');
+    expect(enemyDescription(ENEMY_BY_ID.sentry, 3)).toContain('10 damage');
+  });
   it('selects every boss from a seeded act pool, keeping the map reveal stable', () => {
     for (let act = 1; act <= 3; act++) {
       const seen = new Set<string>();

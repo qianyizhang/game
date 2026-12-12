@@ -6,6 +6,7 @@ import { currentIntent } from '../domain/enemies';
 import type { SpireCommand, SpireState } from '../domain/types';
 import { AbilityCard } from './Card';
 import { Portrait } from './Portrait';
+import { enemyDescription } from '../domain/difficulty';
 import { IntentCue, intentArtKinds } from './IntentCue';
 import { statusText, powerText, enemyPowerText } from './statuses';
 
@@ -101,7 +102,7 @@ export function Battle({
                   value={enemy.hp}
                 />
                 <span className="status-line">{statusText(enemy.status)}</span>
-                <small title={ENEMY_BY_ID[enemy.definitionId].description}>
+                <small title={enemyDescription(ENEMY_BY_ID[enemy.definitionId], run.ascension)}>
                   {enemyPowerText(enemy)}
                 </small>
               </button>
