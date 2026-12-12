@@ -29,11 +29,13 @@ import { figure, screenToWorld, VIEW_HEIGHT, VIEW_WIDTH } from './render';
 import { currentWorld, currentRegion, bossCleared } from '../domain/world';
 import { useFieldRuntime } from './field-runtime';
 import { WorldAtlas } from './WorldAtlas';
-import { InventoryPanel, CharacterPanel } from './CharacterPanels';
+import { CharacterPanel } from './CharacterPanels';
+import { InventoryPanel } from './InventoryPanel';
 import type { State } from '../domain/types';
 import { DeveloperTools } from './DeveloperTools';
 import { SkillEffects } from './skill-effects';
 import './styles.css';
+import './inventory.css';
 
 function Portrait({ id, color }: { id: string; color: string }) {
   const ref = useRef<HTMLCanvasElement>(null);

@@ -17,6 +17,7 @@ import { currentWorld } from '../../packages/diablo2/src/domain/world';
 import { camera, TILE, VIEW_WIDTH, VIEW_HEIGHT } from '../../packages/diablo2/src/ui/render';
 import { bodyFits } from '../../packages/diablo2/src/domain/maps';
 import { BASE_CONTENT } from '../../packages/diablo2/src/domain/content';
+import { stats } from '../../packages/diablo2/src/domain/stats';
 import { RULES_V3 } from '../../packages/diablo2/src/domain/game';
 const review = 'test-results/emberwake';
 test.beforeEach(() => {
@@ -132,6 +133,75 @@ test('self-centered skills and region arrival ignore an old field cursor', async
   expect(distance(arrived.state.player, leap.target)).toBeCloseTo(2, 1);
   expect(leaped.state.player.x).toBe(leap.target.x);
   expect(leaped.state.player.y).toBe(leap.target.y);
+});
+
+test('inspecting gear is free and previews the equipped, stashed and socketed totals', async ({
+  page,
+}, info) => {
+  const sandbox = newSession('GLASS-HOUSE', 'barbarian', BASE_CONTENT, true);
+  const buy = { type: 'buy', kind: 'gear' } as const;
+  const start = dispatch(dispatch(sandbox, buy).session, buy).session;
+  const original = exportSession(start);
+  const saved = () => page.evaluate((key) => localStorage.getItem(key)!, SANDBOX_SAVE_KEY);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/?game=emberwake');
+  await page.evaluate(
+    ([slot, mode, save]) => {
+      localStorage.setItem(slot, save);
+      localStorage.setItem(mode, 'sandbox');
+    },
+    [SANDBOX_SAVE_KEY, ACTIVE_MODE_KEY, original],
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Inventory · I' }).click();
+  const panel = page.getByRole('dialog', { name: 'Inventory and stash' });
+  const detail = panel.getByRole('region', { name: 'Item inspection' });
+  const charm = panel.getByRole('button', { name: /Inspect Vigilant Seal charm/ });
+  await charm.focus();
+  await page.keyboard.press('Enter');
+  await expect(detail).toBeFocused();
+  await expect(detail).toContainText('Replaces Trial Seal charm');
+  const row = (name: string) => detail.getByRole('row').filter({ hasText: name }).getByRole('cell');
+  await expect(row('Armor')).toHaveText(['32', '38', '+6']);
+  await expect(row('Resistance')).toHaveText(['30%', '32%', '+2%']);
+  await expect(row('Melee leech')).toHaveText(['0%', '3%', '+3%']);
+  await expect(row('War cry damage')).toHaveText(['168', '162', '-6']);
+  expect(await saved()).toBe(original);
+  await panel.screenshot({ path: info.outputPath('compare-gear.png') });
+  await detail.getByRole('button', { name: 'Stash', exact: true }).click();
+  await expect(detail).toContainText('If equipped after withdrawal');
+  await detail.getByRole('button', { name: 'Withdraw' }).click();
+  await expect(row('Armor')).toHaveText(['32', '38', '+6']);
+  await page.keyboard.press('Tab');
+  await expect(detail.getByRole('button', { name: 'Equip', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  const equipped = importSession(await saved());
+  expect(stats(equipped.state, equipped.replay.content)).toMatchObject({
+    armor: 38,
+    resist: 32,
+    leech: 3,
+  });
+  await expect(detail).toContainText('Preview with one more ember rune');
+  await expect(row('Resistance')).toHaveText(['32%', '36%', '+4%']);
+  await detail.getByRole('button', { name: 'Socket ember rune' }).click();
+  await expect(detail.getByRole('button', { name: 'Socket ember rune' })).toBeDisabled();
+  await expect(detail).toContainText('All sockets are filled.');
+  await page.reload();
+  const socketed = importSession(await saved());
+  expect(stats(socketed.state, socketed.replay.content).resist).toBe(36);
+  expect(socketed.state.player.runes).toBe(19);
+  expect(socketed.replay.commands.slice(2).map((c) => c.type)).toEqual([
+    'stash',
+    'withdraw',
+    'equip',
+    'socket',
+  ]);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.getByRole('button', { name: 'Inventory · I' }).click();
+  await panel.getByRole('button', { name: /Inspect Worn Bone wand/ }).click();
+  await expect(row('Basic damage')).toHaveText(['89', '25', '-64']);
+  expect(await panel.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+  await panel.screenshot({ path: info.outputPath('compare-phone.png') });
 });
 
 test('modal panels pause play, contain focus, switch with shortcuts and restore their opener', async ({

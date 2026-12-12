@@ -57,8 +57,12 @@ Locate ward stones in outdoor region 2 and dungeon floor 2 to unlock floor 3 sta
 
 ## Loot, inventory, and death
 
-- **Inventory**: 8×4 backpack grid. Items occupy 1 to 4 cells. Equip gear in Inventory.
-- **Rockets and runes**: Socket runes into gear at the refuge: weapon runes boost damage, armor runes add armor, all add elemental resistance.
+- **Inventory** uses an 8×4 backpack. Built-in items occupy one to six cells. Select an
+  item to compare your current stats with the result of equipping it. Choose **Equip**
+  to swap. You need space for the old item. Withdraw stashed gear before equipping it.
+- **Sockets and runes** are available at the refuge. Select equipped gear to preview
+  one ember rune. Weapon runes boost damage, armor runes add armor and all runes add
+  elemental resistance up to the hero's cap. Choose **Socket ember rune** to spend it.
 - **Death**: Leaves a grave with 25% of carried gold and deducts 10% of current-level XP threshold without demoting level. Equipment remains equipped. Interact with grave to reclaim lost gold.
 
 ## Saves, content packs, and sandbox

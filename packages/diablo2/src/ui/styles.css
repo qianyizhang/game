@@ -530,73 +530,6 @@
   border-bottom: 1px solid #41493e;
   padding-bottom: 15px;
 }
-.ew-items {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 10px;
-}
-.ew-item {
-  border: 1px solid #555b4d;
-  padding: 13px;
-  background: #202a2b;
-}
-.ew-item strong {
-  font-size: 13px;
-  display: block;
-}
-.ew-item small {
-  display: block;
-  margin-top: 5px;
-}
-.ew-item p {
-  font-size: 12px;
-}
-.ew-item > div {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.ew-item button {
-  padding: 5px 9px;
-  font-size: 11px;
-}
-.ew-item.magic strong,
-.ew-bag .magic {
-  color: #99bfeb;
-}
-.ew-item.rare strong,
-.ew-bag .rare {
-  color: #eee08c;
-}
-.ew-item.unique strong,
-.ew-bag .unique {
-  color: #dbab69;
-}
-.ew-bag {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  grid-template-rows: repeat(4, 46px);
-  gap: 3px;
-  max-width: 640px;
-  margin-bottom: 18px;
-}
-.ew-bag > span {
-  border: 1px solid #424b42;
-  background: #0f171a;
-}
-.ew-bag > button {
-  z-index: 1;
-  padding: 5px;
-  overflow: hidden;
-  background: #303a32;
-  font-size: 23px;
-  border-color: #737353;
-}
-.ew-bag small {
-  display: block;
-  font-size: 9px;
-  color: inherit;
-}
 .ew-attributes {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -838,12 +771,6 @@
   }
   .ew-controls {
     gap: 8px;
-  }
-  .ew-bag {
-    grid-template-rows: repeat(4, 35px);
-  }
-  .ew-bag small {
-    display: none;
   }
 }
 .ew-region-list {
