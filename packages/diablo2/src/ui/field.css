@@ -1,0 +1,280 @@
+.ew-journey-actions {
+  display: contents;
+}
+.ew-in-field .ew-quest strong,
+.ew-in-field .ew-topline,
+.ew-in-field .ew-header h1 {
+  overflow-wrap: anywhere;
+}
+.ew-in-field .ew-events p:empty {
+  display: none;
+}
+.ew-in-field .ew-resource > span {
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 8px;
+}
+.ew-in-field .ew-resource:not(.mana) strong {
+  color: #ffa594;
+}
+.ew-in-field .ew-resource.mana strong {
+  color: #96cff0;
+}
+.ew-in-field .ew-resource strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ew-in-field .ew-message:not(:empty) {
+  color: #ffe3aa !important;
+  font-weight: 600;
+}
+.ew-in-field .ew-quest button,
+.ew-in-field .ew-hotbar button,
+.ew-in-field .ew-resource button {
+  min-height: 34px;
+}
+.ew-in-field .ew-hotbar > button:disabled {
+  opacity: 1;
+  color: #b2b9b2;
+  background: #1a2425;
+  border-color: #36403f;
+}
+.ew-in-field .ew-hotbar > button:disabled small {
+  color: #b1b8af;
+}
+@media (min-width: 940px) {
+  /* Size the column around the original 960 × 576 field so both axes keep the same scale. */
+  .emberwake.ew-in-field {
+    --belt: clamp(262px, 24vw, 320px);
+    --overhead: 225px;
+    display: grid;
+    grid-template-areas:
+      'heading heading'
+      'sandbox sandbox'
+      'profile profile'
+      'scene belt'
+      'scene controls'
+      'scene messages';
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--belt);
+    column-gap: 16px;
+    max-width: calc(clamp(620px, (100svh - var(--overhead)) * 5 / 3, 1160px) + var(--belt) + 50px);
+    margin: 0 auto 24px;
+    padding: 10px 16px 12px;
+  }
+  .emberwake.ew-in-field:has(.ew-sandbox-banner) {
+    --overhead: 276px;
+  }
+  .ew-in-field .ew-header {
+    grid-area: heading;
+    align-items: center;
+    padding-bottom: 8px;
+  }
+  .ew-in-field .ew-header-actions {
+    max-width: none;
+    justify-content: flex-end;
+  }
+  .ew-in-field .ew-header .ew-kicker {
+    display: none;
+  }
+  .ew-in-field .ew-header h1 {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+  .ew-in-field .ew-header p {
+    margin: 1px 0 0;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .ew-in-field .ew-topline {
+    grid-area: profile;
+    padding: 6px 0 8px;
+    gap: 9px;
+  }
+  .ew-in-field .ew-sandbox-banner {
+    grid-area: sandbox;
+    padding: 6px 12px;
+  }
+  .ew-in-field .ew-field {
+    grid-area: scene;
+    min-width: 0;
+  }
+  .ew-in-field .ew-quest {
+    padding: 6px 10px;
+    gap: 10px;
+  }
+  .ew-in-field .ew-hud {
+    grid-area: belt;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 8px;
+    padding: 14px 10px;
+  }
+  .ew-in-field .ew-resource {
+    grid-row: 1;
+  }
+  .ew-in-field .ew-resource button {
+    padding: 6px 3px;
+    font-size: 11px;
+  }
+  .ew-in-field .ew-resource meter {
+    height: 13px;
+    margin: 6px 0 8px;
+  }
+  .ew-in-field .ew-hotbar {
+    grid-column: 1/-1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ew-in-field .ew-hotbar > button {
+    display: grid;
+    grid-template-columns: 25px minmax(0, 1fr);
+    gap: 3px 12px;
+    align-items: center;
+    padding: 8px 12px;
+  }
+  .ew-in-field .ew-hotbar kbd {
+    position: static;
+    grid-row: 1/3;
+    padding: 4px 0;
+    text-align: center;
+    background: #111b1c;
+    border: 1px solid #4d5146;
+    border-radius: 4px;
+    margin: 0;
+  }
+  .ew-in-field .ew-hotbar strong {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .ew-in-field .ew-hotbar small {
+    font-size: 11px;
+  }
+  .ew-in-field .ew-progress {
+    margin-top: 5px;
+    font-size: 11px;
+    gap: 8px;
+  }
+  .ew-in-field .ew-controls {
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 6px;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .ew-in-field .ew-controls span:last-of-type {
+    grid-column: 1/-1;
+  }
+  .ew-in-field .ew-controls button {
+    font-size: 11px;
+    min-height: 32px;
+  }
+  .ew-in-field .ew-events {
+    grid-area: messages;
+    padding: 4px 6px;
+  }
+}
+
+@media (max-width: 939px) {
+  .emberwake.ew-in-field {
+    margin: 0 auto 24px;
+    padding: 12px;
+  }
+  .ew-in-field .ew-header h1 {
+    font-size: 24px;
+  }
+  .ew-in-field .ew-header .ew-kicker {
+    display: none;
+  }
+  .ew-in-field .ew-header p {
+    margin: 2px 0 6px;
+  }
+  .ew-in-field .ew-header-actions {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .ew-in-field .ew-topline {
+    gap: 6px 9px;
+    padding: 8px 0;
+  }
+  .ew-in-field .ew-quest {
+    gap: 6px 8px;
+  }
+  .ew-in-field .ew-header-actions button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 650px) {
+  .emberwake.ew-in-field {
+    padding: 8px;
+  }
+  .ew-in-field .ew-topline strong {
+    font-size: 11px;
+  }
+  .ew-in-field .ew-journey-actions {
+    display: grid;
+    flex: 0 0 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ew-in-field .ew-topline button {
+    padding: 6px 1px;
+    font-size: 11px;
+  }
+  .ew-in-field .ew-quest {
+    display: flex;
+    font-size: 12px;
+  }
+  .ew-in-field .ew-quest button {
+    flex: 1;
+    font-size: 11px;
+  }
+  .ew-in-field .ew-quest strong {
+    flex: 1 0 calc(100% - 78px);
+  }
+  .ew-in-field .ew-screen-state {
+    padding: 10px;
+    gap: 6px;
+    overflow: auto;
+    justify-content: safe center;
+  }
+  .ew-in-field .ew-screen-state h2 {
+    font-size: 23px;
+  }
+  .ew-in-field .ew-hud {
+    gap: 9px;
+    padding: 10px 6px;
+  }
+  .ew-in-field .ew-resource meter {
+    margin: 3px 0;
+  }
+  .ew-in-field .ew-hotbar > button {
+    padding: 7px;
+  }
+}
+@media (min-width: 505px) and (max-width: 650px) {
+  .ew-in-field .ew-quest {
+    flex-wrap: nowrap;
+  }
+  .ew-in-field .ew-quest strong {
+    flex: 1;
+  }
+  .ew-in-field .ew-quest button {
+    flex: 0 0 auto;
+  }
+  .ew-in-field .ew-hud {
+    grid-template-columns: 106px minmax(0, 1fr) 106px;
+  }
+  .ew-in-field .ew-hotbar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ew-in-field .ew-resource button {
+    padding: 5px;
+    min-height: 46px;
+  }
+  .ew-in-field .ew-hotbar button {
+    overflow-wrap: anywhere;
+  }
+}

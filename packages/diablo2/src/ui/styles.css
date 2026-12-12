@@ -287,27 +287,9 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 65vh;
-  object-fit: fill;
   image-rendering: auto;
   cursor: crosshair;
   touch-action: none;
-}
-.ew-field-label {
-  position: absolute;
-  bottom: 18px;
-  left: 20px;
-  font-family: Georgia, serif;
-  font-size: 17px;
-  line-height: 1;
-  background: #101719b8;
-  padding: 10px 14px;
-  border-left: 2px solid #d4ab70;
-  pointer-events: none;
-}
-.ew-field-label small {
-  font-family: system-ui;
-  font-size: 11px;
 }
 .ew-screen-state {
   position: absolute;
@@ -722,15 +704,6 @@
   }
   .ew-resource {
     grid-row: 1;
-  }
-  .ew-field-label {
-    bottom: 6px;
-    left: 6px;
-    font-size: 11px;
-    padding: 6px;
-  }
-  .ew-field-label small {
-    display: none;
   }
   .ew-town {
     grid-template-columns: 1fr;

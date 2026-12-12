@@ -214,6 +214,23 @@ interface TerrainCache {
   image: HTMLCanvasElement;
 }
 const terrainCaches = new WeakMap<HTMLCanvasElement, TerrainCache>();
+const actorLayers = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
+
+/** Composite opaque silhouettes and foreground effects independently of the ice beneath them. */
+function actorLayer(field: HTMLCanvasElement): CanvasRenderingContext2D | null {
+  let layer = actorLayers.get(field);
+  if (!layer) {
+    const surface = field.ownerDocument.createElement('canvas');
+    surface.width = VIEW_WIDTH;
+    surface.height = VIEW_HEIGHT;
+    const context = surface.getContext('2d');
+    if (!context) return null;
+    layer = context;
+    actorLayers.set(field, layer);
+  }
+  layer.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+  return layer;
+}
 const knownCaches = new WeakMap<number[], Set<number>>();
 const sightCaches = new WeakMap<
   HTMLCanvasElement,
@@ -373,8 +390,9 @@ export function render(
   showMap: boolean,
   frame?: Frame,
 ): Point {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return camera(state);
+  const field = canvas.getContext('2d');
+  if (!field) return camera(state);
+  let ctx = field;
   const world = currentWorld(state),
     map = currentRegion(state, content),
     colors = palette[map.theme];
@@ -583,6 +601,7 @@ export function render(
     (cue.kind === 'impact' && cue.element === 'cold' ? coldImpacts : foreground).push(cue);
   // Filled frost shards sit beneath bodies, actor silhouettes and their health/status cues.
   drawSkillEffects(ctx, coldImpacts, c, TILE, time);
+  if (cues.some((cue) => cue.element === 'cold')) ctx = actorLayer(canvas) ?? field;
   for (const body of world.enemies)
     if (body.hp === 0 && visible(body)) {
       ctx.save();
@@ -720,6 +739,10 @@ export function render(
     ctx.restore();
   }
   drawSkillEffects(ctx, foreground, c, TILE, time);
+  if (ctx !== field) {
+    field.drawImage(ctx.canvas, 0, 0);
+    ctx = field;
+  }
   // Preserve receipt order even though the effects use two presentation layers.
   canvas.dataset.effects = cues.map((cue) => cue.skill).join(',');
   canvas.dataset.mapReveal = state.sandbox?.reveal ? 'full' : 'explored';
@@ -737,10 +760,12 @@ export function render(
   ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
   if (showMap) {
     const size = Math.min(4, 240 / WIDTH, 170 / HEIGHT),
-      ox = VIEW_WIDTH - WIDTH * size - 18,
+      panelWidth = Math.max(164, WIDTH * size),
+      left = VIEW_WIDTH - panelWidth - 18,
+      ox = left + (panelWidth - WIDTH * size) / 2,
       oy = 18;
     ctx.fillStyle = '#0a1013de';
-    ctx.fillRect(ox - 8, oy - 8, WIDTH * size + 16, HEIGHT * size + 46);
+    ctx.fillRect(left - 8, oy - 8, panelWidth + 16, HEIGHT * size + 50);
     const cells = state.sandbox?.reveal
       ? Array.from({ length: WIDTH * HEIGHT }, (_, i) => i)
       : world.seen;
@@ -756,15 +781,27 @@ export function render(
         ctx.fillRect(ox + p.x * size - 2, oy + p.y * size - 2, 4, 4);
       }
     };
-    if (map.ward) dot(map.ward, world.ward ? '#e9ba78' : '#8dacbf');
-    if (map.waypoint) dot(map.waypoint, '#77cadd');
-    map.portals.forEach((p) => dot(p.at, '#cf8068'));
+    const ward = world.ward ? '#e9ba78' : '#8dacbf',
+      waypoint = '#77cadd',
+      exit = '#cf8068';
+    if (map.ward) dot(map.ward, ward);
+    if (map.waypoint) dot(map.waypoint, waypoint);
+    map.portals.forEach((p) => dot(p.at, exit));
     dot(state.player, '#fff4cf');
     ctx.fillStyle = '#c8bfaa';
-    ctx.font = '10px sans-serif';
+    ctx.font = '11px system-ui';
     ctx.textAlign = 'left';
-    ctx.fillText('TAB · map   blue: ward', ox, oy + HEIGHT * size + 17);
-    ctx.fillText('Amber: stairs / portals', ox, oy + HEIGHT * size + 30);
+    const baseline = oy + HEIGHT * size + 16;
+    ctx.fillText('M · Map', left, baseline);
+    const key = (x: number, y: number, color: string, label: string) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y - 8, 7, 7);
+      ctx.fillStyle = '#dedbcb';
+      ctx.fillText(label, x + 11, y);
+    };
+    key(left + 85, baseline, exit, 'Exit');
+    key(left, baseline + 17, waypoint, 'Waypoint');
+    key(left + 85, baseline + 17, ward, world.ward ? 'Lit ward' : 'Ward');
   }
   return c;
 }

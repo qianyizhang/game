@@ -55,6 +55,11 @@ Locate ward stones in outdoor region 2 and dungeon floor 2 to unlock floor 3 sta
 | Town Portal | T or Town Portal button (usable when no active foe is visible within 8 paces)          |
 | Panels      | I (Inventory), K (Skills), J (Journal), M (Minimap), Esc (Pause/Close), F8 (Dev tools) |
 
+The belt sits beside the field on wide screens and below it on smaller screens. With
+the field focused, **Space** attacks the nearest visible foe in range. With a button
+focused, **Space** activates that button. Tap and release **Shift** to switch between
+walking and running. **Shift+Tab** moves focus back without changing pace.
+
 ## Loot, inventory, and death
 
 - **Inventory** uses an 8×4 backpack. Built-in items occupy one to six cells. Select an

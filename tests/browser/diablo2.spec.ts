@@ -24,11 +24,14 @@ test.beforeEach(() => {
   mkdirSync(review, { recursive: true });
 });
 
-test('Tab navigation remains available outside panels and map uses M', async ({ page }) => {
+test('field, belt and skill controls keep their proportions and keyboard focus', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/?game=diablo2');
   await page.getByRole('button', { name: /Sorceress Mira/ }).click();
   await page.getByRole('button', { name: 'Begin journey', exact: true }).click();
-  const map = page.getByRole('button', { name: /^(Tab|M) · map$/ });
+  const map = page.getByRole('button', { name: 'M · map', exact: true });
   await map.focus();
   await page.keyboard.press('Shift+Tab');
   await expect(map).not.toBeFocused();
@@ -42,11 +45,45 @@ test('Tab navigation remains available outside panels and map uses M', async ({ 
   await expect(map).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '→ Briarfen Enter from the road', exact: true }).click();
   const field = page.locator('.ew-canvas-wrap canvas');
+  await expect(field).toHaveAttribute('data-frames', /^[1-9]\d*$/);
+  await expect(field).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.ew-hud')).toBeInViewport({ ratio: 1 });
+  await expect(map).toBeInViewport({ ratio: 1 });
+  const run = page.getByRole('button', { name: /Shift ·/ });
+  await expect(run).toContainText('Walk');
   await field.focus();
   await page.keyboard.press('Tab');
   await expect(field).not.toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(field).toBeFocused();
+  await expect(run).toContainText('Walk');
+  await page.keyboard.press('Shift');
+  await expect(run).toContainText('Run');
+  await map.press('Space');
+  await expect(map).toHaveAttribute('aria-pressed', 'false');
+  await field.press('m');
+  await expect(map).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: info.outputPath('field-laptop.png') });
+  for (const [width, height] of [
+    [1366, 768],
+    [1280, 720],
+    [1024, 768],
+    [390, 844],
+    [320, 740],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const bounds = (await field.boundingBox())!;
+    expect(bounds.width / bounds.height).toBeCloseTo(VIEW_WIDTH / VIEW_HEIGHT, 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await expect(page.locator('.ew-hotbar')).toBeInViewport({ ratio: 1 });
+  }
+  const more = page.getByRole('button', { name: 'More', exact: true });
+  await more.press('Space');
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await more.press('Escape');
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
 });
 
 for (const control of ['keyboard', 'hotbar']) {

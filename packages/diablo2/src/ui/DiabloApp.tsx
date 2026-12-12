@@ -35,6 +35,7 @@ import type { State } from '../domain/types';
 import { DeveloperTools } from './DeveloperTools';
 import { SkillEffects } from './skill-effects';
 import './styles.css';
+import './field.css';
 import './inventory.css';
 
 function Portrait({ id, color }: { id: string; color: string }) {
@@ -134,6 +135,7 @@ export default function DiabloApp() {
   const aim = useRef<Point>({ x: 6, y: 5 });
   const fieldCursor = useRef<Point | null>(null);
   const pressed = useRef(new Set<string>());
+  const pendingRunToggle = useRef(false);
   const replayInput = useRef<HTMLInputElement>(null),
     modInput = useRef<HTMLInputElement>(null);
   const save = useCallback((next: Session) => {
@@ -187,6 +189,7 @@ export default function DiabloApp() {
     [save],
   );
   const release = useCallback(() => {
+    pendingRunToggle.current = false;
     const held = pressed.current.size > 0;
     pressed.current.clear();
     const state = current.current?.state;
@@ -277,6 +280,16 @@ export default function DiabloApp() {
     const keydown = (event: KeyboardEvent) => {
       if (selecting || !current.current) return;
       const key = event.key.toLowerCase();
+      if (key === 'tab') pendingRunToggle.current = false;
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        (event.target instanceof Element && event.target.closest('.game-picker'))
+      )
+        return;
       if (event.repeat && ['escape', 'i', 'k', 'j', 'f8', 'm'].includes(key)) return;
       if (key === 'f8') {
         event.preventDefault();
@@ -302,7 +315,7 @@ export default function DiabloApp() {
         openPanel(key === 'i' ? 'inventory' : key === 'k' ? 'skills' : 'journal');
         return;
       }
-      if (key === 'm' && !panel && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (key === 'm' && !panel) {
         event.preventDefault();
         setMapVisible((v) => !v);
         return;
@@ -324,8 +337,8 @@ export default function DiabloApp() {
       }
       if (event.repeat) return;
       if (key === 'shift') {
-        event.preventDefault();
-        send({ type: 'run', enabled: !current.current.state.player.running });
+        // Wait for release so Shift+Tab can move focus without changing the journey.
+        pendingRunToggle.current = true;
       } else if (key === '1' || key === '2') {
         event.preventDefault();
         send({ type: 'potion', kind: key === '1' ? 'health' : 'mana' });
@@ -345,6 +358,7 @@ export default function DiabloApp() {
         const skill = current.current.replay.content.skills.find((s) => s.id === h.skills[index])!;
         send({ type: 'cast', skill: skill.id, target: castAim(state, skill, currentAim()) });
       } else if (key === ' ') {
+        if (event.target instanceof Element && event.target.closest('button, a, summary')) return;
         event.preventDefault();
         const state = current.current.state;
         const world = currentWorld(state);
@@ -358,6 +372,11 @@ export default function DiabloApp() {
       }
     };
     const keyup = (event: KeyboardEvent) => {
+      if (event.key === 'Shift' && pendingRunToggle.current) {
+        pendingRunToggle.current = false;
+        if (liveControls.current && current.current)
+          send({ type: 'run', enabled: !current.current.state.player.running });
+      }
       if (
         pressed.current.delete(event.key.toLowerCase()) &&
         current.current?.state.location === 'field'
@@ -639,7 +658,6 @@ export default function DiabloApp() {
     h = pack.heroes.find((h) => h.id === state.hero)!,
     map = currentRegion(state, pack),
     chapter = pack.acts[state.act],
-    world = currentWorld(state),
     s = stats(state, pack),
     profile = difficultyProfile(state),
     healthRecovery = p.cooldowns[HEALTH_POTION_COOLDOWN] ?? 0;
@@ -686,7 +704,7 @@ export default function DiabloApp() {
     else send({ type: 'move', target });
   };
   return (
-    <main className="emberwake ew-game">
+    <main className={`emberwake ew-game${state.location === 'field' ? ' ew-in-field' : ''}`}>
       {importControls}
       <header className="ew-header">
         <div>
@@ -744,31 +762,33 @@ export default function DiabloApp() {
           {p.gold} gold · {p.runes} runes
         </span>
         <small>{saved}</small>
-        <button
-          onClick={() => {
-            release();
-            setSelecting(true);
-          }}
-        >
-          New journey
-        </button>
-        <button
-          onClick={() => {
-            release();
-            downloadFile(exportSession(session), 'emberwake-journey.json');
-          }}
-        >
-          Export journey
-        </button>
-        <button
-          onClick={() => {
-            release();
-            setPaused(true);
-            replayInput.current?.click();
-          }}
-        >
-          Import journey
-        </button>
+        <div className="ew-journey-actions">
+          <button
+            onClick={() => {
+              release();
+              setSelecting(true);
+            }}
+          >
+            New journey
+          </button>
+          <button
+            onClick={() => {
+              release();
+              downloadFile(exportSession(session), 'emberwake-journey.json');
+            }}
+          >
+            Export journey
+          </button>
+          <button
+            onClick={() => {
+              release();
+              setPaused(true);
+              replayInput.current?.click();
+            }}
+          >
+            Import journey
+          </button>
+        </div>
       </div>
       {state.location === 'town' ? (
         <section className="ew-town">
@@ -883,12 +903,6 @@ export default function DiabloApp() {
                 click(e);
               }}
             />
-            <span className="ew-field-label">
-              {map.name}{' '}
-              <small>
-                · {world.bossDefeated ? 'The road is open' : 'Explore the lantern road'}
-              </small>
-            </span>
             {(paused || panel || state.status !== 'playing') && (
               <div className="ew-screen-state">
                 {state.status === 'dead' ? (

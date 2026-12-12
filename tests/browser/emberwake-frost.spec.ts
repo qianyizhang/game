@@ -211,7 +211,7 @@ test('overlapping cold hits preserve the opaque player and living target silhoue
       const hero = content.heroes.find((h) => h.id === after.hero)!;
       const livingBoss = after.worlds[after.region].enemies.find((e) => e.boss && e.hp > 0)!;
       const monster = content.monsters.find((m) => m.id === livingBoss.kind)!;
-      return [
+      const actors = [
         { point: after.player, kind: hero.id, color: hero.color, scale: 1, monsterId: undefined },
         {
           point: livingBoss,
@@ -241,6 +241,9 @@ test('overlapping cold hits preserve the opaque player and living target silhoue
           }
         return { kind, opaque, covered };
       });
+      // Removing the icy hits entirely would also leave the silhouettes untouched.
+      const visibleIce = painted.some((channel, i) => i % 4 === 2 && channel > clear[i]);
+      return { actors, visibleIce };
     },
     {
       before: fixture.state,
@@ -249,7 +252,8 @@ test('overlapping cold hits preserve the opaque player and living target silhoue
       content: fixture.replay.content,
     },
   );
-  for (const actor of counts) {
+  expect(counts.visibleIce).toBe(true);
+  for (const actor of counts.actors) {
     expect(actor.opaque).toBeGreaterThan(50);
     expect(actor.covered).toBe(0);
   }
