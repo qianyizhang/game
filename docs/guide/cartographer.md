@@ -12,9 +12,13 @@ Current rules v3 start with **48**, **36** or **28** maximum life respectively a
 
 - Move with arrow keys, WASD, the direction buttons, or an adjacent tile. Reach a gold
   doorway in a cleared room, then use **Explore** or **E** to draft a chamber.
-- Choose one of three seeded offers. Rotate its terrain and exits before placing it.
-  The Surveyor lens adds a fourth offer. Return through connected doors to choose a
-  different frontier; occupied rooms never overlap.
+- Choose one of three seeded offers. The Surveyor lens adds a fourth offer.
+  Rotate to compare routes before placing. Arrows lead to unexplored rooms, numbers
+  lead to charted rooms and × marks a blocked door. With no arrows, backtrack after
+  the fight to explore from another room. The king's chamber ends the expedition.
+- Each offer shows how many enemies you will face and the new threat level.
+  Crossing 8 threat adds one damage to each enemy hit starting in that room.
+  Enemy positions appear after you place the room. Only placement saves the rotation.
 - Select an enemy and use **Strike**, **Shove**, or **Flare**. Red marked tiles show the
   exact attacks that resolve after your action. Shoving interrupts the target's attack;
   killing it prevents its action. Movement also advances combat.
@@ -24,7 +28,7 @@ Current rules v3 start with **48**, **36** or **28** maximum life respectively a
 - Rooms seal during combat. Clearing a room restores three focus. Shrines, gardens and
   archives restore the tier-dependent life shown in their description; armories and vaults grant +1 strike damage but add an extra enemy.
 - Choose one relic after clearing rooms 3, 5 and 7 (the entrance counts). Effects last
-  for this expedition. Attached rooms increase threat; at 8, enemies deal +1 damage.
+  for this expedition.
 - Room 9 is the king's chamber. Defeat him to win. At zero life the expedition ends.
   New expeditions reset all upgrades. There is no permanent progression.
 

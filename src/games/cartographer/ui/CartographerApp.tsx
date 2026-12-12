@@ -18,6 +18,8 @@ import {
   RULES_VERSION,
   combatProfile,
   chamberDescription,
+  THREAT_THRESHOLD,
+  threatDamage,
   type Difficulty,
   type Command,
 } from '../domain/game';
@@ -152,6 +154,15 @@ export default function CartographerApp() {
     return () => window.removeEventListener('keydown', keydown);
   }, [send, busy, atDoor, enemies.length]);
   const decisionOpen = !!s.draft || s.relicOffers.length > 0;
+  const board = useRef<HTMLDivElement>(null);
+  const previousDecision = useRef(decisionOpen);
+  useEffect(() => {
+    if (previousDecision.current && !decisionOpen) {
+      board.current?.focus({ preventScroll: true });
+      board.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    previousDecision.current = decisionOpen;
+  }, [decisionOpen]);
   const start = () => {
     try {
       save(newSession(seed.trim(), difficulty));
@@ -295,7 +306,11 @@ export default function CartographerApp() {
         <div>
           <span>THREAT</span>
           <strong>{s.threat}</strong>
-          <small>{s.threat >= 8 ? 'Enemies deal +1 damage' : '+1 enemy damage at 8'}</small>
+          <small>
+            {threatDamage(s.threat)
+              ? 'Enemies deal +1 damage'
+              : `+1 enemy damage at ${THREAT_THRESHOLD}`}
+          </small>
         </div>
         <div>
           <span>TURN</span>
@@ -338,12 +353,14 @@ export default function CartographerApp() {
             </span>
           </div>
           <p className="dc-room-copy">
-            Encounter pressure: +{combatProfile(s).enemyHp} enemy life, +{combatProfile(s).damage}{' '}
-            damage; {combatProfile(s).healing} life at healing rooms.
+            Enemies get +{combatProfile(s).enemyHp} life and +
+            {combatProfile(s).damage + threatDamage(s.threat)} damage. Healing rooms restore{' '}
+            {combatProfile(s).healing} life.
           </p>
           <p className="dc-room-copy">{chamberDescription(room.template, combatProfile(s))}</p>
           <div
             className="dc-board"
+            ref={board}
             role="group"
             aria-label="Tactical room"
             tabIndex={0}
@@ -557,9 +574,9 @@ export default function CartographerApp() {
               damage from each hit. Water blocks movement unless you find Reed boots.
             </p>
             <p>
-              Rotating a draft rotates both terrain and doorways. Gold arrows mark frontiers;
-              connected doors let you return to cleared rooms. Each room increases threat. At 8,
-              every enemy hits 1 harder.
+              Rotating a draft rotates both terrain and doorways. Gold arrows mark frontiers.
+              Numbered doors lead to cleared rooms. Each room increases threat. At{' '}
+              {THREAT_THRESHOLD}, every enemy hits 1 harder.
             </p>
             <p>
               {CHAMBERS.length} room templates · seeded layouts, encounters and relics · no

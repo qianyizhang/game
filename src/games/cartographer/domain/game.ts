@@ -25,6 +25,7 @@ import {
   GUARDIAN,
   RELICS,
   ROOM_LIMIT,
+  type Chamber,
   type EnemyKind,
   type RelicId,
 } from './content';
@@ -64,13 +65,23 @@ export const COMBAT_PROFILES: Record<Difficulty, CombatProfile> = {
 };
 export const combatProfile = (state: Pick<State, 'rulesVersion' | 'difficulty'>): CombatProfile =>
   state.rulesVersion === RULES_VERSION ? COMBAT_PROFILES[state.difficulty!] : HISTORICAL_PROFILE;
+export const THREAT_THRESHOLD = 8;
+export const threatDamage = (threat: number) => Number(threat >= THREAT_THRESHOLD);
+export const enemyCount = (definition: Chamber, profile: CombatProfile) =>
+  definition.id === GUARDIAN.id
+    ? 1 + profile.bossGuards
+    : (definition.reward === 'power' ? 3 : 2) + profile.extraEnemies;
 /** Shared by native resolution and seedless announced-turn forecasts. */
 export function incomingHit(damage: number, shell: boolean, brace: number): number {
   return Math.max(0, Math.max(1, damage - Number(shell)) - brace);
 }
-/** Presentation text follows the effective historical or current healing rule. */
-export const chamberDescription = (id: string, profile: CombatProfile): string =>
-  chamber(id).description.replace(/8 life/g, `${profile.healing} life`);
+/** Keep the original template text intact in versioned layouts. Doorways may face a wall. */
+export function chamberDescription(id: string, profile: CombatProfile) {
+  if (id === 'crossroads') return 'Open ground with a doorway on every side.';
+  if (id === 'archive')
+    return `Two doorways meet at a bend. Restore ${profile.healing} life after clearing.`;
+  return chamber(id).description.replace(/8 life/g, `${profile.healing} life`);
+}
 export interface Intent {
   kind: 'attack' | 'move' | 'wait';
   cells: Cell[];
@@ -163,7 +174,7 @@ function stepToward(s: State, enemy: Enemy): Cell | null {
 }
 function plan(s: State): void {
   for (const e of local(s)) {
-    const damage = ENEMIES[e.kind].damage + (s.threat >= 8 ? 1 : 0) + combatProfile(s).damage;
+    const damage = ENEMIES[e.kind].damage + threatDamage(s.threat) + combatProfile(s).damage;
     if (
       (e.kind === 'archer' || e.kind === 'king') &&
       distance(e, s.player) <= 6 &&
@@ -266,9 +277,7 @@ function spawn(s: State, from: Direction): void {
     'bomber',
   ]);
   const profile = combatProfile(s);
-  const count = boss
-    ? 1 + profile.bossGuards
-    : (definition.reward === 'power' ? 3 : 2) + profile.extraEnemies;
+  const count = enemyCount(definition, profile);
   for (let n = 0; n < count; n++) {
     const kind = boss && n === 0 ? 'king' : kinds[(boss ? n - 1 : n) % kinds.length];
     s.enemies.push({

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { placeRoom } from '../../../shared/layout/layout';
-import { ENTRANCE } from './content';
+import { placeRoom, frontiers, renderLayout, threshold } from '../../../shared/layout/layout';
+import { chamber, ENTRANCE } from './content';
+import { previewPlacement } from './draft';
 import { dispatch, exportSession, importSession, newSession } from '../application/session';
 import { applyCommand, createGame, type Enemy } from './game';
 
@@ -20,6 +21,47 @@ it('rejects actions atomically and restores drafts and accepted decisions exactl
   expect(() => importSession(exportSession(session).replace('rooms-1', 'rooms-future'))).toThrow(
     'Unsupported',
   );
+});
+
+// A corner loop lets the same offer face a wall, a new frontier or a cleared room.
+it('previews the doors that actually connect and the cost of crossing eight threat', () => {
+  const state = createGame('loop');
+  for (const [x, y] of [
+    [2, 1],
+    [1, 1],
+    [1, 0],
+  ])
+    state.layout = placeRoom(state.layout, ENTRANCE, { x, y });
+  state.cleared = state.layout.rooms.map((room) => room.id);
+  Object.assign(state.player, threshold(state.layout.rooms[1], 'north'));
+  state.threat = 6;
+  const draft = applyCommand(state, { type: 'explore', direction: 'north' }).state;
+  draft.offers = ['vault', 'shrine'];
+  const original = structuredClone(draft);
+  const blocked = previewPlacement(draft, draft.draft!, chamber('vault'), 1);
+  expect(blocked.doors).toContainEqual({ direction: 'north', kind: 'blocked' });
+  const loop = previewPlacement(draft, draft.draft!, chamber('vault'), 2);
+  expect(loop.doors).toEqual([
+    { direction: 'south', kind: 'connected', number: 2 },
+    { direction: 'west', kind: 'connected', number: 4 },
+    { direction: 'east', kind: 'frontier' },
+  ]);
+  expect(loop).toMatchObject({ threat: 8, damage: 1, enemies: 5 });
+  expect(previewPlacement(draft, draft.draft!, chamber('shrine'), 0)).toMatchObject({
+    threat: 7,
+    damage: 0,
+    enemies: 4,
+  });
+  expect(draft).toEqual(original);
+  const placed = applyCommand(draft, { type: 'draft', offer: 0, rotation: 2 }).state;
+  expect(placed.threat).toBe(loop.threat);
+  expect(placed.enemies).toHaveLength(loop.enemies);
+  expect(
+    frontiers(placed.layout)
+      .filter((f) => f.room === '2,0')
+      .map((f) => f.direction),
+  ).toEqual(['east']);
+  expect(renderLayout(placed.layout)[4].slice(17, 19)).toBe('..');
 });
 
 // Controlled intentions isolate attack timing; a winning policy could avoid this ordering defect.

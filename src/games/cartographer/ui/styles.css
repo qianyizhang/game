@@ -33,6 +33,7 @@
 .dc-app button:focus-visible,
 .dc-app input:focus-visible,
 .dc-app select:focus-visible,
+.dc-draft:focus-visible,
 .dc-board:focus-visible {
   outline: 3px solid #f7d886;
   outline-offset: 3px;
@@ -496,25 +497,71 @@
   flex: 1;
   margin: 0;
 }
-.dc-offers article > small {
-  color: #d1bc89;
+.dc-draft .dc-draft-key {
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.dc-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.dc-routes {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 3em;
+}
+.dc-routes strong {
+  display: block;
+  color: #f3d28a;
+}
+.dc-routes span {
+  display: block;
+  color: #c5d6cd;
+}
+.dc-pressure {
+  border-top: 1px solid #3e5556;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dec58f;
+}
+.dc-pressure strong {
+  flex-basis: 100%;
+  color: #ffad91;
+}
+@media (min-width: 731px) {
+  .dc-offers:has(.dc-pressure strong) .dc-pressure {
+    min-height: 50px;
+    align-content: flex-start;
+  }
 }
 .dc-offer-actions {
   display: flex;
   gap: 8px;
 }
 .dc-offer-actions button {
-  font-size: 11px;
+  font-size: 13px;
   padding: 9px;
 }
 .dc-offer-actions .dc-primary {
   flex: 1;
 }
+.dc-offers article:only-child {
+  width: min(100%, 460px);
+  justify-self: center;
+}
 .dc-mini {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
-  width: 135px;
-  margin: 0 auto 8px;
+  width: min(100%, 170px);
+  margin: 0 auto;
   gap: 1px;
 }
 .dc-mini span {
@@ -522,7 +569,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
 }
 .dc-mini .floor {
   background: #4a625c;
@@ -533,9 +582,17 @@
 .dc-mini .water {
   background: #2a6880;
 }
-.dc-mini .door {
-  background: #c2a869;
-  color: #13252c;
+.dc-mini .frontier,
+.dc-mini .connected,
+.dc-mini .blocked {
+  background: #e5c57c;
+  color: #101f26;
+}
+.dc-mini .connected {
+  background: #97d8c9;
+}
+.dc-mini .blocked {
+  background: #f6ab91;
 }
 .dc-journal {
   border-top: 1px solid var(--dc-line);
