@@ -24,7 +24,7 @@
 @keyframes deal-card {
   from {
     opacity: 0.45;
-    transform: translate(14px, 7px) rotate(3deg);
+    transform: translate(var(--deal-offset, 14px), 7px) rotate(3deg);
   }
 }
 .playing-card {
@@ -158,8 +158,9 @@
 }
 @media (max-width: 700px) {
   .hand-cards {
-    gap: 5px;
-    padding: 13px 9px 0;
+    --deal-offset: 2px;
+    gap: 4px;
+    padding: 13px 7px 0;
     justify-content: flex-start;
     min-height: 145px;
   }
@@ -198,5 +199,30 @@
   .enhancement-label {
     font-size: 5px;
     padding: 1px;
+  }
+}
+
+/* Wrap in scoring order when a single row would leave some cards offscreen. */
+@media (max-width: 385px) {
+  .balatro-theme .hand-cards:has(.card-column:nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 6px;
+    justify-items: center;
+  }
+  .balatro-theme .card-order button {
+    flex: 1;
+    min-height: 26px;
+  }
+}
+@media (max-width: 475px) {
+  .balatro-theme .hand-cards:has(.card-column:nth-child(9)) {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px 6px;
+    justify-items: center;
+  }
+  .balatro-theme .card-column {
+    width: 100%;
   }
 }

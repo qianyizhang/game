@@ -5,6 +5,7 @@ import { CONSUMABLE_BY_ID, CONSUMABLES } from '../content/consumables';
 import { JOKER_BY_ID, JOKERS } from '../content/jokers';
 import { HANDS } from './poker';
 import { contextFor, isDebuffed, resolveHand } from './scoring';
+import { cardsNeeded, selectedValid } from './selection';
 import { SUITS, type Command, type HandType, type RunState, type Transition } from './types';
 
 import { PACK_BY_ID, VOUCHER_BY_ID, TAGS } from '../content/shop';
@@ -110,8 +111,12 @@ export function createRun(inputSeed: string, version = RULES_VERSION): RunState 
   return run;
 }
 
+export function drawCount(run: RunState, removing = 0) {
+  return Math.min(run.draw.length, Math.max(0, handSize(run) - (run.hand.length - removing)));
+}
+
 function drawToSize(run: RunState): void {
-  while (run.hand.length < handSize(run) && run.draw.length) run.hand.push(run.draw.shift()!);
+  run.hand.push(...run.draw.splice(0, drawCount(run)));
 }
 
 function generateShop(run: RunState): void {
@@ -173,12 +178,6 @@ function winBlind(run: RunState): void {
     prepareShopExtras(run);
   }
 }
-
-const selectedValid = (run: RunState, ids: string[]) =>
-  ids.length >= 1 &&
-  ids.length <= 5 &&
-  new Set(ids).size === ids.length &&
-  ids.every((id) => run.hand.includes(id));
 
 /** The only authoritative state transition. Rejected commands preserve the original object. */
 export function transition(previous: RunState, command: Command): Transition {
@@ -296,10 +295,10 @@ export function transition(previous: RunState, command: Command): Transition {
         return reject('No hand can be played now.');
       if (!selectedValid(run, command.cards))
         return reject('Select one to five different cards from your hand.');
-      if (activeBoss(run) === 'five' && command.cards.length !== 5)
+      if (cardsNeeded(run, command.cards.length))
         return reject('The Five requires exactly five cards.');
       const context = contextFor(run, command.cards);
-      const score = resolveHand(context, run.version >= 6);
+      const score = resolveHand(context, run.version >= 6 ? 'table' : 'labels');
       run.lastScore = score;
       run.roundScore += score.total;
       run.cash += score.cash;
@@ -503,7 +502,7 @@ export function transition(previous: RunState, command: Command): Transition {
     default:
       return reject('Unknown command.');
   }
-  if (run.phase === 'playing' && run.hand.length < (activeBoss(run) === 'five' ? 5 : 1)) {
+  if (run.phase === 'playing' && cardsNeeded(run, run.hand.length)) {
     run.phase = 'lost';
     note(run, 'Not enough cards remain to play a legal hand.');
   }

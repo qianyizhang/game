@@ -5,7 +5,7 @@ import { useLocalGame } from '../../../app/useLocalGame';
 import { GameShell, type CardGameProps } from '../../../app/GameShell';
 import { replayCodec } from '../../../shared/replay';
 import { blindsideSession } from '../application/session';
-import { scoreHand } from '../domain/scoring';
+import { previewSelection } from '../domain/selection';
 import type { Command } from '../domain/types';
 import { Table } from './Table';
 import { Inspector } from './Inspector';
@@ -126,10 +126,17 @@ export function BlindsideApp({ onSwitch, onChallenges, workshopLinks }: CardGame
       return [];
     }
   });
-  const [selected, setSelected] = useState<string[]>([]);
-  const visibleSelection = selected.filter((id) => run.hand.includes(id));
-  const preview =
-    run.phase === 'playing' && visibleSelection.length ? scoreHand(run, visibleSelection) : null;
+  // Card IDs can repeat when switching timelines in the practice lab.
+  const [selection, setSelection] = useState({
+    timeline: game.timelineRevision,
+    ids: [] as string[],
+  });
+  const visibleSelection =
+    selection.timeline === game.timelineRevision
+      ? selection.ids.filter((id) => run.hand.includes(id))
+      : [];
+  const select = (ids: string[]) => setSelection({ timeline: game.timelineRevision, ids });
+  const preview = previewSelection(run, visibleSelection);
   const dispatch = (command: Command) => {
     const ok = game.dispatch(command);
     if (ok) sound.accept(command, playSequence(commands.length));
@@ -137,18 +144,14 @@ export function BlindsideApp({ onSwitch, onChallenges, workshopLinks }: CardGame
       ok &&
       ['play', 'discard', 'useConsumable', 'leaveShop', 'startBlind'].includes(command.type)
     )
-      setSelected([]);
+      select([]);
     return ok;
   };
   const toggle = (id: string) => {
-    sound.select(!visibleSelection.includes(id));
-    setSelected((current) =>
-      current.includes(id)
-        ? current.filter((c) => c !== id)
-        : current.length < 5
-          ? [...current, id]
-          : current,
-    );
+    const remove = visibleSelection.includes(id);
+    if (!remove && visibleSelection.length >= 5) return;
+    sound.select(!remove);
+    select(remove ? visibleSelection.filter((c) => c !== id) : [...visibleSelection, id]);
   };
   return (
     <GameShell
@@ -158,18 +161,7 @@ export function BlindsideApp({ onSwitch, onChallenges, workshopLinks }: CardGame
       gameId="balatro"
       onSwitch={onSwitch}
       onChallenges={onChallenges}
-      controls={{
-        ...game,
-        restart: (seed) => {
-          game.restart(seed);
-          setSelected([]);
-        },
-        importFile: async (file) => {
-          const imported = await game.importFile(file);
-          if (imported) setSelected([]);
-          return imported;
-        },
-      }}
+      controls={game}
       tools={
         <>
           {view === 'play' && (
@@ -212,12 +204,7 @@ export function BlindsideApp({ onSwitch, onChallenges, workshopLinks }: CardGame
                     <p className="legacy-runs small muted">
                       Previous saves stay intact.{' '}
                       {legacySaves.map(({ version, raw }) => (
-                        <button
-                          key={version}
-                          onClick={() => {
-                            if (game.restore(raw)) setSelected([]);
-                          }}
-                        >
+                        <button key={version} onClick={() => game.restore(raw)}>
                           Restore v{version} save
                         </button>
                       ))}
@@ -241,6 +228,10 @@ export function BlindsideApp({ onSwitch, onChallenges, workshopLinks }: CardGame
                     run={run}
                     selected={visibleSelection}
                     toggle={toggle}
+                    clearSelection={() => {
+                      sound.select(false);
+                      select([]);
+                    }}
                     dispatch={dispatch}
                     preview={preview}
                     newRun={openNewRun}

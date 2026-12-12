@@ -8,12 +8,14 @@ export function PlayingCard({
   debuffed,
   onClick,
   disabled,
+  description,
 }: {
   card: CardType;
   selected?: boolean;
   debuffed?: boolean;
   onClick?: () => void;
   disabled?: boolean;
+  description?: string;
 }) {
   const rank = rankLabel(card.rank);
   return (
@@ -22,6 +24,7 @@ export function PlayingCard({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
+      aria-description={description}
       aria-label={`${rank} of ${card.suit}${card.enhancement !== 'plain' ? `, ${card.enhancement}` : ''}${debuffed ? ', debuffed' : ''}`}
     >
       <span className="card-corner">

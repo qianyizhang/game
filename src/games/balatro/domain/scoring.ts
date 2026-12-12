@@ -31,10 +31,14 @@ export function contextFor(run: Readonly<RunState>, selected: readonly string[])
 
 /** Pure forecast: no RNG consumption, growth, zone moves or saved-state mutation. */
 export function scoreHand(run: Readonly<RunState>, selected: readonly string[]): ScoreResult {
-  return resolveHand(contextFor(run, selected), false);
+  return resolveHand(contextFor(run, selected), 'labels');
 }
 
-export function resolveHand(initial: ScoreContext, recordTable: boolean): ScoreResult {
+export function resolveHand(
+  initial: ScoreContext,
+  recording: 'labels' | 'sources' | 'table',
+): ScoreResult {
+  const recordSources = recording !== 'labels';
   // Hooks see earlier income while growth still uses the original pre-play context.
   const context = { ...initial };
   const { run, poker } = context;
@@ -50,7 +54,7 @@ export function resolveHand(initial: ScoreContext, recordTable: boolean): ScoreR
     scoredIds: context.scored.map((c) => c.id),
     blocked: false,
   };
-  if (recordTable) {
+  if (recording === 'table') {
     result.table = {
       played: context.played.map((card) => ({ ...card })),
       held: context.held.map((card) => ({ ...card })),
@@ -84,8 +88,8 @@ export function resolveHand(initial: ScoreContext, recordTable: boolean): ScoreR
     result.steps.push({
       source,
       detail,
-      ...(recordTable && card && { cardId: card.id }),
-      ...(recordTable && joker && { jokerId: joker.id }),
+      ...(recordSources && card && { cardId: card.id }),
+      ...(recordSources && joker && { jokerId: joker.id }),
       chips: result.chips,
       mult: result.mult,
       cash: result.cash,
@@ -111,7 +115,7 @@ export function resolveHand(initial: ScoreContext, recordTable: boolean): ScoreR
     if (isDebuffed(card, run)) {
       result.steps.push({
         source: label,
-        ...(recordTable && { cardId: card.id }),
+        ...(recordSources && { cardId: card.id }),
         detail: 'Debuffed · contributes no effects',
         chips: result.chips,
         mult: result.mult,

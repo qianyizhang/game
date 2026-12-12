@@ -10,6 +10,8 @@ Use **Look up a term** or `/?guide=glossary` for the [visual glossary](glossary.
 
 In Blindside, Spire and Last Hearth, **Focus mode** hides navigation, the inspector and the Practice lab launcher. **Exit focus** or **Esc** brings them back. An open dialog gets Esc first. Your selection and playback position stay in place. Reloading restores the full workshop.
 
+In Blindside, the striped part of the score bar previews the selected hand. **Scores** marks cards that add chips. **Extra** cards leave the hand and still count toward the number played. **Held** marks a card that triggers from your hand. **Clear** deselects cards for free. Check **Discard** before spending your last cards. It warns when there aren’t enough replacements.
+
 On Spire’s map, hover a marked room or focus it with **Tab** to trace its paths to the next floor. Click, tap or press **Enter** to commit. Unknown rooms reveal their contents on entry. Open **Act boss** at a reward, campfire, shop or event to review the boss before changing your deck.
 
 | Task                                                       | Guide                             |

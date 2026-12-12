@@ -1,12 +1,13 @@
 import { interestCap, initialRerollPrice } from '../domain/game';
 import { useState } from 'react';
 import { HANDS, rankLabel } from '../domain/poker';
-import type { RunState, ScoreResult, HandType } from '../domain/types';
+import type { RunState, HandType } from '../domain/types';
+import type { SelectionPreview } from '../domain/selection';
 
 const number = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
-export function Inspector({ run, preview }: { run: RunState; preview: ScoreResult | null }) {
+export function Inspector({ run, preview }: { run: RunState; preview: SelectionPreview }) {
   const [tab, setTab] = useState('Score');
-  const score = preview ?? run.lastScore;
+  const score = preview ? preview.score : run.lastScore;
   return (
     <aside className="inspector">
       <div className="inspector-title">
@@ -24,9 +25,11 @@ export function Inspector({ run, preview }: { run: RunState; preview: ScoreResul
         <>
           <h3>{preview ? 'Your hand, explained.' : 'Follow every effect.'}</h3>
           <p className="muted small">
-            {preview
-              ? 'Live preview · growth applies afterward. Glass breakage happens after scoring.'
-              : 'Select cards to inspect a score, or review your last played hand below.'}
+            {preview?.kind === 'incomplete'
+              ? 'The Five requires exactly five cards.'
+              : preview
+                ? 'Live preview · growth applies afterward. Glass breakage happens after scoring.'
+                : 'Select cards to inspect a score, or review your last played hand below.'}
           </p>
           {score ? (
             <>
@@ -52,6 +55,11 @@ export function Inspector({ run, preview }: { run: RunState; preview: ScoreResul
                 ))}
               </ol>
             </>
+          ) : preview?.kind === 'incomplete' ? (
+            <p>
+              Choose {preview.missing} more {preview.missing === 1 ? 'card' : 'cards'} to see the
+              score.
+            </p>
           ) : (
             <div className="inspector-empty">
               <span>ƒ</span>
@@ -109,6 +117,11 @@ export function Inspector({ run, preview }: { run: RunState; preview: ScoreResul
             <p>
               Select up to five cards, then play a poker hand. Reach the target before your hands
               run out. Discards replace selected cards without spending a play.
+            </p>
+            <p>
+              Cards marked Scores add their own chips. Extra cards leave your hand too and can count
+              towards Joker conditions. Held cards stay in hand and trigger an effect. Clear removes
+              your selection for free.
             </p>
             <h4>02 · Make numbers work</h4>
             <p>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRun, transition } from './game';
+import { createRun, drawCount, transition } from './game';
+import { previewSelection } from './selection';
 import { scoreHand } from './scoring';
 import type { Card, RunState } from './types';
 
@@ -19,6 +20,79 @@ function fixture(jokers: string[] = []): RunState {
 }
 
 describe('ordered scoring', () => {
+  it('previews the actual card roles, including held and debuffed cards, without saving a table', () => {
+    const run = fixture(['locket']);
+    const before = structuredClone(run);
+    const pair = previewSelection(run, ['b', 'a']);
+    expect(pair?.roles).toEqual(
+      new Map([
+        ['a', 'scores'],
+        ['b', 'scores'],
+        ['c', 'held'],
+      ]),
+    );
+    expect(pair?.score?.table).toBeUndefined();
+    expect(pair?.score?.total).toBe(98);
+    expect(previewSelection(run, ['a', 'a'])).toBeNull();
+    expect(previewSelection(run, ['a', 'b', 'c'])?.roles?.get('c')).toBe('extra');
+    expect(run).toEqual(before);
+    run.jokers[0].definitionId = 'splash';
+    expect(previewSelection(run, run.hand)?.roles?.get('c')).toBe('scores');
+    run.blind = 2;
+    run.bossIds[0] = 'mask';
+    expect(previewSelection(run, run.hand)?.roles?.get('c')).toBe('debuffed');
+    run.bossIds[0] = 'lock';
+    run.firstHandType = 'straight';
+    expect(previewSelection(run, run.hand)?.roles?.get('a')).toBe('blocked');
+    run.bossIds[0] = 'five';
+    expect(previewSelection(run, run.hand)).toMatchObject({
+      kind: 'incomplete',
+      missing: 2,
+      score: null,
+    });
+    expect(transition(run, { type: 'play', cards: run.hand }).error).toMatch(/exactly five/);
+  });
+  it('gives clearing priority over the last hand and running out of cards, including partial refills', () => {
+    const run = fixture();
+    const play = { type: 'play' as const, cards: run.hand };
+    expect(previewSelection(run, run.hand)?.kind).toBe('depleted');
+    expect(transition(run, play).state.phase).toBe('lost');
+    run.handsLeft = 1;
+    expect(previewSelection(run, run.hand)?.kind).toBe('last');
+    expect(transition(run, play).state.phase).toBe('lost');
+    run.roundScore = 172;
+    expect(previewSelection(run, run.hand)).toMatchObject({ kind: 'clear', margin: 0, total: 200 });
+    expect(transition(run, play).state.phase).toBe('shop');
+
+    const full = transition(createRun('SHORT-DRAW'), { type: 'startBlind' }).state;
+    full.discard = full.draw.splice(2);
+    expect(drawCount(full, 5)).toBe(2);
+    const after = transition(full, { type: 'discard', cards: full.hand.slice(0, 5) }).state;
+    expect(after.hand).toEqual([...full.hand.slice(5), ...full.draw]);
+    expect(after.draw).toHaveLength(0);
+    expect(drawCount(after, 5)).toBe(0);
+    expect(transition(after, { type: 'discard', cards: after.hand }).state.phase).toBe('lost');
+  });
+  it('checks the five-card minimum after both a short draw and an incomplete selection', () => {
+    const run = transition(createRun('SHORT-FIVE'), { type: 'startBlind' }).state;
+    run.blind = 2;
+    run.bossIds[0] = 'five';
+    run.target = 10000;
+    run.discard = run.draw.splice(1);
+    const four = run.hand.slice(0, 4);
+    const five = run.hand.slice(0, 5);
+    expect(previewSelection(run, four)).toMatchObject({ kind: 'incomplete', noNextHand: false });
+    expect(transition(run, { type: 'discard', cards: four }).state.hand).toHaveLength(5);
+    expect(previewSelection(run, five)).toMatchObject({ kind: 'depleted', noNextHand: true });
+    for (const type of ['play', 'discard'] as const) {
+      const after = transition(run, { type, cards: five }).state;
+      expect(after.hand).toHaveLength(4);
+      expect(after.phase).toBe('lost');
+    }
+    run.draw.push(run.discard.pop()!);
+    expect(previewSelection(run, five)).toMatchObject({ kind: 'continue', noNextHand: false });
+    expect(transition(run, { type: 'play', cards: five }).state.phase).toBe('playing');
+  });
   it('resolves additive and multiplicative Jokers in slot order', () => {
     expect(scoreHand(fixture(['spark', 'bankroll']), ['a', 'b']).total).toBe(210);
     expect(scoreHand(fixture(['bankroll', 'spark']), ['a', 'b']).total).toBe(126);

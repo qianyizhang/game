@@ -1,5 +1,5 @@
 import { BlindIntro } from './BlindIntro';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { STARTING_DECKS } from '../content/startingDecks';
 import { ShopExtras, PackChoice, OwnedVouchers, SpendButton } from './ShopExtras';
 import { activeBoss, currentBoss } from '../content/blinds';
@@ -7,6 +7,7 @@ import { CONSUMABLE_BY_ID } from '../content/consumables';
 import { JOKER_BY_ID } from '../content/jokers';
 import {
   CONSUMABLE_LIMIT,
+  drawCount,
   interestCap,
   interestOnClear,
   JOKER_LIMIT,
@@ -15,21 +16,47 @@ import {
 } from '../domain/game';
 import { HANDS } from '../domain/poker';
 import { isDebuffed } from '../domain/scoring';
-import type { Command, RunState, ScoreResult } from '../domain/types';
+import type { Command, RunState } from '../domain/types';
+import type { SelectionPreview } from '../domain/selection';
+import { cardRoles, HandOutlook } from './HandOutlook';
 import { PlayingCard } from './Card';
 import { BossArt, ConsumableArt, JokerArt } from './Artwork';
 
-const number = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+const number = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 interface Props {
   run: RunState;
   selected: string[];
   toggle: (id: string) => void;
+  clearSelection: () => void;
   dispatch: (c: Command) => boolean;
-  preview: ScoreResult | null;
+  preview: SelectionPreview;
   newRun: () => void;
 }
 
-export function Table({ run, selected, toggle, dispatch, preview, newRun }: Props) {
+export function Table({
+  run,
+  selected,
+  toggle,
+  clearSelection,
+  dispatch,
+  preview: plan,
+  newRun,
+}: Props) {
+  const playmat = useRef<HTMLDivElement>(null);
+  const previousPhase = useRef(run.phase);
+  useLayoutEffect(() => {
+    if (previousPhase.current === 'ready' && run.phase === 'playing')
+      playmat.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    previousPhase.current = run.phase;
+  }, [run.phase]);
+  const preview = plan?.score;
+  const draws = selected.length && run.discardsLeft ? drawCount(run, selected.length) : null;
+  const discardNote =
+    draws === null || draws === selected.length
+      ? undefined
+      : plan?.noNextHand
+        ? 'Ends run'
+        : `Draws ${draws}`;
   const boss = currentBoss(run);
   const bossText =
     boss.id === 'pinch' ? 'Start with one discard before bonuses.' : boss.description;
@@ -117,23 +144,13 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
         </div>
       )}
       <OwnedVouchers run={run} />
-      <div className={run.phase === 'shop' ? 'playmat shop-mat' : 'playmat'}>
+      <div ref={playmat} className={run.phase === 'shop' ? 'playmat shop-mat' : 'playmat'}>
         {run.phase === 'pack' && <PackChoice run={run} dispatch={dispatch} />}
         {run.phase === 'ready' && <BlindIntro run={run} dispatch={dispatch} bossText={bossText} />}
         {run.phase === 'playing' && (
           <>
             <div className="scoreboard">
-              <div>
-                <span className="eyebrow">ROUND SCORE</span>
-                <strong data-testid="round-score">
-                  {number(run.roundScore)} <small>/ {number(run.target)}</small>
-                </strong>
-                <div className="progress">
-                  <span
-                    style={{ width: `${Math.min(100, (run.roundScore / run.target) * 100)}%` }}
-                  />
-                </div>
-              </div>
+              <HandOutlook run={run} plan={plan} />
               <div className="resources">
                 <div>
                   <strong>{run.handsLeft}</strong>
@@ -158,7 +175,13 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
                 <span className="eyebrow">
                   {preview ? `LEVEL ${run.levels[preview.poker.type]}` : 'YOUR NEXT MOVE'}
                 </span>
-                <h3>{preview ? HANDS[preview.poker.type].name : 'Find your hand'}</h3>
+                <h3>
+                  {preview
+                    ? HANDS[preview.poker.type].name
+                    : plan?.kind === 'incomplete'
+                      ? 'Choose five'
+                      : 'Find your hand'}
+                </h3>
               </div>
               <div className="score-equation">
                 <span className="chips">{preview ? number(preview.chips) : '—'}</span>
@@ -179,6 +202,7 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
             <div className="hand-cards">
               {run.hand.map((id, index) => {
                 const card = run.deck.find((item) => item.id === id)!;
+                const role = plan?.roles?.get(id);
                 return (
                   <div
                     className="card-column"
@@ -188,11 +212,22 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
                     <PlayingCard
                       card={card}
                       selected={selected.includes(id)}
+                      description={role && cardRoles[role].description}
                       debuffed={isDebuffed(card, run)}
                       onClick={() => toggle(id)}
                       disabled={!selected.includes(id) && selected.length >= 5}
                     />
                     <div className="card-order">
+                      {role && (
+                        <span
+                          aria-hidden="true"
+                          className="card-role"
+                          data-role={role}
+                          title={cardRoles[role].description}
+                        >
+                          {cardRoles[role].label}
+                        </span>
+                      )}
                       <button
                         disabled={index === 0}
                         aria-label={`Move card ${index + 1} left`}
@@ -215,19 +250,30 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
             <div className="hand-actions">
               <button
                 className="primary"
-                disabled={!selected.length || (activeBoss(run) === 'five' && selected.length !== 5)}
+                aria-describedby="blind-outlook"
+                disabled={!preview}
                 onClick={() => dispatch({ type: 'play', cards: selected })}
               >
                 Play hand <span>↗</span>
               </button>
               <button
                 className="secondary"
+                aria-label="Discard"
+                aria-description={discardNote}
                 disabled={!selected.length || !run.discardsLeft}
                 onClick={() => dispatch({ type: 'discard', cards: selected })}
               >
-                Discard
+                Discard{discardNote && <small>{discardNote}</small>}
               </button>
-              <span className="selection-count">{selected.length}/5 selected</span>
+              <button
+                type="button"
+                className="selection-count"
+                disabled={!selected.length}
+                aria-label={`Clear selection · ${selected.length} of 5 selected`}
+                onClick={clearSelection}
+              >
+                Clear · {selected.length}/5
+              </button>
               <span className="deck-counter">▤ {run.draw.length} in draw pile</span>
             </div>
           </>

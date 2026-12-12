@@ -1,0 +1,175 @@
+.blind-progress {
+  min-width: 0;
+  container: blind / inline-size;
+}
+.round-comparison {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 340px;
+  justify-content: space-between;
+}
+.hand-outlook {
+  text-align: right;
+  color: #d7e4cb;
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.hand-outlook > span:not(.visually-hidden) {
+  display: block;
+  color: #b5c9ae;
+  font-size: 10px;
+  font-weight: 600;
+}
+.hand-outlook b {
+  font-size: 15px;
+}
+.hand-outlook[data-result='clear'],
+.hand-outlook[data-result='clear'] > span:not(.visually-hidden) {
+  color: #a0ecc0;
+}
+.hand-outlook:is(
+  [data-result='last'],
+  [data-result='depleted'],
+  [data-result='incomplete'],
+  [data-result='blocked']
+),
+.hand-outlook:is(
+    [data-result='last'],
+    [data-result='depleted'],
+    [data-result='incomplete'],
+    [data-result='blocked']
+  )
+  > span:not(.visually-hidden) {
+  color: #ffc492;
+}
+.blind-progress .progress {
+  position: relative;
+  height: 6px;
+  margin-top: 8px;
+}
+.blind-progress .progress span {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.blind-progress .progress .forecast {
+  background: repeating-linear-gradient(115deg, #76c6a3 0 4px, #468466 4px 7px);
+  transition: none;
+}
+@container blind (max-width:240px) {
+  .round-comparison {
+    gap: 6px;
+  }
+  .round-comparison .hand-outlook b {
+    font-size: 12px;
+  }
+  .round-comparison .hand-outlook > span:not(.visually-hidden) {
+    font-size: 10px;
+  }
+  .round-comparison strong {
+    font-size: 21px;
+  }
+}
+@container blind (max-width:190px) {
+  .round-comparison {
+    display: block;
+  }
+  .round-comparison .hand-outlook {
+    margin-top: 3px;
+    min-height: 17px;
+    text-align: left;
+  }
+  .round-comparison .hand-outlook > span:not(.visually-hidden) {
+    display: inline;
+  }
+  .round-comparison .hand-outlook b {
+    display: inline-block;
+  }
+}
+.balatro-theme .card-order {
+  position: relative;
+  padding-top: 16px;
+}
+.card-order .card-role {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #ffe193;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+}
+.card-role[data-role='held'] {
+  top: 2px;
+  color: #98e5da;
+}
+.card-role[data-role='extra'] {
+  color: #d3ddc9;
+}
+.card-role:is([data-role='blocked'], [data-role='debuffed']) {
+  color: #ffb396;
+}
+.card-column:has([data-role='extra']) .playing-card.selected {
+  border: 2px dashed #8c9b84;
+  box-shadow: 0 3px 0 #10241dcc;
+}
+.card-column:has([data-role='held']) .playing-card {
+  border: 2px solid #81d4c0;
+}
+.card-column:has([data-role='blocked']) .playing-card.selected {
+  border-color: #ee9877;
+}
+.balatro-theme .hand-actions .selection-count {
+  padding: 8px 10px;
+  min-height: 34px;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #d2dfc7;
+  border-color: #60795f;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.balatro-theme .hand-actions .selection-count:hover:not(:disabled) {
+  background: #365c42;
+}
+.balatro-theme .hand-actions .secondary:has(small) {
+  display: grid;
+  align-content: center;
+  min-height: 42px;
+  padding-block: 3px;
+  gap: 2px;
+}
+.hand-actions .secondary small {
+  color: #ffca94;
+  font-size: 10px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .balatro-theme .hand-actions .selection-count {
+    padding: 7px 6px;
+    font-size: 10px;
+  }
+  .balatro-theme .scoreboard {
+    gap: 12px;
+    padding: 12px;
+  }
+  .balatro-theme .resources {
+    gap: 13px;
+  }
+  .card-order .card-role {
+    font-size: 9px;
+  }
+}
+@media (max-width: 385px) {
+  .balatro-theme .hand-actions {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .balatro-theme .hand-actions .secondary {
+    padding-inline: 9px;
+  }
+}

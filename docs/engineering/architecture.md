@@ -32,11 +32,11 @@ The domain imports content definitions to interpret IDs. Content imports domain 
 ## Trace a concrete action
 
 1. `Table.tsx` renders hands and selection IDs (temporary UI state).
-2. `BlindsideApp.tsx` calls `scoreHand(run, ids)` for a pure preview without consuming RNG or mutating state.
+2. `BlindsideApp.tsx` calls `previewSelection(run, ids)` for card roles and the projected outcome. The preview checks The Five before scoring, uses triggering card IDs to identify held effects, and leaves the RNG and saved run untouched.
 3. The Play button submits `{ type: 'play', cards: ids }` through `dispatch` to the browser session hook.
 4. `transition()` validates selections and phases, returning a cloned new state or the original state upon rejection.
 5. `evaluateHand()` identifies poker hand category by visible hand order.
-6. `resolveHand()` applies card enhancements and per-card hooks, then held effects, then whole-hand Jokers from left to right. On a committed v6 play it also records the original table and triggering instance IDs so playback survives a broken card or a later Joker sale. Previews use the same resolution without the table snapshot.
+6. `resolveHand()` applies card enhancements and per-card hooks, then held effects, then whole-hand Jokers from left to right. A committed v6 play records the original table and triggering instance IDs so playback survives a broken card or a later Joker sale. Selection previews request the IDs without the table snapshot. `scoreHand()` and older committed plays retain label-only steps.
 7. `transition()` applies results, Jokers growth, glass breakage, and card-zone movements. Surviving blinds refill hands from draw piles.
 8. The session codec's `act()` appends successful commands to replay history. The browser adapter persists replay state.
 
