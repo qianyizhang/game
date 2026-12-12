@@ -35,7 +35,7 @@
   height: 26px;
   margin-right: 4px;
 }
-.scout-units > span > .minion-portrait {
+.scout-units > li > .minion-portrait {
   display: block;
   width: 88px;
   height: auto;

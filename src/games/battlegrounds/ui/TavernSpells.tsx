@@ -16,32 +16,33 @@ export function TavernSpells({
 }) {
   if (!player.tavern) return null;
   const { offer, hand, nextGold, discount } = player.tavern;
+  const wait = pending ? 'Choose a Discover reward first' : undefined;
+  const price = offer ? SPELL_BY_ID[offer.definitionId].cost : 0;
   return (
     <section className="tavern-spells" aria-label="Tavern spells">
       <div className="inventory-header">
-        <span className="eyebrow">TAVERN SPELLS</span>
-        <span>Buy now · cast or hold</span>
+        <h3>Tavern spells</h3>
+        <span>Hand: {handSize(player)}/10</span>
       </div>
-      <p className="muted small">
-        One offer per refresh. Freeze keeps it. Spells share your ten hand slots; casting costs no
-        gold.
-      </p>
+      <p className="muted small">Freeze keeps this offer. Spells and minions share hand slots.</p>
       <div className="spell-status" aria-live="polite">
         {nextGold > 0 && <span>Next recruitment: +{nextGold} gold</span>}
         {discount > 0 && <span>Next minion: {recruitPrice(player)} gold · expires this round</span>}
-        <span>Hand: {handSize(player)}/10</span>
       </div>
       <div className="spell-zones">
         <div>
-          <h4>On offer</h4>
+          <h4 className="visually-hidden">On offer</h4>
           {offer ? (
             <SpellCard
               spell={offer}
               mode="buy"
-              disabled={
-                pending ||
-                player.gold < SPELL_BY_ID[offer.definitionId].cost ||
-                handSize(player) >= 10
+              disabledReason={
+                wait ??
+                (handSize(player) >= 10
+                  ? 'Hand full'
+                  : player.gold < price
+                    ? `Needs ${price} gold`
+                    : undefined)
               }
               onClick={() => dispatch({ type: 'buySpell', id: offer.id })}
             />
@@ -56,18 +57,20 @@ export function TavernSpells({
           <div className="spell-hand">
             {hand.map((spell) => {
               const effect = SPELL_BY_ID[spell.definitionId].effect;
-              const unavailable =
-                effect.type === 'buff'
-                  ? effect.zone === 'friendly'
-                    ? !target
-                    : !player[effect.zone].length
-                  : effect.type === 'discount' && discount > 0;
+              let reason = wait;
+              if (!reason && effect.type === 'buff') {
+                if (effect.zone === 'friendly' && !target) reason = 'Select a friendly minion';
+                if (effect.zone === 'board' && !player.board.length) reason = 'Warband empty';
+                if (effect.zone === 'shop' && !player.shop.length) reason = 'Tavern empty';
+              }
+              if (!reason && effect.type === 'discount' && discount > 0)
+                reason = 'Use the current coupon first';
               return (
                 <SpellCard
                   key={spell.id}
                   spell={spell}
                   mode="cast"
-                  disabled={pending || !!unavailable}
+                  disabledReason={reason}
                   onClick={() =>
                     dispatch({
                       type: 'castSpell',
@@ -80,16 +83,13 @@ export function TavernSpells({
                 />
               );
             })}
-            {!hand.length && (
-              <p className="small muted">Purchased spells stay here across rounds until cast.</p>
-            )}
+            {!hand.length && <p className="small muted">Cast for free or hold for later.</p>}
           </div>
         </div>
       </div>
       {target && (
         <p className="small muted">
-          Friendly spell target: {MINION_BY_ID[target.definitionId].name}. Select another minion in
-          your warband below.
+          Friendly spell target: <strong>{MINION_BY_ID[target.definitionId].name}</strong>
         </p>
       )}
     </section>

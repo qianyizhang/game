@@ -33,12 +33,26 @@ test(
   async ({ page }, info) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/');
     await page.getByLabel('Choose game').selectOption('battlegrounds');
     await expect(page.getByRole('heading', { name: 'Who will lead your warband?' })).toBeVisible();
     await page.locator('.hero-choices > button').first().click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.getByRole('region', { name: 'Tavern spells' })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.scouting')).toContainText('No previous warband');
     await page.locator('.tavern-offers button').first().click();
+    const ready = page.getByRole('button', { name: 'Ready · fight →' });
+    await expect(ready).toHaveAccessibleDescription('1 minion still in hand.');
+    await expect(page.locator('.tavern-offers button').first()).toHaveAccessibleDescription(
+      /Divine Shield\. Needs 3 gold/,
+    );
+    await expect(page.locator('.recruit-hand button').first()).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: info.outputPath('hearth-bought.png') });
     await page.locator('.recruit-hand button').first().click();
+    await expect(page.locator('.warband')).toBeInViewport({ ratio: 1 });
+    await expect(ready).toBeInViewport({ ratio: 1 });
+    await expect(ready).toHaveAccessibleDescription('Warband returns after combat.');
     expect((await saved(page)).state.players[0].board.length).toBeGreaterThanOrEqual(1);
     await page.getByRole('button', { name: 'Freeze', exact: true }).click();
     await page.screenshot({ path: info.outputPath('hearth-recruit.png'), fullPage: true });
@@ -53,6 +67,17 @@ test(
     await page.reload();
     expect(await saved(page)).toEqual(before);
     await page.getByRole('button', { name: /Return to tavern/ }).click();
+    const scout = page.getByRole('button', { name: /Scout .*Round 1/ });
+    const recruited = await saved(page);
+    await scout.focus();
+    await page.keyboard.press('Enter');
+    const report = page.getByRole('region', { name: /scouting report/ });
+    await expect(report).toContainText('Last seen in round 1');
+    await expect(report.getByRole('listitem').first()).toContainText(/ATK .* HP/);
+    await expect(scout).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(report).toBeHidden();
+    expect(await saved(page)).toEqual(recruited);
     await page.getByRole('button', { name: /Hero power/ }).click();
     expect((await saved(page)).state.players[0].powerUsed).toBe(true);
     await page.getByRole('button', { name: 'Collection', exact: true }).click();

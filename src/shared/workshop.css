@@ -309,24 +309,6 @@
 .pack-choice {
   padding: 24px;
 }
-.scouting {
-  padding: 16px;
-  border: 1px solid #c1a97655;
-  border-radius: 10px;
-  margin: 12px 0;
-  background: #241c19;
-}
-.scout-units {
-  display: flex;
-  gap: 10px;
-  overflow: auto;
-}
-.scout-units > span {
-  flex: 0 0 120px;
-  border: 1px solid #ffffff25;
-  padding: 8px;
-  border-radius: 8px;
-}
 .evidence-stats {
   display: flex;
   flex-wrap: wrap;

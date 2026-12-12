@@ -38,12 +38,14 @@ export function MinionCard({
 }) {
   const definition = MINION_BY_ID[unit.definitionId];
   const keywords = minionKeywordText(unit);
+  const description = `${definition.text}${unit.golden ? ' Golden: double stats and bonuses; summons golden tokens.' : ''}`;
   return (
     <button
       className={`minion-card tribe-${definition.tribe} ${unit.golden ? 'golden' : ''} ${selected ? 'selected' : ''} ${unit.health <= 0 ? 'fallen' : ''} ${compact ? 'compact' : ''}`}
-      title={`${definition.text}${unit.golden ? ' Golden: double stats and bonuses; summons golden tokens.' : ''}${keywords ? ` Active keywords: ${keywords}.` : ''}`}
+      title={`${description}${keywords ? ` Active keywords: ${keywords}.` : ''}`}
       onClick={onClick}
       disabled={disabled}
+      aria-description={footnote && `${description} ${footnote}`}
       aria-pressed={selected}
       aria-label={`${definition.name}${unit.golden ? ' golden' : ''}, ${unit.attack} attack, ${Math.max(0, unit.health)} health${keywords ? `, ${keywords}` : ''}${shieldBroken ? ', Shield broken' : ''}`}
     >
@@ -53,12 +55,7 @@ export function MinionCard({
       </span>
       <strong>{definition.name}</strong>
       <span className="minion-tribe">{definition.tribe}</span>
-      {!compact && (
-        <span className="minion-text">
-          {definition.text}
-          {unit.golden ? ' Golden: double stats and bonuses; summons golden tokens.' : ''}
-        </span>
-      )}
+      {!compact && <span className="minion-text">{description}</span>}
       <span className="minion-keywords">
         {keywords}
         {shieldBroken && <ShieldBreakCue />}

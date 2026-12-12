@@ -1,0 +1,385 @@
+.battlegrounds-theme .lobby-mode button[aria-pressed='true'] {
+  background: #534532;
+  color: #ffe3a2;
+}
+.recruit-table .tavern-header,
+.recruit-table .tavern-header > div:last-child {
+  flex-wrap: wrap;
+}
+.recruit-table .tavern-header button {
+  font-size: 11px;
+  padding: 8px;
+}
+.recruit-table .upgrade-tavern {
+  margin: 0;
+}
+.recruit-table .scouting {
+  border: 1px solid #c1a97655;
+  border-radius: 10px;
+  margin: 12px 0;
+  background: #241c19;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.scouting button {
+  display: block;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--gold);
+  padding: 5px 0;
+}
+.scouting button::before {
+  content: '▸ ';
+}
+.scouting button[aria-expanded='true']::before {
+  content: '▾ ';
+}
+.scouting p,
+.scout-report p {
+  margin: 3px 0;
+  color: #cec8b6;
+  font-size: 12px;
+}
+.scout-units {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+  margin: 5px 0;
+}
+.scout-units li {
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 12px;
+  flex: 0 0 110px;
+  background: #241c19;
+  padding: 5px;
+}
+.scout-units li > * {
+  display: block;
+  margin: 4px auto;
+}
+.scout-units small {
+  color: var(--gold);
+}
+.tavern-spells .inventory-header h3 {
+  margin: 0;
+  font:
+    20px Georgia,
+    serif;
+}
+.tavern-spells .inventory-header > span:last-child {
+  color: #394932;
+  font-size: 12px;
+}
+.recruit-table .spell-card:disabled,
+.recruit-table .minion-card:disabled {
+  opacity: 1;
+  filter: saturate(0.55);
+}
+.recruit-table .minion-card:disabled > small,
+.recruit-table .spell-card:disabled .spell-card-footer {
+  color: #564b3e;
+  font-weight: 400;
+}
+@media (min-width: 960px) {
+  .battlegrounds-theme .topbar:has(.practice-banner) .breadcrumb {
+    display: none;
+  }
+  .battlegrounds-theme .topbar:has(.practice-banner) .topbar-actions {
+    margin-left: auto;
+  }
+  .app-shell.battlegrounds-theme:has(.recruit-table) .topbar {
+    min-height: 52px;
+  }
+  .hearth-table.recruit-table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(244px, 30%, 320px);
+    grid-template-areas:
+      'round ready'
+      'power scout'
+      'shop spells'
+      'board board'
+      'seed seed';
+    gap: 6px 14px;
+    padding: 6px 16px;
+    align-content: start;
+  }
+  .recruit-table > * {
+    min-width: 0;
+    margin: 0;
+  }
+  .recruit-table .round-strip {
+    grid-area: round;
+    gap: 8px;
+  }
+  .recruit-table .round-strip h2 {
+    font-size: 20px;
+  }
+  .recruit-table .adventure-resources {
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .recruit-table .recruit-footer {
+    grid-area: ready;
+    gap: 12px;
+    border: none;
+    padding: 0;
+  }
+  .recruit-table .recruit-footer p {
+    color: #e1d4b7;
+    font-size: 12px;
+  }
+  .recruit-table .recruit-footer button {
+    padding: 11px 14px;
+  }
+  .recruit-table .scouting {
+    grid-area: scout;
+    margin: 0;
+  }
+  .recruit-table:has(.scout-report:not([hidden])) {
+    grid-template-areas:
+      'round ready'
+      'power scout'
+      'report report'
+      'shop spells'
+      'board board'
+      'seed seed';
+  }
+  .recruit-table .scout-report {
+    grid-area: report;
+  }
+  .recruit-table .tavern-tools {
+    grid-area: power;
+    padding: 0;
+    gap: 10px;
+  }
+  .recruit-table .tavern-tools p {
+    margin-top: 3px;
+    color: #decfb6;
+  }
+  .recruit-table .tavern-tools > .hero-power-art {
+    width: 42px;
+    height: 42px;
+  }
+  .recruit-table :is(.tavern, .discover-panel) {
+    grid-area: shop;
+    padding: 10px;
+  }
+  .recruit-table:not(:has(.tavern-spells)) :is(.tavern, .discover-panel) {
+    grid-column: 1 / -1;
+  }
+  .recruit-table .tavern-header {
+    gap: 8px;
+  }
+  .recruit-table .tavern-header h2,
+  .recruit-table .discover-panel h2 {
+    font-size: 20px;
+    margin: 0;
+  }
+  .recruit-table .tavern-offers {
+    justify-content: safe center;
+    padding: 10px 7px 6px;
+    gap: 10px;
+    scroll-padding-inline: 7px;
+  }
+  .recruit-table .minion-card {
+    padding: 6px;
+  }
+  .recruit-table .tavern-offers .minion-card {
+    flex: 1 1 0;
+    min-width: 118px;
+    max-width: 172px;
+  }
+  .recruit-table .minion-card .minion-art {
+    width: min(100%, 92px);
+    margin: 0 auto 5px;
+  }
+  .recruit-table .minion-tier {
+    font-size: 9px;
+  }
+  .recruit-table .minion-card > strong {
+    min-height: 0;
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .recruit-table .minion-tribe {
+    color: #4c503e;
+    margin: 3px 0;
+    font-size: 9px;
+  }
+  .recruit-table .minion-text {
+    font-size: 11px;
+    line-height: 1.28;
+  }
+  .recruit-table .minion-keywords {
+    margin: 2px 0 0;
+    font-size: 10px;
+    font-weight: 700;
+    color: #46432f;
+  }
+  .recruit-table .minion-keywords:empty {
+    display: none;
+  }
+  .recruit-table .minion-stats {
+    margin: 4px 0 0;
+  }
+  .recruit-table .minion-stats b {
+    width: auto;
+    min-width: 24px;
+    height: 24px;
+    font-size: 13px;
+    border-radius: 15px;
+    padding: 0 4px;
+  }
+  .recruit-table .minion-stats b:last-child {
+    background: #923f2f;
+    color: white;
+  }
+  .recruit-table .minion-card > small {
+    margin-top: 4px;
+    padding-top: 4px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .recruit-table .warband-panel {
+    grid-area: board;
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    align-items: center;
+  }
+  .recruit-table .warband-panel > :is(.inventory-header, .warband, .selected-minion-detail) {
+    grid-column: 1 / -1;
+  }
+  .recruit-table .inventory-header {
+    margin-bottom: 3px;
+  }
+  .recruit-table .warband {
+    gap: 8px;
+    padding: 6px;
+  }
+  .recruit-table .warband-slot {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    flex-basis: 92px;
+  }
+  .recruit-table .warband-slot .minion-card {
+    flex: 1 0 auto;
+    max-width: none;
+  }
+  .recruit-table .compact .minion-stats {
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .recruit-table .compact .minion-art {
+    max-width: 73px;
+  }
+  .recruit-table .empty-minion {
+    min-height: 96px;
+    flex-basis: 92px;
+  }
+  .recruit-table .unit-controls {
+    margin-top: 6px;
+  }
+  .recruit-table .unit-controls button {
+    min-width: 24px;
+    padding-block: 5px;
+    font-size: 10px;
+  }
+  .recruit-table .selected-minion-detail {
+    padding: 4px 10px;
+    margin-top: 2px;
+  }
+  .recruit-table .hand-header {
+    margin: 8px 0;
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .recruit-table .recruit-hand {
+    padding: 6px;
+    min-height: 0;
+  }
+  .recruit-table .recruit-hand > p {
+    margin: 0;
+  }
+  .recruit-table .recruit-hand .minion-card {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    column-gap: 10px;
+    flex: 0 0 248px;
+    max-width: none;
+    text-align: left;
+  }
+  .recruit-hand .minion-card .minion-art {
+    grid-column: 1;
+    grid-row: 2 / 5;
+    margin: 0;
+  }
+  .recruit-hand .minion-card .minion-tier {
+    grid-area: 1 / 1;
+    justify-self: center;
+  }
+  .recruit-hand .minion-card .minion-stats {
+    grid-column: 1;
+    grid-row: 5;
+    justify-self: center;
+    align-self: center;
+  }
+  .recruit-hand .minion-card > :is(strong, .minion-tribe, .minion-text, .minion-keywords, small) {
+    grid-column: 2;
+    justify-items: start;
+  }
+  .recruit-table .seed-note {
+    grid-area: seed;
+  }
+  .recruit-table .tavern-spells {
+    grid-area: spells;
+    padding: 10px;
+  }
+  .recruit-table .tavern-spells p {
+    font-size: 11px;
+    margin: 5px 0;
+    line-height: 1.35;
+  }
+  .recruit-table .spell-zones {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .recruit-table .spell-zones h4 {
+    margin: 0;
+    font-size: 12px;
+  }
+  .recruit-table .spell-hand {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .recruit-table .spell-card {
+    flex-shrink: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr);
+    padding: 7px;
+    gap: 4px 8px;
+  }
+  .recruit-table .spell-card-header {
+    grid-column: 1 / -1;
+  }
+  .recruit-table .spell-card-header strong {
+    font-size: 14px;
+  }
+  .recruit-table .spell-card-text {
+    font-size: 11px;
+    line-height: 1.35;
+    min-height: 0;
+  }
+  .recruit-table .spell-card-footer {
+    grid-column: 1 / -1;
+    padding-top: 5px;
+  }
+}

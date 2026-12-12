@@ -4,12 +4,12 @@ import { TavernSpellArt } from './TavernSpellArt';
 export function SpellCard({
   spell,
   mode,
-  disabled,
+  disabledReason,
   onClick,
 }: {
   spell: TavernSpell;
   mode: 'buy' | 'cast' | 'catalogue';
-  disabled?: boolean;
+  disabledReason?: string;
   onClick?: () => void;
 }) {
   const definition = SPELL_BY_ID[spell.definitionId];
@@ -28,14 +28,20 @@ export function SpellCard({
       <TavernSpellArt id={definition.id} />
       <span className="spell-card-text">{definition.text}</span>
       <span className="spell-card-footer">
-        {mode === 'cast' ? 'Cast · free' : `Buy · ${definition.cost} gold`}
+        {disabledReason || (mode === 'cast' ? 'Cast · free' : `Buy · ${definition.cost} gold`)}
       </span>
     </>
   );
   return mode === 'catalogue' ? (
     <article className="spell-card">{content}</article>
   ) : (
-    <button className="spell-card" aria-label={label} disabled={disabled} onClick={onClick}>
+    <button
+      className="spell-card"
+      aria-label={label}
+      aria-description={[definition.text, disabledReason].filter(Boolean).join(' ')}
+      disabled={!!disabledReason}
+      onClick={onClick}
+    >
       {content}
     </button>
   );

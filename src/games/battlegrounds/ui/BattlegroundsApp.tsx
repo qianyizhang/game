@@ -22,6 +22,7 @@ import { makeUnit } from '../domain/units';
 import { POOL_COPIES } from '../domain/recruitment';
 import { MinionCard, minionKeywordText } from './MinionCard';
 import { CombatPlayer } from './CombatPlayer';
+import './recruitment.css';
 
 export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: CardGameProps) {
   const [mode, setMode] = useState<'classic' | 'mixed'>(() => {
@@ -56,6 +57,14 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
   const hero = HEROES.find((h) => h.id === player.hero)!;
   const terminal = run.phase === 'won' || run.phase === 'lost';
   const pending = player.discover.length > 0;
+  const recruiting = run.phase === 'recruit' && !(mode === 'mixed' && mixed?.waiting);
+  const recruitCost = recruitPrice(player);
+  const unavailable =
+    handSize(player) >= 10
+      ? 'Hand full'
+      : player.gold < recruitCost
+        ? `Needs ${recruitCost} gold`
+        : '';
   const moveMinion = (id: string, direction: -1 | 1) => {
     setSelected(target?.id ?? null);
     game.dispatch({ type: 'move', id, direction });
@@ -70,37 +79,39 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
       onChallenges={onChallenges}
       controls={game}
       tools={
-        mode === 'classic' && classic ? (
-          <WorkshopTools
-            packs={hearthPacks}
-            game={classic}
-            scenarios={HEARTH_SCENARIOS}
-            summary={(s) => ({
-              Phase: s.phase,
-              Round: s.round,
-              HP: s.players[0].hp,
-              Tier: s.players[0].tier,
-              Gold: s.players[0].gold,
-              Board: s.players[0].board.length,
-              Players: s.players.filter((p) => p.hp > 0).length,
-            })}
-          />
-        ) : (
-          mixed && <ArenaInspector state={mixed.state} />
-        )
+        <>
+          <div className="tabs lobby-mode" role="group" aria-label="Lobby mode">
+            <button aria-pressed={mode === 'classic'} onClick={() => chooseMode('classic')}>
+              Classic
+            </button>
+            <button aria-pressed={mode === 'mixed'} onClick={() => chooseMode('mixed')}>
+              Mixed Rivals
+            </button>
+          </div>
+          {mode === 'classic' && classic ? (
+            <WorkshopTools
+              packs={hearthPacks}
+              game={classic}
+              scenarios={HEARTH_SCENARIOS}
+              summary={(s) => ({
+                Phase: s.phase,
+                Round: s.round,
+                HP: s.players[0].hp,
+                Tier: s.players[0].tier,
+                Gold: s.players[0].gold,
+                Board: s.players[0].board.length,
+                Players: s.players.filter((p) => p.hp > 0).length,
+              })}
+            />
+          ) : (
+            mixed && <ArenaInspector state={mixed.state} />
+          )}
+        </>
       }
       view={view}
       onView={setView}
       defaultSeed="HEARTH-01"
     >
-      <div className="tabs" role="group" aria-label="Lobby mode">
-        <button aria-pressed={mode === 'classic'} onClick={() => chooseMode('classic')}>
-          Classic
-        </button>
-        <button aria-pressed={mode === 'mixed'} onClick={() => chooseMode('mixed')}>
-          Mixed Rivals
-        </button>
-      </div>
       {view === 'collection' ? (
         <main className="content-page">
           <p className="eyebrow">THE LAST HEARTH COLLECTION</p>
@@ -263,7 +274,7 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
         </main>
       ) : (
         <main className="game-layout">
-          <div className="table-area hearth-table">
+          <div className={`table-area hearth-table${recruiting ? ' recruit-table' : ''}`}>
             <div className="round-strip">
               <div>
                 <span className="eyebrow">
@@ -279,11 +290,11 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
               </div>
               <div className="adventure-resources">
                 <span className="health">♥ {Math.max(0, player.hp)}</span>
-                <span>¢ {player.gold}</span>
-                <span>★ {player.tier}</span>
+                <span>{player.gold} gold</span>
+                <span>Tier {player.tier}</span>
               </div>
             </div>
-            <div className="adventure-notice" role="status">
+            <div className={recruiting ? 'visually-hidden' : 'adventure-notice'} role="status">
               {run.notice}
             </div>
             {run.phase === 'hero' && (
@@ -334,7 +345,7 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
               </section>
             )}
             {mode === 'mixed' && mixed?.waiting && <p role="status">Rivals are recruiting…</p>}
-            {run.phase === 'recruit' && !(mode === 'mixed' && mixed?.waiting) && (
+            {recruiting && (
               <>
                 <Scouting run={run} />
                 <div className="tavern-tools">
@@ -378,12 +389,18 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
                   <section className={`tavern ${player.frozen ? 'frozen' : ''}`}>
                     <div className="tavern-header">
                       <div>
-                        <p className="eyebrow">THE TAVERN · TIER {player.tier}</p>
-                        <h2>
-                          {player.frozen ? 'Keeping these on ice.' : 'A good team starts here.'}
-                        </h2>
+                        <h2>{player.frozen ? 'Frozen tavern' : 'Tavern'}</h2>
                       </div>
                       <div>
+                        <button
+                          className="upgrade-tavern"
+                          disabled={player.tier === 6 || player.gold < player.upgradeCost}
+                          onClick={() => game.dispatch({ type: 'upgrade' })}
+                        >
+                          {player.tier === 6
+                            ? 'Maximum tier'
+                            : `Upgrade to tier ${player.tier + 1} · ${player.upgradeCost} gold`}
+                        </button>
                         <button
                           disabled={player.gold < 1}
                           onClick={() => game.dispatch({ type: 'refresh' })}
@@ -398,29 +415,20 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
                         </button>
                       </div>
                     </div>
-                    <div className="tavern-offers">
+                    <div className="tavern-offers" role="region" aria-label="Tavern minions">
                       {player.shop.map((unit) => (
                         <MinionCard
                           key={unit.id}
                           unit={unit}
-                          disabled={player.gold < recruitPrice(player) || handSize(player) >= 10}
+                          disabled={!!unavailable}
                           onClick={() => game.dispatch({ type: 'buy', id: unit.id })}
-                          footnote={`Recruit · ${recruitPrice(player)} gold`}
+                          footnote={unavailable || `Recruit · ${recruitCost} gold`}
                         />
                       ))}
                       {!player.shop.length && (
                         <p className="empty">No minions on offer. Refresh to find more.</p>
                       )}
                     </div>
-                    <button
-                      className="upgrade-tavern"
-                      disabled={player.tier === 6 || player.gold < player.upgradeCost}
-                      onClick={() => game.dispatch({ type: 'upgrade' })}
-                    >
-                      {player.tier === 6
-                        ? 'Maximum tavern tier'
-                        : `Upgrade to tier ${player.tier + 1} · ${player.upgradeCost} gold`}
-                    </button>
                   </section>
                 )}
                 <TavernSpells
@@ -489,9 +497,7 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
                     </div>
                   )}
                   <div className="hand-header">
-                    <span className="eyebrow">
-                      MINION HAND · {player.hand.length} · TOTAL {handSize(player)}/10
-                    </span>
+                    <span className="eyebrow">MINION HAND · {player.hand.length}</span>
                     <label>
                       Play position{' '}
                       <select
@@ -523,26 +529,34 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
                           })
                         }
                         footnote={
-                          unit.tripleReward
-                            ? 'Play → Discover a higher-tier minion'
-                            : 'Click to deploy'
+                          pending
+                            ? 'Choose a Discover reward first'
+                            : player.board.length >= 7
+                              ? 'Warband full'
+                              : unit.tripleReward
+                                ? 'Play → Discover a higher-tier minion'
+                                : 'Click to deploy'
                         }
                       />
                     ))}
                     {!player.hand.length && (
-                      <p className="muted small">
-                        Buy a minion, then click it here to put it on the board.
-                      </p>
+                      <p className="muted small">Buy a minion, then deploy it here.</p>
                     )}
                   </div>
                 </section>
                 <div className="recruit-footer">
-                  <p className="muted small">
-                    Unused gold is lost when the next round begins. Your permanent warband returns
-                    after combat.
+                  <p className="muted small" id="hearth-ready-status">
+                    {pending
+                      ? 'Choose a Discover reward first.'
+                      : player.hand.length
+                        ? `${player.hand.length} ${player.hand.length === 1 ? 'minion' : 'minions'} still in hand.`
+                        : player.gold
+                          ? 'Unspent gold expires.'
+                          : 'Warband returns after combat.'}
                   </p>
                   <button
                     className="primary"
+                    aria-describedby="hearth-ready-status"
                     disabled={pending}
                     onClick={() => game.dispatch({ type: 'endRecruit' })}
                   >
