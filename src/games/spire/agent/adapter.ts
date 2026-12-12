@@ -5,9 +5,8 @@ import type {
   StudySetup,
 } from '../../../shared/policy/types';
 import type { Session } from '../../../shared/replay';
-import { spireSession } from '../application/session';
+import { spireV3 } from '../application/session';
 import { isSpireCommand } from '../domain/commands';
-import { SPIRE_VERSION } from '../domain/game';
 import type { SpireCommand, SpireState } from '../domain/types';
 import { observe, type Observation, type PolicyCommand } from './observation';
 
@@ -17,10 +16,10 @@ const isPolicyCommand = (value: unknown): value is PolicyCommand =>
 export const adapter: EpisodeAdapter<EpisodeState, Observation, PolicyCommand> = {
   game: 'slay-the-spire',
   identity: {
-    rules: SPIRE_VERSION,
+    rules: spireV3.rules.version,
     observation: 'spire-observation-1',
     score: 'spire-progress-1',
-    content: JSON.parse(JSON.stringify(spireSession.rules.content)) as Json,
+    content: JSON.parse(JSON.stringify(spireV3.rules.content)) as Json,
   },
   create(seed, setup) {
     const character = setup.character ?? 'ironclad';
@@ -34,7 +33,7 @@ export const adapter: EpisodeAdapter<EpisodeState, Observation, PolicyCommand> =
       ascension > 5
     )
       throw new Error('Spire setup requires Ironclad or Silent and integer Ascension 0–5.');
-    const result = spireSession.act(spireSession.create(seed), {
+    const result = spireV3.act(spireV3.create(seed), {
       type: 'configure',
       character,
       ascension,
@@ -49,7 +48,7 @@ export const adapter: EpisodeAdapter<EpisodeState, Observation, PolicyCommand> =
         state: session,
         error: 'Episode setup is fixed; choose a permitted gameplay command.',
       };
-    const result = spireSession.act(session, command);
+    const result = spireV3.act(session, command);
     return { state: result.session, ...(result.error ? { error: result.error } : {}) };
   },
   isCommand: isPolicyCommand,
@@ -70,8 +69,8 @@ export const adapter: EpisodeAdapter<EpisodeState, Observation, PolicyCommand> =
   cursor: (session) => session.replay.commands.length,
   marker: (session) =>
     `Act ${session.state.act} · Room ${Math.max(0, session.state.row + 1)} · ${session.state.phase}${session.state.combat ? ` · Turn ${session.state.combat.turn}` : ''}`,
-  replay: (session) => JSON.parse(spireSession.encode(session)) as Json,
-  restore: (replay) => spireSession.decode(JSON.stringify(replay)),
+  replay: (session) => JSON.parse(spireV3.encode(session)) as Json,
+  restore: (replay) => spireV3.decode(JSON.stringify(replay)),
 };
 const studySetups: StudySetup[] = (['ironclad', 'silent'] as const).flatMap((character) =>
   [0, 3, 5].map((ascension) => ({

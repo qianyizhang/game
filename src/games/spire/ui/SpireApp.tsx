@@ -3,7 +3,7 @@ import { spirePacks } from '../../../mods/spire';
 import { useState } from 'react';
 import { GameShell, type CardGameProps } from '../../../app/GameShell';
 import { useLocalGame } from '../../../app/useLocalGame';
-import { spireSession } from '../application/session';
+import { spireSession, spireV3 } from '../application/session';
 import { CARDS } from '../content/cards';
 import { ACT_NAMES, POTIONS, RELICS, RELIC_BY_ID } from '../content/world';
 import { aliveEnemies } from '../domain/combat';
@@ -23,6 +23,13 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
   const [target, setTarget] = useState<string | null>(null);
   const [tab, setTab] = useState('Log');
   const [query, setQuery] = useState('');
+  const [previous] = useState(() => {
+    try {
+      return localStorage.getItem(spireV3.key);
+    } catch {
+      return null;
+    }
+  });
   const enemies = aliveEnemies(run);
   const targetId = enemies.some((e) => e.id === target) ? target! : enemies[0]?.id;
   return (
@@ -140,6 +147,13 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
             </article>
             <article>
               <h3>Build a run</h3>
+              {run.version >= 4 && (
+                <p>
+                  Unknown rooms from Act II can hold the Echo Press. Copy one permanent card or sell
+                  the plate. In Act III, the Ash Kiln can upgrade matching copies at a cost in HP,
+                  or consume an upgraded card for healing.
+                </p>
+              )}
               <p>
                 Follow connected routes through 15 rooms and a boss in each act. Elites grant
                 relics. Card rewards are optional. Rest heals 30% Max HP; Smith permanently upgrades
@@ -173,11 +187,24 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
       ) : (
         <main className="game-layout">
           <div className={`table-area spire-table${run.phase === 'combat' ? ' in-combat' : ''}`}>
+            {previous && !game.isPractice && run.version >= 4 && run.phase === 'neow' && (
+              <p className="legacy-runs small">
+                <button
+                  onClick={() => {
+                    if (game.restore(previous)) setTarget(null);
+                  }}
+                >
+                  Restore v3 save
+                </button>{' '}
+                Your original save stays intact.
+              </p>
+            )}
             <div className="round-strip">
               <div>
                 <span className="eyebrow">
                   {run.character.toUpperCase()} · A{run.ascension} · ACT {run.act} / 3 · ROOM{' '}
                   {Math.max(1, run.row + 1)} / 16
+                  {run.version === 3 && ' · v3 rules'}
                 </span>
                 <h2>{ACT_NAMES[run.act - 1]}</h2>
               </div>

@@ -1,6 +1,6 @@
 import { replayCodec } from '../../../shared/replay';
 import type { Challenge } from '../../../shared/challenges';
-import { spireSession } from './session';
+import { spireV3 } from './session';
 import { spireScenario } from './scenario';
 import { transitionSpire } from '../domain/game';
 import { CARD_BY_ID } from '../content/cards';
@@ -21,18 +21,22 @@ export const poisonChallenge: Challenge<SpireState, SpireCommand> = {
   seed: 'CHALLENGE-SPIRE-5',
   codec: replayCodec(
     {
-      ...spireSession.rules,
+      ...spireV3.rules,
       game: 'slay-the-spire-artifact',
       createPractice: undefined,
       create: (seed) => {
-        const initial = spireScenario(seed, {
-          character: 'silent',
-          deck: ['neutralize', 'deadlyPoison', 'catalyst', 'defend', 'strike'],
-          upgrades: ['catalyst', 'defend'],
-          relics: ['oddlySmoothStone'],
-          enemies: ['sentry'],
-          hp: 70,
-        });
+        const initial = spireScenario(
+          seed,
+          {
+            character: 'silent',
+            deck: ['neutralize', 'deadlyPoison', 'catalyst', 'defend', 'strike'],
+            upgrades: ['catalyst', 'defend'],
+            relics: ['oddlySmoothStone'],
+            enemies: ['sentry'],
+            hp: 70,
+          },
+          spireV3.rules.version,
+        );
         // Reconstruct the visible Beam turn through a legal transition; do not overwrite enemy intent.
         const prepared = transitionSpire(initial, { type: 'endTurn' });
         if (prepared.error) throw new Error(prepared.error);

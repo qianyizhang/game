@@ -44,6 +44,29 @@ Each act chooses one of its three encounter families. Values are encoded in `con
 
 ## Rooms and shops
 
+### Original events in rules v4
+
+Unknown rooms in Acts II and III can offer **The Echo Press**. Pay 60 gold for
+one copy of a permanent Attack, Skill or Power, preserving its upgrade, or sell
+the plate for 45 gold. The copy has a fresh identity. A later **Ash Kiln** in
+Act III can upgrade every unupgraded copy of a chosen card for 7 HP. The kiln
+also works without the press. Its alternative removes one upgraded card for up to
+15 HP of healing. Removing a card at full health still thins the deck. This
+removal leaves shop prices alone. Tokens, Statuses and Curses are ineligible.
+
+Each event appears at most once. Only an accepted choice or leaving ends the
+room. The kiln cannot spend the last HP or burn the last eligible card. Previewing
+a card doesn't change the run. The room skips an exchange with no available
+option. A potion seller cannot take payment for a full belt in v4.
+
+Rules v4 change the seeded event pool for new ascents. V3 normal saves, imports,
+practice and the Artifact challenge retain their rules and content pins. From a
+fresh setup, **Restore v3 save** copies the previous ascent to the active slot
+and preserves its original slot. New ascents use v4. Existing policy comparisons
+[stay on v3](../engineering/spire-agent.md).
+
+### Room selection
+
 Unknown rooms use fight/treasure/shop chances initially 10%/2%/3%, increasing the missed categories and resetting the selected one. Events are the remaining outcome, do not repeat within the run, and fall back to combat if their curated pool is exhausted. Consecutive shops are excluded. [Unknown Location](https://slay-the-spire.fandom.com/wiki/Unknown_Location).
 
 Shops guarantee two Attacks, two Skills and one Power from the selected character, with a sale card, ordinary relics, potions and escalating removal. Card rewards are optional; rare offsets and boss rarity remain explicit in `domain/rewards.ts`. [Merchant](https://slay-the-spire.fandom.com/wiki/Merchant), [Card rewards](https://slay-the-spire.fandom.com/wiki/Card_Rewards).

@@ -154,7 +154,7 @@ describe('Spire restricted player boundary', () => {
   it('matches ordinary command legality along historical winning and losing journeys', () => {
     const phases = new Set<string>();
     for (const fixture of [win, loss]) {
-      let session = spireSession.create(fixture.seed);
+      let session = spireSession.create(fixture.seed, undefined, fixture.version);
       for (const [index, command] of (fixture.commands as SpireCommand[]).entries()) {
         // Sparse combat sampling retains varied turns without a candidate-by-turn test matrix.
         if (!phases.has(session.state.phase) || index % 31 === 0) {

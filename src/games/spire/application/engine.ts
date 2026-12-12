@@ -2,6 +2,7 @@ import { sessionEngine } from '../../../shared/engine';
 import { CARD_BY_ID } from '../content/cards';
 import { POTIONS } from '../content/world';
 import { availableNodes } from '../domain/game';
+import { lateEventCommands } from '../domain/lateEvents';
 import type { SpireCommand, SpireState } from '../domain/types';
 import { spireSession } from './session';
 
@@ -71,6 +72,7 @@ export function* spireCommands(state: SpireState): Generator<SpireCommand> {
       yield { type: 'leaveShop' };
       break;
     case 'event':
+      yield* lateEventCommands(state);
       for (const choice of eventChoices[state.event] ?? []) {
         if (choice === 'purify' || choice === 'simplicity')
           for (const card of state.deck) yield { type: 'event', choice, card: card.id };

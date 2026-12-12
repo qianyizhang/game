@@ -1,6 +1,8 @@
 import { hashSeed } from '../../../shared/random';
 import { CARD_BY_ID } from '../content/cards';
 import { POTIONS } from '../content/world';
+import { lateEventIds, isLateEvent } from '../content/events';
+import { lateOffers, resolveLateEvent } from './lateEvents';
 import { chooseCard, endTurn, playCard, startCombat } from './combat';
 import { availableNodes, encounterFor, generateMap } from './map';
 import {
@@ -30,17 +32,21 @@ import {
 } from './state';
 import type { Character, Potion, SpireCommand, SpireState } from './types';
 export { availableNodes } from './map';
-export const SPIRE_VERSION = 3;
+export const SPIRE_VERSION = 4;
+export const PREVIOUS_SPIRE_VERSION = 3;
 export function createSpire(
   seedInput: string,
   options: { character?: Character; ascension?: number } = {},
+  version = SPIRE_VERSION,
 ): SpireState {
+  if (version !== SPIRE_VERSION && version !== PREVIOUS_SPIRE_VERSION)
+    throw new Error('Unsupported Spire rules version.');
   const seed = seedInput.trim().slice(0, 64) || 'IRONCLAD-01';
   const character = options.character ?? 'ironclad';
   const hp = character === 'silent' ? 70 : 80;
   const run: SpireState = {
     resolution: { sequence: 0, frames: [] },
-    version: SPIRE_VERSION,
+    version,
     seed,
     rng: hashSeed(seed),
     nextId: 1,
@@ -158,9 +164,20 @@ function chooseEvent(run: SpireState): string {
             'womanInBlue',
             ...(run.hp < run.maxHp / 2 || run.relics.includes('goldenIdol') ? ['moaiHead'] : []),
           ];
+  if (run.version >= 4) {
+    for (const event of lateEventIds(run.act)) {
+      if (lateOffers({ ...run, event }).some((offer) => !offer.blocked)) choices.push(event);
+    }
+  }
   const eligible = choices.filter(
     (id) =>
-      (id !== 'goldenIdol' || !run.relics.includes('goldenIdol')) && !run.seenEvents.includes(id),
+      (id !== 'goldenIdol' || !run.relics.includes('goldenIdol')) &&
+      !(
+        run.version >= 4 &&
+        id === 'womanInBlue' &&
+        (run.relics.includes('sozu') || run.gold < 20)
+      ) &&
+      !run.seenEvents.includes(id),
   );
   if (!eligible.length) return '';
   const id = pick(run, eligible);
@@ -172,6 +189,7 @@ function eventAction(run: SpireState, choice: string, cardId?: string): string |
     run.phase = 'map';
     return;
   }
+  if (isLateEvent(run.event)) return resolveLateEvent(run, choice, cardId);
   const remove = () => {
     const card = run.deck.find((c) => c.id === cardId);
     if (!card) return false;
@@ -234,6 +252,7 @@ function eventAction(run: SpireState, choice: string, cardId?: string): string |
       break;
     case 'womanInBlue': {
       if (run.relics.includes('sozu')) return 'Sozu prevents obtaining potions.';
+      if (run.version >= 4 && run.potions.length >= 3) return 'Your potion belt is full.';
       const price = choice === 'one' ? 20 : choice === 'three' ? 50 : 0;
       if (!price) return 'Choose a listed offer.';
       if (run.gold < price) return 'Not enough gold.';
@@ -278,7 +297,7 @@ export function transitionSpire(
         command.ascension > 5
       )
         return reject('Choose a character and Ascension 0–5 before Neow.');
-      return { state: createSpire(run.seed, command) };
+      return { state: createSpire(run.seed, command, run.version) };
     case 'neow':
       if (run.phase !== 'neow') return reject('Neow has already granted a blessing.');
       if (command.choice === 'maxHp') maxHp(run, Math.floor(run.maxHp * 0.1));

@@ -8,7 +8,11 @@ import type { Potion, SpireCommand, SpireState } from '../domain/types';
 import { AbilityCard, DeckList } from './Card';
 import { Portrait } from './Portrait';
 import { ASCENSIONS } from '../domain/difficulty';
+import { isLateEvent } from '../content/events';
+import { LateEventRoom } from './LateEventRoom';
 export function Room({ run, dispatch }: { run: SpireState; dispatch: (c: SpireCommand) => void }) {
+  if (run.phase === 'event' && isLateEvent(run.event))
+    return <LateEventRoom key={run.currentNode} run={run} event={run.event} dispatch={dispatch} />;
   const event = (choice: string, card?: string) => dispatch({ type: 'event', choice, card });
   const option = (label: string, choice: string, disabled = false) => (
     <button disabled={disabled} onClick={() => event(choice)}>

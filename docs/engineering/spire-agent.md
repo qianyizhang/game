@@ -1,8 +1,10 @@
 # Spire policy play
 
 Spire uses the shared run/record/benchmark/audit workflow with game-owned public
-observations, legal commands, metrics and passive presentation. It retains rules v3
-and ordinary accepted-command replay. The [canonical policy standard](policy-development.md)
+observations, legal commands, metrics and passive presentation. The study adapter
+pins rules v3 and its original content identity. New playable ascents use
+[v4 events](../research/slay-the-spire.md#original-events-in-rules-v4). Historical
+results describe the v3 pool. The [canonical policy standard](policy-development.md)
 owns the cross-game contract; existing full-state simulation/search remains diagnostic.
 
 ## Public knowledge and commands

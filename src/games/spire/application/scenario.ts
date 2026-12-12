@@ -1,11 +1,11 @@
 import { object, integer, ids } from '../../../shared/scenario';
 import { CARD_BY_ID } from '../content/cards';
 import { ENEMY_BY_ID, RELIC_BY_ID } from '../content/world';
-import { createSpire } from '../domain/game';
+import { createSpire, SPIRE_VERSION } from '../domain/game';
 import { startCombat } from '../domain/combat';
 import { grantRelic } from '../domain/rewards';
 
-export function spireScenario(seed: string, value: unknown) {
+export function spireScenario(seed: string, value: unknown, version = SPIRE_VERSION) {
   const setup = object(value, [
     'character',
     'ascension',
@@ -19,10 +19,14 @@ export function spireScenario(seed: string, value: unknown) {
   const character = setup.character ?? 'ironclad';
   if (character !== 'ironclad' && character !== 'silent')
     throw new Error('character: choose ironclad or silent.');
-  const run = createSpire(seed, {
-    character,
-    ascension: integer(setup.ascension, 'ascension', 0, 5, 0),
-  });
+  const run = createSpire(
+    seed,
+    {
+      character,
+      ascension: integer(setup.ascension, 'ascension', 0, 5, 0),
+    },
+    version,
+  );
   run.practiceEncounter = true;
   const cards = ids(setup.deck, 'deck', CARD_BY_ID, 1, 60);
   const relics = ids(setup.relics ?? [], 'relics', RELIC_BY_ID, 0, 30);

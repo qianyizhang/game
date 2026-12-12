@@ -96,9 +96,10 @@ test('the laptop battle keeps intents, energy and all seven opening cards togeth
 async function loadPhase(page: Page, phase: string) {
   const replay = JSON.parse(readFileSync('tests/fixtures/spire-win.json', 'utf8')) as {
     seed: string;
+    version: number;
     commands: SpireCommand[];
   };
-  let session = spireSession.create(replay.seed);
+  let session = spireSession.create(replay.seed, undefined, replay.version);
   for (const command of replay.commands) {
     session = spireSession.act(session, command).session;
     if (session.state.phase === phase) break;
@@ -288,9 +289,10 @@ test('Spire boss relic tradeoffs, suspended card choice, and legacy save isolati
   expect(next.state.phase).toBe('map');
   const replay = JSON.parse(readFileSync('tests/fixtures/spire-win.json', 'utf8')) as {
     seed: string;
+    version: number;
     commands: SpireCommand[];
   };
-  let session = spireSession.create(replay.seed);
+  let session = spireSession.create(replay.seed, undefined, replay.version);
   for (const command of replay.commands) {
     session = spireSession.act(session, command).session;
     if (session.state.combat?.choice) break;

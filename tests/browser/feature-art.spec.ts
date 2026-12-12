@@ -92,7 +92,7 @@ test('Spire damage potions retain single-target and area effects through belt us
   page,
 }) => {
   const fixture = spireSession.decode(readFileSync('tests/fixtures/spire-win.json', 'utf8'));
-  let witness = spireSession.create(fixture.replay.seed);
+  let witness = spireSession.create(fixture.replay.seed, undefined, fixture.replay.version);
   for (const command of fixture.replay.commands) {
     const result = spireSession.act(witness, command);
     expect(result.error).toBeUndefined();
