@@ -1,4 +1,5 @@
 import { BlindIntro } from './BlindIntro';
+import type { CSSProperties } from 'react';
 import { STARTING_DECKS } from '../content/startingDecks';
 import { ShopExtras, PackChoice, OwnedVouchers } from './ShopExtras';
 import { activeBoss, currentBoss } from '../content/blinds';
@@ -172,7 +173,11 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
               {run.hand.map((id, index) => {
                 const card = run.deck.find((item) => item.id === id)!;
                 return (
-                  <div className="card-column" key={id}>
+                  <div
+                    className="card-column"
+                    key={id}
+                    style={{ '--deal-order': index } as CSSProperties}
+                  >
                     <PlayingCard
                       card={card}
                       selected={selected.includes(id)}

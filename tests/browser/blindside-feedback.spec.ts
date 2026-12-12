@@ -70,6 +70,16 @@ test('illustrated scoring follows recorded card, chip, multiplier and cash effec
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const name of [
+    'Sound on',
+    'Practice lab',
+    'Return to normal run',
+    'Export',
+    'Import',
+    '+ New run',
+  ]) {
+    await page.getByRole('button', { name, exact: true }).click({ trial: true });
+  }
   await expect(stage.locator('.is-updated strong')).toHaveCSS('animation-name', 'none');
   await expect(activeJoker).toHaveCSS('animation-name', 'none');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

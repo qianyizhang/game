@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { usePlaybackClock } from './usePlaybackClock';
 import './workshop.css';
 
@@ -8,6 +8,7 @@ export function Playback<T>({
   sequence,
   label,
   summary,
+  onAdvance,
   render,
   children,
 }: {
@@ -15,6 +16,8 @@ export function Playback<T>({
   sequence: string | number;
   label: string;
   summary?: ReactNode;
+  /** Notify live presentation cues only once per beat. Seeking or finishing disarms them. */
+  onAdvance?: (index: number | null) => void;
   render: (frame: T, index: number) => ReactNode;
   children: ReactNode;
 }) {
@@ -28,6 +31,12 @@ export function Playback<T>({
   });
   // The result follows the last event. Give even a single event its full interval.
   const clock = usePlaybackClock(sequence, frames.length + 1, speed);
+  const announce = useEffectEvent(() => {
+    onAdvance?.(clock.inspect || clock.finished ? null : clock.index);
+  });
+  useEffect(() => {
+    announce();
+  }, [sequence, clock.index, clock.inspect, clock.finished]);
   const result = <Fragment key={sequence}>{children}</Fragment>;
   if (!frames.length) return result;
   const { playing, finished, seek, toggle, finish } = clock;

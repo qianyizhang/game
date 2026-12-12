@@ -12,6 +12,21 @@
   min-width: 52px;
   max-width: 93px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .balatro-theme .hand-cards .card-column {
+    animation: deal-card 160ms ease-out backwards;
+    animation-delay: calc(var(--deal-order) * 18ms);
+  }
+  .balatro-theme .playing-card:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+@keyframes deal-card {
+  from {
+    opacity: 0.45;
+    transform: translate(14px, 7px) rotate(3deg);
+  }
+}
 .playing-card {
   height: 125px;
   width: 100%;

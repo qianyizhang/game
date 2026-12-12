@@ -15,6 +15,7 @@ import { Playback } from '../../../shared/Playback';
 import { WorkshopTools } from '../../../app/WorkshopTools';
 import { BLINDSIDE_SCENARIOS } from '../application/scenario';
 import { handSummary, ScoringTable } from './ScoringTable';
+import { useTableSound } from './tableSound';
 
 type View = 'play' | 'collection' | 'guide';
 
@@ -117,6 +118,12 @@ export function BlindsideApp({
   const game = useLocalGame(blindsideSession, 'FIRST-LIGHT');
   const run = game.state;
   const [view, setView] = useState<View>('play');
+  const sound = useTableSound(view === 'play');
+  const commands = game.session.replay.commands;
+  const playSequence = (index: number) => `${game.timelineRevision}-${run.seed}-${index}`;
+  const sequence = playSequence(
+    commands.reduce((last, c, i) => (c.type === 'play' ? i : last), -1),
+  );
   const [legacySaves] = useState(() => {
     try {
       return (blindsideSession.rules.compatible ?? []).flatMap((rules) => {
@@ -133,6 +140,7 @@ export function BlindsideApp({
     run.phase === 'playing' && visibleSelection.length ? scoreHand(run, visibleSelection) : null;
   const dispatch = (command: Command) => {
     const ok = game.dispatch(command);
+    if (ok) sound.accept(command, playSequence(commands.length));
     if (
       ok &&
       ['play', 'discard', 'useConsumable', 'leaveShop', 'startBlind'].includes(command.type)
@@ -140,7 +148,8 @@ export function BlindsideApp({
       setSelected([]);
     return ok;
   };
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    sound.select(!visibleSelection.includes(id));
     setSelected((current) =>
       current.includes(id)
         ? current.filter((c) => c !== id)
@@ -148,6 +157,7 @@ export function BlindsideApp({
           ? [...current, id]
           : current,
     );
+  };
   return (
     <GameShell
       workshopLinks={workshopLinks}
@@ -169,22 +179,29 @@ export function BlindsideApp({
         },
       }}
       tools={
-        <WorkshopTools
-          packs={blindsidePacks}
-          game={game}
-          scenarios={BLINDSIDE_SCENARIOS}
-          summary={(s) => ({
-            Phase: s.phase,
-            'Starting deck': STARTING_DECKS[s.startingDeck ?? 'classic'].name,
-            Difficulty: s.difficulty ?? 'standard',
-            Ante: s.ante,
-            Blind: s.blind + 1,
-            Cash: s.cash,
-            Score: s.roundScore,
-            Cards: s.deck.length,
-            Jokers: s.jokers.length,
-          })}
-        />
+        <>
+          {view === 'play' && (
+            <button aria-pressed={sound.enabled} onClick={sound.toggle}>
+              Sound {sound.enabled ? 'on' : 'off'}
+            </button>
+          )}
+          <WorkshopTools
+            packs={blindsidePacks}
+            game={game}
+            scenarios={BLINDSIDE_SCENARIOS}
+            summary={(s) => ({
+              Phase: s.phase,
+              'Starting deck': STARTING_DECKS[s.startingDeck ?? 'classic'].name,
+              Difficulty: s.difficulty ?? 'standard',
+              Ante: s.ante,
+              Blind: s.blind + 1,
+              Cash: s.cash,
+              Score: s.roundScore,
+              Cards: s.deck.length,
+              Jokers: s.jokers.length,
+            })}
+          />
+        </>
       }
       view={view}
       onView={setView}
@@ -215,7 +232,8 @@ export function BlindsideApp({
                     </p>
                   )}
                 <Playback
-                  sequence={`${game.timelineRevision}-${run.seed}-${game.session.replay.commands.reduce((last, c, i) => (c.type === 'play' ? i : last), -1)}`}
+                  sequence={sequence}
+                  onAdvance={(index) => sound.advance(sequence, run, index)}
                   frames={run.lastScore?.steps ?? []}
                   label="Scoring resolution"
                   summary={handSummary(run)}

@@ -1,3 +1,45 @@
+.balatro-theme .topbar {
+  height: auto;
+  min-height: 77px;
+  padding-block: 8px;
+}
+.balatro-theme .practice-banner button {
+  color: #302c19;
+  text-decoration: underline;
+}
+.balatro-theme .practice-banner button:hover {
+  color: #fff;
+}
+.balatro-theme .practice-banner button:focus-visible {
+  outline-color: #302c19;
+}
+@media (max-width: 1000px) {
+  .balatro-theme .topbar {
+    min-height: 57px;
+  }
+  .balatro-theme .breadcrumb {
+    display: none;
+  }
+  .balatro-theme .topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    row-gap: 6px;
+  }
+  .balatro-theme .practice-banner {
+    font-size: 12px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 640px) {
+  .balatro-theme .practice-banner {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .balatro-theme .topbar-actions button {
+    font-size: 11px;
+    padding: 8px 5px;
+  }
+}
 .round-strip {
   display: flex;
   align-items: center;
