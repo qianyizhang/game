@@ -13,7 +13,6 @@ import {
 import { CHAMBERS, chamber, ENEMIES, RELICS, ROOM_LIMIT } from '../domain/content';
 import {
   activeRoom,
-  distance,
   DIFFICULTIES,
   RULES_VERSION,
   combatProfile,
@@ -39,8 +38,8 @@ import { ExpeditionChoice } from './ExpeditionChoice';
 import { FrontierCue, ThreatCue } from './MapCues';
 import { InhabitantArt } from './InhabitantArt';
 import './styles.css';
+import { TurnControls, arrows } from './TurnControls';
 
-const arrows: Record<Direction, string> = { north: '↑', east: '→', south: '↓', west: '←' };
 const wetRooms = new Set(['bridge', 'cistern']);
 const overgrownRooms = new Set(['shrine', 'garden', 'archive']);
 const roomMaterial = (template: string) =>
@@ -114,6 +113,7 @@ export default function CartographerApp() {
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if (
+        (event.target instanceof Element && event.target.closest('.game-picker')) ||
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLTextAreaElement ||
         event.target instanceof HTMLSelectElement ||
@@ -155,11 +155,12 @@ export default function CartographerApp() {
   }, [send, busy, atDoor, enemies.length]);
   const decisionOpen = !!s.draft || s.relicOffers.length > 0;
   const board = useRef<HTMLDivElement>(null);
+  const tactics = useRef<HTMLDivElement>(null);
   const previousDecision = useRef(decisionOpen);
   useEffect(() => {
     if (previousDecision.current && !decisionOpen) {
       board.current?.focus({ preventScroll: true });
-      board.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      tactics.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
     previousDecision.current = decisionOpen;
   }, [decisionOpen]);
@@ -264,6 +265,8 @@ export default function CartographerApp() {
                     setRecovery(false);
                     save(next);
                     setSeed(next.state.seed);
+                    setTarget(null);
+                    setDifficulty(next.state.difficulty ?? 'standard');
                     setMessage('Replay restored.');
                   })
                   .catch((error) => setMessage(`Import failed: ${String(error)}`));
@@ -349,7 +352,9 @@ export default function CartographerApp() {
               <h2>{chamber(room.template).name}</h2>
             </div>
             <span className="dc-badge">
-              {enemies.length ? `${enemies.length} guardians` : 'Room clear'}
+              {enemies.length
+                ? `${enemies.length} guardian${enemies.length === 1 ? '' : 's'}`
+                : 'Room clear'}
             </span>
           </div>
           <p className="dc-room-copy">
@@ -358,111 +363,94 @@ export default function CartographerApp() {
             {combatProfile(s).healing} life.
           </p>
           <p className="dc-room-copy">{chamberDescription(room.template, combatProfile(s))}</p>
-          <div
-            className="dc-board"
-            ref={board}
-            role="group"
-            aria-label="Tactical room"
-            tabIndex={0}
-            data-room={room.id}
-            data-material={roomMaterial(room.template)}
-          >
-            {Array.from({ length: ROOM_SIZE * ROOM_SIZE }, (_, i) => {
-              const x = room.x * ROOM_SIZE + (i % ROOM_SIZE),
-                y = room.y * ROOM_SIZE + Math.floor(i / ROOM_SIZE),
-                p = { x, y };
-              const tile = tiles[y][x],
-                hero = sameCell(s.player, p),
-                enemy = enemies.find((e) => sameCell(e, p));
-              const danger = enemies.filter(
-                (e) => e.intent.kind === 'attack' && e.intent.cells.some((c) => sameCell(c, p)),
-              );
-              const door = exits.find((f) => sameCell(threshold(room, f.direction), p));
-              const label = `${x},${y}: ${hero ? 'Keeper (you)' : enemy ? `${ENEMIES[enemy.kind].name}, ${enemy.hp} life` : door ? `${door.direction} doorway` : tile === '#' ? 'wall' : tile === '~' ? 'water' : 'floor'}${door && (hero || enemy) ? `; ${door.direction} doorway` : ''}${danger.length ? `; threatened for ${danger.reduce((sum, e) => sum + e.intent.damage, 0)}` : ''}`;
-              return (
-                <button
-                  key={i}
-                  tabIndex={tile === '#' ? -1 : 0}
-                  aria-label={label}
-                  title={label}
-                  disabled={busy || tile === '#'}
-                  className={`dc-tile ${tile === '#' ? 'wall' : tile === '~' ? 'water' : 'floor'} ${hero ? 'hero' : ''} ${enemy ? 'enemy' : ''} ${danger.length ? 'danger' : ''} ${door ? 'door' : ''} ${enemy?.id === selected?.id && enemy ? 'selected' : ''}`}
-                  onClick={() => {
-                    if (enemy) {
-                      setTarget(enemy.id);
-                      return;
-                    }
-                    if (hero && door && !enemies.length) {
-                      send({ type: 'explore', direction: door.direction });
-                      return;
-                    }
-                    const direction = DIRECTIONS.find(
-                      (d) => s.player.x + DELTA[d].x === x && s.player.y + DELTA[d].y === y,
-                    );
-                    if (direction) send({ type: 'move', direction });
-                    else
-                      setMessage('Move one tile at a time with arrows, WASD, or adjacent tiles.');
-                  }}
-                >
-                  {hero || enemy ? (
-                    <InhabitantArt kind={hero ? 'hero' : enemy!.kind} />
-                  ) : (
-                    <span>{door ? arrows[door.direction] : tile === '~' ? '≈' : ''}</span>
-                  )}
-                  {enemy && <small>{enemy.hp}</small>}
-                  {door && (hero || enemy) && <FrontierCue direction={door.direction} />}
-                  {danger.length > 0 && <ThreatCue />}
-                </button>
-              );
-            })}
-          </div>
-          <div className="dc-legend">
-            <span className="dc-you-key">
-              <InhabitantArt kind="hero" /> You
-            </span>
-            <span className="dc-danger-key">
-              <ThreatCue /> Next attack
-            </span>
-            <span>≈ Water</span>
-            <span>↑ Unexplored doorway</span>
-          </div>
-          <div className="dc-controls">
-            <div className="dc-dpad">
-              {DIRECTIONS.map((d) => (
-                <button
-                  key={d}
-                  className={d}
-                  aria-label={`Move ${d}`}
-                  disabled={busy}
-                  onClick={() => send({ type: 'move', direction: d })}
-                >
-                  {arrows[d]}
-                </button>
-              ))}
+          <div className="dc-tactics" ref={tactics}>
+            <div>
+              <div
+                className="dc-board"
+                ref={board}
+                role="group"
+                aria-label="Tactical room"
+                tabIndex={0}
+                data-room={room.id}
+                data-material={roomMaterial(room.template)}
+              >
+                {Array.from({ length: ROOM_SIZE * ROOM_SIZE }, (_, i) => {
+                  const x = room.x * ROOM_SIZE + (i % ROOM_SIZE),
+                    y = room.y * ROOM_SIZE + Math.floor(i / ROOM_SIZE),
+                    p = { x, y };
+                  const tile = tiles[y][x],
+                    hero = sameCell(s.player, p),
+                    enemy = enemies.find((e) => sameCell(e, p));
+                  const danger = enemies.filter(
+                    (e) => e.intent.kind === 'attack' && e.intent.cells.some((c) => sameCell(c, p)),
+                  );
+                  const door = exits.find((f) => sameCell(threshold(room, f.direction), p));
+                  const label = `${x},${y}: ${hero ? 'Keeper (you)' : enemy ? `${ENEMIES[enemy.kind].name}, ${enemy.hp} life` : door ? `${door.direction} doorway` : tile === '#' ? 'wall' : tile === '~' ? 'water' : 'floor'}${door && (hero || enemy) ? `; ${door.direction} doorway` : ''}${danger.length ? `; threatened for ${danger.reduce((sum, e) => sum + e.intent.damage, 0)}` : ''}`;
+                  return (
+                    <button
+                      key={i}
+                      tabIndex={tile === '#' ? -1 : 0}
+                      aria-label={label}
+                      aria-pressed={enemy ? enemy.id === selected?.id : undefined}
+                      title={label}
+                      disabled={busy || tile === '#'}
+                      className={`dc-tile ${tile === '#' ? 'wall' : tile === '~' ? 'water' : 'floor'} ${hero ? 'hero' : ''} ${enemy ? 'enemy' : ''} ${danger.length ? 'danger' : ''} ${door ? 'door' : ''} ${enemy?.id === selected?.id && enemy ? 'selected' : ''}`}
+                      onClick={() => {
+                        if (enemy) {
+                          setTarget(enemy.id);
+                          return;
+                        }
+                        if (hero && door && !enemies.length) {
+                          send({ type: 'explore', direction: door.direction });
+                          return;
+                        }
+                        const direction = DIRECTIONS.find(
+                          (d) => s.player.x + DELTA[d].x === x && s.player.y + DELTA[d].y === y,
+                        );
+                        if (direction) send({ type: 'move', direction });
+                        else
+                          setMessage(
+                            'Move one tile at a time with arrows, WASD, or adjacent tiles.',
+                          );
+                      }}
+                    >
+                      {hero || enemy ? (
+                        <InhabitantArt kind={hero ? 'hero' : enemy!.kind} />
+                      ) : (
+                        <span>{door ? arrows[door.direction] : tile === '~' ? '≈' : ''}</span>
+                      )}
+                      {enemy && <small>{enemy.hp}</small>}
+                      {door && (hero || enemy) && <FrontierCue direction={door.direction} />}
+                      {danger.length > 0 && <ThreatCue />}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="dc-legend">
+                <span className="dc-you-key">
+                  <InhabitantArt kind="hero" /> You
+                </span>
+                <span className="dc-danger-key">
+                  <ThreatCue /> Next attack
+                </span>
+                <span>≈ Water</span>
+                <span>↑ Unexplored doorway</span>
+              </div>
             </div>
-            <div className="dc-actions">
-              <button
-                disabled={busy || !selected || distance(s.player, selected) !== 1}
-                onClick={() => selected && send({ type: 'strike', target: selected.id })}
-              >
-                Strike <small>{s.player.attack} damage</small>
-              </button>
-              <button
-                disabled={busy || !selected || distance(s.player, selected) !== 1}
-                onClick={() => selected && send({ type: 'shove', target: selected.id })}
-              >
-                Shove <small>push + interrupt</small>
-              </button>
-              <button
-                disabled={busy || !selected || !s.player.focus}
-                onClick={() => selected && send({ type: 'flare', target: selected.id })}
-              >
-                Flare <small>4 damage · 1 focus</small>
-              </button>
-              <button disabled={busy} onClick={() => send({ type: 'brace' })}>
-                Brace / wait <small>block {combatProfile(s).brace} per hit</small>
-              </button>
-            </div>
+            <TurnControls
+              turn={{
+                player: s.player,
+                combat: combatProfile(s),
+                room,
+                tiles,
+                enemies,
+                relics: s.relics,
+                cleared: s.cleared,
+              }}
+              selected={selected}
+              busy={busy}
+              send={send}
+            />
           </div>
           {atDoor && !enemies.length && !busy && (
             <button
@@ -474,7 +462,7 @@ export default function CartographerApp() {
           )}
           <p className="dc-hint">
             Arrows / WASD to move · E at a doorway · Space to brace. Select an enemy, then an
-            action. Every combat action resolves the displayed enemy intents.
+            action. Each preview shows your life after the marked attacks resolve.
           </p>
         </section>
         <aside className="dc-sidebar">

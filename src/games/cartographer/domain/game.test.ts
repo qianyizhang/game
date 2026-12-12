@@ -3,7 +3,8 @@ import { placeRoom, frontiers, renderLayout, threshold } from '../../../shared/l
 import { chamber, ENTRANCE } from './content';
 import { previewPlacement } from './draft';
 import { dispatch, exportSession, importSession, newSession } from '../application/session';
-import { applyCommand, createGame, type Enemy } from './game';
+import { activeRoom, applyCommand, combatProfile, createGame, type Enemy } from './game';
+import { combatForecast } from './forecast';
 
 it('rejects actions atomically and restores drafts and accepted decisions exactly', () => {
   let session = newSession('journal');
@@ -113,4 +114,57 @@ it('keeps a shoved guardian inside the sealed room at an already connected doorw
   expect(result.state.enemies[0].x).toBe(18);
   expect(result.state.enemies[0].hp).toBe(2);
   expect(result.state.player.hp).toBe(36);
+});
+
+// The one remaining guardian stands beside a flooded bed. Shove clears the room before it can hit.
+it('forecasts lethal hits and capped healing without moving pieces or spending focus', () => {
+  const state = createGame('garden-edge');
+  state.layout = placeRoom(state.layout, chamber('garden'), { x: 2, y: 3 });
+  Object.assign(state.player, { x: 22, y: 28, hp: 34, focus: 1 });
+  const room = activeRoom(state);
+  state.enemies = [
+    {
+      id: 1,
+      kind: 'keeper',
+      room: room.id,
+      x: 21,
+      y: 28,
+      hp: 6,
+      intent: { kind: 'attack', cells: [{ x: 22, y: 28 }], damage: 4 },
+    },
+  ];
+  const turn = {
+    player: state.player,
+    combat: combatProfile(state),
+    room,
+    tiles: renderLayout(state.layout),
+    enemies: state.enemies,
+    cleared: state.cleared,
+    relics: state.relics,
+  };
+  const before = structuredClone(state);
+  const shove = { type: 'shove', target: 1 } as const;
+  expect(combatForecast(turn, { type: 'flare', target: 1 })).toMatchObject({
+    damageDealt: 4,
+    hpAfter: 30,
+    focusAfter: 0,
+  });
+  expect(combatForecast(turn, { type: 'move', direction: 'west' })).toBeNull();
+  expect(combatForecast(turn, { type: 'strike', target: 99 })).toBeNull();
+  expect(combatForecast(turn, shove)).toMatchObject({
+    damageDealt: 6,
+    hpAfter: 36,
+    focusAfter: 3,
+    clearedRoom: true,
+    kills: 1,
+  });
+  expect(state).toEqual(before);
+  const after = applyCommand(state, shove);
+  expect(after.error).toBeNull();
+  expect(after.state.player).toMatchObject({ hp: 36, focus: 3 });
+  state.player.hp = 1;
+  state.player.focus = 0;
+  expect(combatForecast(turn, { type: 'flare', target: 1 })).toBeNull();
+  expect(combatForecast(turn, { type: 'brace' })).toMatchObject({ hpAfter: 0, clearedRoom: false });
+  expect(applyCommand(state, { type: 'brace' }).state.status).toBe('lost');
 });

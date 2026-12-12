@@ -137,11 +137,10 @@ function floor(s: State, p: Cell, player = false): boolean {
   const tile = renderLayout(s.layout)[p.y]?.[p.x];
   return tile === '.' || (player && tile === '~' && has(s, 'boots'));
 }
-function sight(s: State, a: Cell, b: Cell): boolean {
+export function clearLine(tiles: string[], a: Cell, b: Cell): boolean {
   if (a.x !== b.x && a.y !== b.y) return false;
   const dx = Math.sign(b.x - a.x),
     dy = Math.sign(b.y - a.y);
-  const tiles = renderLayout(s.layout);
   for (let n = 1; n < distance(a, b); n++)
     if (tiles[a.y + dy * n]?.[a.x + dx * n] === '#') return false;
   return true;
@@ -178,7 +177,7 @@ function plan(s: State): void {
     if (
       (e.kind === 'archer' || e.kind === 'king') &&
       distance(e, s.player) <= 6 &&
-      sight(s, e, s.player)
+      clearLine(renderLayout(s.layout), e, s.player)
     ) {
       const dx = Math.sign(s.player.x - e.x),
         dy = Math.sign(s.player.y - e.y),
@@ -420,7 +419,11 @@ function execute(s: State, command: Command): void {
     const enemy = local(s).find((e) => e.id === command.target);
     if (!enemy) throw new Error('Choose a living enemy in this room.');
     if (command.type === 'flare') {
-      if (!s.player.focus || distance(s.player, enemy) > 5 || !sight(s, s.player, enemy))
+      if (
+        !s.player.focus ||
+        distance(s.player, enemy) > 5 ||
+        !clearLine(renderLayout(s.layout), s.player, enemy)
+      )
         throw new Error('Flare needs focus and a clear straight line within 5 tiles.');
       s.player.focus--;
       enemy.hp -= 4;

@@ -59,6 +59,65 @@ async function act(page: Page, session: Session, command: Command): Promise<Sess
   return result.session;
 }
 
+test('the same Cistern turn previews each choice before it spends life or focus', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/?game=cartographer');
+  const room = page.getByRole('group', { name: 'Tactical room', exact: true });
+  await room.focus();
+  for (let n = 0; n < 3; n++) await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('e');
+  await page.getByRole('button', { name: 'Place Cistern', exact: true }).click();
+  const controls = page.getByRole('group', { name: 'Combat choices' });
+  await expect(room).toBeInViewport({ ratio: 1 });
+  await expect(controls).toBeInViewport({ ratio: 1 });
+  const flare = controls.getByRole('button', { name: /^Flare/ });
+  await expect(flare).toBeDisabled();
+  await expect(flare).toContainText('Align row or column');
+  const brace = controls.getByRole('button', { name: /^Brace/ });
+  for (let n = 0; n < 4; n++) await brace.click();
+  const saved = () => page.evaluate((key) => localStorage.getItem(key)!, SAVE_KEY);
+  const before = await saved();
+  const snapshot = importSession(before);
+  expect(snapshot.state.player.hp).toBe(35);
+  await room.getByRole('button', { name: /Scribe/ }).click();
+  await expect(flare).toBeDisabled();
+  await room.getByRole('button', { name: /Inkling/ }).press('Enter');
+  await expect(controls).toContainText('Inkling · 7 life');
+  await expect(controls.getByRole('button', { name: 'Move north' })).toBeDisabled();
+  await expect(controls.getByRole('button', { name: 'Move west' })).toHaveAccessibleDescription(
+    '35 life left',
+  );
+  expect(await saved()).toBe(before);
+  await page.screenshot({ path: info.outputPath('turn-phone.png') });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await room.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(controls).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: info.outputPath('turn-laptop.png') });
+  for (const [name, life, focus] of [
+    ['Strike', 32, 3],
+    ['Shove', 35, 3],
+    ['Flare', 32, 2],
+    ['Brace', 34, 3],
+  ] as const) {
+    const action = controls.getByRole('button', { name: new RegExp('^' + name) });
+    await expect(action).toContainText(`You → ${life} life`);
+    await action.click();
+    const after = importSession(await saved());
+    expect(after.state.turn).toBe(snapshot.state.turn + 1);
+    expect(after.state.player).toMatchObject({ hp: life, focus });
+    await page.getByLabel('Import Cartographer replay').setInputFiles({
+      name: 'cistern.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(before),
+    });
+    await expect.poll(saved).toBe(before);
+  }
+  await controls.getByRole('button', { name: 'Move west' }).click();
+  expect(importSession(await saved()).state.player).toMatchObject({ hp: 35, x: 21 });
+});
+
 test('Field guide keyboard activation does not consume a combat turn', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?game=cartographer');

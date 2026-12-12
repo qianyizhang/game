@@ -20,7 +20,8 @@ they cannot sample future room offers. A legal menu uses public preconditions an
 validates the selected ordinary command at the authoritative boundary. Stale IDs
 and foreign commands reject atomically.
 
-Forecasts apply only visible announced-turn consequences: player movement, strike,
+The combat controls and policy use the same public action checks and forecasts
+in `src/games/cartographer/domain/forecast.ts`. They cover player movement, strike,
 shove/water/wall effects, flare/focus, kill/interrupt cancellation, ordered enemy
 intentions, shell/brace mitigation, room healing and victory. They do not invoke
 authoritative `applyCommand` or generate future encounters, relics or intentions.

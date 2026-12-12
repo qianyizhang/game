@@ -19,9 +19,12 @@ Current rules v3 start with **48**, **36** or **28** maximum life respectively a
 - Each offer shows how many enemies you will face and the new threat level.
   Crossing 8 threat adds one damage to each enemy hit starting in that room.
   Enemy positions appear after you place the room. Only placement saves the rotation.
-- Select an enemy and use **Strike**, **Shove**, or **Flare**. Red marked tiles show the
-  exact attacks that resolve after your action. Shoving interrupts the target's attack;
-  killing it prevents its action. Movement also advances combat.
+- Select an enemy on the board or in **Enemy intentions**. Selection costs no turn.
+  Compare the life shown on **Strike**, **Shove**, **Flare**, **Brace** and the movement
+  arrows. Each number includes the red attacks that would still land after you act.
+  **Fatal** means you would lose the expedition. Blocked actions explain what prevents them.
+- Shoving interrupts the target's attack. Killing it prevents its action. Clearing a
+  healing room includes the life you recover, up to your maximum.
 - Strike starts at 3 damage. Shove deals 2, plus 2 against an obstacle or 4 into water.
   Flare deals 4 in a clear straight line up to five tiles and costs one focus.
   Brace / Space waits and reduces each incoming hit by the displayed Brace value.
