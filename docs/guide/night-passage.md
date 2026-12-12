@@ -36,6 +36,12 @@ Thorns hinder movement, tides push you away, flame wells deliver a short heavy e
 
 Click the arena to focus keyboard controls. A dodge briefly prevents damage; attacking during it changes to the weapon's dash move. Orange marks announce enemy strikes. Pillars block shots and direct weapon strikes. Casts hold three charges and replenish over time. A call requires its boon and a full meter, charged through combat.
 
+In both views a mint ring fills around your feet as an action winds up. Mint outlines
+show the current reach of a swing. Straight lines show each shot path up to cover.
+These are aiming guides. Enemies can move or intercept shots before impact.
+Melee swings keep their starting direction. Bow shots, thrown lances and casts
+track your aim until release. A dodge cancels the windup.
+
 During combat, the dodge hint below the arena shows **Ready**, **Dodging**, or
 **Ready in … s**, with a recovery bar. It follows combat time, freezes while
 paused, and restores with your save. The pale ring around the player shows damage

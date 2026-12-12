@@ -886,8 +886,9 @@ function PassageGame() {
           <details>
             <summary>Combat field notes</summary>
             <p>
-              Dodge through danger. Attack during a dodge for your weapon’s dash move. Orange marks
-              show where enemies will strike; move before they resolve.
+              Orange marks warn of enemy attacks. Mint lines show your own reach or shot paths
+              during windup. The mint ring fills until release. A dodge cancels the windup. Attack
+              during a dodge for your weapon’s dash move.
             </p>
             <p>
               Hold attack to chain strikes. Attacks briefly slow movement. Casts recover over time;

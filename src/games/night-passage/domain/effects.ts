@@ -1,6 +1,6 @@
 import { boon, GODS } from './content';
 import { angle, angleDelta, distance, translate } from './geometry';
-import type { Cue, Enemy, GodId, Point, Slot, State } from './types';
+import type { Cue, Enemy, GodId, Point, Slot, State, StateView } from './types';
 
 export function cue(
   state: State,
@@ -14,7 +14,7 @@ export function cue(
   state.cues.push({ ...point, kind, radius, color, aim, arc, life: 16, total: 16 });
   if (state.cues.length > 100) state.cues.shift();
 }
-export function power(state: State, slot: Slot): { god: GodId | null; level: number } {
+export function power(state: StateView, slot: Slot): { god: GodId | null; level: number } {
   const entry = state.player.boons.find((b) => boon(b.id).slot === slot);
   return { god: entry ? boon(entry.id).god : null, level: entry?.level ?? 0 };
 }
@@ -96,6 +96,8 @@ export function hurtPlayer(state: State, damage: number, origin: Point): void {
   p.charge = Math.min(100, p.charge + damage * 0.5);
   cue(state, p, 'hit', 30, '#ff6b80');
 }
+export const PLAYER_SHOT_RADIUS = 6;
+export const ENEMY_SHOT_RADIUS = 8;
 export function projectile(
   state: State,
   point: Point,
@@ -118,7 +120,7 @@ export function projectile(
     vx: Math.cos(aim) * speed,
     vy: Math.sin(aim) * speed,
     damage,
-    radius: hostile ? 8 : 6,
+    radius: hostile ? ENEMY_SHOT_RADIUS : PLAYER_SHOT_RADIUS,
     life,
     hostile,
     god,

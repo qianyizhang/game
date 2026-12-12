@@ -2,8 +2,15 @@ import type { Enemy, Hazard, Point, State } from './types';
 import { DIFFICULTY } from './contracts';
 import { ENEMIES } from './encounter-content';
 import { angle, clearLine, distance, headingTo, translate } from './geometry';
-import { cue, has, hurtPlayer, projectile, rawHit } from './effects';
-import { attackPattern, attackShapes, projectileAngles, threatens } from './threats';
+import { cue, ENEMY_SHOT_RADIUS, has, hurtPlayer, projectile, rawHit } from './effects';
+import {
+  attackPattern,
+  attackShapes,
+  enemyShotSpeed,
+  ENEMY_SHOT_LIFE,
+  projectileAngles,
+  threatens,
+} from './threats';
 
 export function spawnEnemy(state: State, kind: Enemy['kind'], point: Point): void {
   const base = ENEMIES[kind].health;
@@ -51,7 +58,18 @@ function enemyAttack(state: State, enemy: Enemy): void {
     else cue(state, shape.center, 'burst', shape.radius, '#ef776f');
   }
   for (const aim of projectileAngles(enemy, state.region))
-    projectile(state, enemy, aim, damage, 3.8 + state.region * 0.35, 170, true, null, 0, 'attack');
+    projectile(
+      state,
+      enemy,
+      aim,
+      damage,
+      enemyShotSpeed(state.region),
+      ENEMY_SHOT_LIFE,
+      true,
+      null,
+      0,
+      'attack',
+    );
   if (pattern.kind === 'charge') {
     for (let i = 0; i < 30; i++)
       translate(
@@ -104,7 +122,7 @@ export function enemyStep(state: State, enemy: Enemy): void {
   const d = distance(enemy, p);
   const pattern = attackPattern(enemy, state.region);
   const ranged = enemy.kind === 'archer' || enemy.kind === 'witch';
-  const covered = enemy.kind === 'archer' && !clearLine(state, enemy, p, 8);
+  const covered = enemy.kind === 'archer' && !clearLine(state, enemy, p, ENEMY_SHOT_RADIUS);
   const targetRange = ranged
     ? 250
     : enemy.kind === 'boss'

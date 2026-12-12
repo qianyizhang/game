@@ -68,6 +68,8 @@ export function attackShapes(enemy: Enemy, region: number): ThreatShape[] {
       return [];
   }
 }
+export const ENEMY_SHOT_LIFE = 170;
+export const enemyShotSpeed = (region: number) => 3.8 + region * 0.35;
 export function projectileAngles(enemy: Enemy, region: number): number[] {
   const pattern = attackPattern(enemy, region);
   if (pattern.kind === 'wheel')

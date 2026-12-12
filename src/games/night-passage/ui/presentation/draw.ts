@@ -1,7 +1,8 @@
 import { ARENA, CHAMBERS_PER_REGION, GODS, REGIONS, weapon } from '../../domain/content';
 import { hazardPhase, hazardTiming } from '../../domain/encounters';
-import { attackPattern, attackShapes, projectileAngles } from '../../domain/threats';
+import { attackPattern, attackShapes } from '../../domain/threats';
 import { drawThreat } from './threats';
+import { drawEnemyShots, drawWindup } from './windup';
 import type { StateView as State } from '../../domain/types';
 
 function circle(
@@ -109,19 +110,11 @@ export function drawArena(ctx: CanvasRenderingContext2D, state: State): void {
     ctx.fillStyle = region.color + '80';
     ctx.fillRect(pillar.x - 2, pillar.y - 14, 4, 16);
   }
+  drawWindup(ctx, state);
   for (const enemy of state.enemies)
     if (enemy.windup > 0) {
       for (const shape of attackShapes(enemy, state.region)) drawThreat(ctx, shape);
-      ctx.strokeStyle = '#ffb18c88';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 8]);
-      for (const aim of projectileAngles(enemy, state.region)) {
-        ctx.beginPath();
-        ctx.moveTo(enemy.x, enemy.y);
-        ctx.lineTo(enemy.x + Math.cos(aim) * 550, enemy.y + Math.sin(aim) * 550);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
+      drawEnemyShots(ctx, state, enemy);
       if (enemy.kind === 'boss') {
         ctx.font = '13px system-ui';
         ctx.fillStyle = '#ffe2be';
@@ -213,7 +206,7 @@ export function drawArena(ctx: CanvasRenderingContext2D, state: State): void {
     circle(ctx, p.x + 2, p.y + 12, 17, '#050b1780');
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.rotate(p.aim + Math.PI / 2);
+    ctx.rotate((p.strike?.aim ?? p.aim) + Math.PI / 2);
     ctx.globalAlpha = p.invulnerable > 0 && state.tick % 6 < 3 ? 0.65 : 1;
     ctx.fillStyle = '#70c1b9';
     ctx.beginPath();
@@ -244,13 +237,6 @@ export function drawArena(ctx: CanvasRenderingContext2D, state: State): void {
       circle(ctx, 14, -16, 6, '#ffb999');
     }
     ctx.restore();
-    if (p.strike) {
-      ctx.strokeStyle = '#f9e5bd66';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 29, p.strike.aim - 0.6, p.strike.aim + 0.6);
-      ctx.stroke();
-    }
   }
   for (const effect of state.cues) {
     ctx.save();

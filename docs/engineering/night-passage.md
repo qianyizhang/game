@@ -62,6 +62,12 @@ visual acceptance.
 
 Enemy stats and guardian pattern definitions live in `domain/encounter-content.ts`. `domain/encounters.ts` owns enemy decisions and hazard consequences. `domain/threats.ts` produces the same geometric shapes used by damage and `ui/presentation/threats.ts`; a warning is not an independent approximation of a hit. `domain/effects.ts` owns damage, charge accounting, elemental effects and bounded duos. `ui/audio.ts` is an optional, replaceable presentation consumer.
 
+Both views use `ui/presentation/windup.ts` to draw mint attack guides beneath enemy
+warnings. `domain/moves.ts` supplies the move and launch angles used by combat and
+presentation. The guides use the current aim, reach and line of sight. Dashed enemy
+paths use the same speed, lifetime and pillar clearance as hostile projectiles.
+These paths show terrain limits. Moving actors may intercept a shot sooner.
+
 ## Combat audio feedback
 
 `ui/audio.ts` reads confirmed state transitions without changing combat, RNG or

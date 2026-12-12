@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import heroUrl from '../../../../../../packages/dcc-workbench/assets/night-passage/hero.glb?url';
 import { AssetLifetime } from '../../../../../shared/three/lifetime';
-import { BASE_CAST, SPELLS, boon, weapon } from '../../../domain/content';
+import { weapon } from '../../../domain/content';
+import { actionMove } from '../../../domain/moves';
 import type { Action, Move, StateView as State, WeaponId } from '../../../domain/types';
 import { createWeapons, WEAPON_CONTACT as CONTACT, type WeaponPose } from './weapons';
 
@@ -44,24 +45,16 @@ function attack(
   recovering = false,
 ): Attack {
   const player = state.player;
-  if (action === 'cast' || action === 'call') {
-    const equipped = player.boons.find((entry) => boon(entry.id).slot === action);
-    return {
-      clip: 'cast',
-      move: equipped ? SPELLS[boon(equipped.id).god][action] : BASE_CAST,
-      aim,
-      action,
-    };
-  }
   return {
     clip:
-      action === 'special'
-        ? `${player.weapon}_special`
-        : player.weapon === 'fists' && (recovering ? (player.combo + 2) % 3 : player.combo) === 1
-          ? 'punch_left'
-          : attackClips[player.weapon],
-    move:
-      action === 'attack' && dashed ? weapon(player.weapon).dash : weapon(player.weapon)[action],
+      action === 'cast' || action === 'call'
+        ? 'cast'
+        : action === 'special'
+          ? `${player.weapon}_special`
+          : player.weapon === 'fists' && (recovering ? (player.combo + 2) % 3 : player.combo) === 1
+            ? 'punch_left'
+            : attackClips[player.weapon],
+    move: actionMove(state, action, dashed),
     aim,
     action,
   };

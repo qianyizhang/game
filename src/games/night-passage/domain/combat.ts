@@ -1,18 +1,10 @@
-import { ARENA, BASE_CAST, GODS, SPELLS, weapon } from './content';
+import { ARENA, GODS, weapon } from './content';
 import { angle, angleDelta, clearLine, distance, translate } from './geometry';
-import type { Action, Input, Move, State } from './types';
+import type { Action, Input, State } from './types';
+import { actionMove, shotPattern } from './moves';
 import { cue, hit, hurtPlayer, power, projectile } from './effects';
 import { enemyStep, stepHazards } from './encounters';
 
-function actionMove(state: State, action: Action, dashed: boolean): Move {
-  if (action === 'cast' || action === 'call') {
-    const god = power(state, action).god;
-    return god ? SPELLS[god][action] : BASE_CAST;
-  }
-  return action === 'attack' && dashed
-    ? weapon(state.player.weapon).dash
-    : weapon(state.player.weapon)[action];
-}
 function strike(state: State, action: Action, aim: number, dashed: boolean): void {
   const p = state.player;
   const w = weapon(p.weapon);
@@ -27,17 +19,15 @@ function strike(state: State, action: Action, aim: number, dashed: boolean): voi
   }
   const color = divine.god ? GODS.find((g) => g.id === divine.god)!.color : w.color;
   if (move.kind === 'shot' || move.kind === 'fan') {
-    const count = move.shots ?? (move.kind === 'fan' ? 5 : 1);
-    const speed = move.speed ?? 12;
-    for (let i = 0; i < count; i++) {
-      const offset = count === 1 ? 0 : (i / (count - 1) - 0.5) * move.arc;
+    const { angles, speed, life } = shotPattern(move, aim);
+    for (const direction of angles) {
       projectile(
         state,
         p,
-        aim + offset,
+        direction,
         damage,
         speed,
-        Math.ceil(move.reach / speed),
+        life,
         false,
         divine.god,
         divine.level,

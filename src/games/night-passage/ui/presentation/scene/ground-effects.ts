@@ -1,9 +1,10 @@
 import * as T from 'three';
 import { ARENA } from '../../../domain/content';
 import { hazardPhase, hazardTiming } from '../../../domain/encounters';
-import { attackShapes, projectileAngles } from '../../../domain/threats';
+import { attackShapes } from '../../../domain/threats';
 import type { StateView as State } from '../../../domain/types';
 import { drawThreat } from '../threats';
+import { drawEnemyShots, drawWindup } from '../windup';
 import { drawCombatStatus, drawCue, drawProjectile } from './combat-marks';
 
 /** One transparent ground decal uses the exact same threat paths as the baseline view. */
@@ -11,7 +12,8 @@ export function createGroundEffects(parent: T.Group) {
   const canvas = document.createElement('canvas');
   canvas.width = ARENA.width * 2;
   canvas.height = ARENA.height * 2;
-  const ctx = canvas.getContext('2d')!;
+  // Keep the transparent decal's rasterization stable across repeated texture reads.
+  const ctx = canvas.getContext('2d', { willReadFrequently: false })!;
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
   const material = new T.MeshBasicMaterial({
@@ -68,23 +70,15 @@ export function createGroundEffects(parent: T.Group) {
           hazard.y + 6,
         );
       }
+      drawWindup(ctx, state);
       for (const enemy of state.enemies)
         if (enemy.windup > 0) {
           for (const shape of attackShapes(enemy, state.region)) drawThreat(ctx, shape);
-          ctx.strokeStyle = '#ffb18caa';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([8, 8]);
-          for (const aim of projectileAngles(enemy, state.region)) {
-            ctx.beginPath();
-            ctx.moveTo(enemy.x, enemy.y);
-            ctx.lineTo(enemy.x + Math.cos(aim) * 700, enemy.y + Math.sin(aim) * 700);
-            ctx.stroke();
-          }
-          ctx.setLineDash([]);
+          drawEnemyShots(ctx, state, enemy);
         }
       // A ground ring keeps exact player position visible beneath the standing silhouette.
       circle(state.player.x, state.player.y, 15, '#7de3d622', '#b6fff0');
-      const aim = state.player.aim;
+      const aim = state.player.strike?.aim ?? state.player.aim;
       ctx.beginPath();
       ctx.moveTo(state.player.x + Math.cos(aim) * 21, state.player.y + Math.sin(aim) * 21);
       ctx.lineTo(state.player.x + Math.cos(aim) * 36, state.player.y + Math.sin(aim) * 36);
