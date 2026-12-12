@@ -1,0 +1,196 @@
+.combat-replay .replay-heading h2,
+.combat-replay .replay-heading p {
+  margin: 0;
+}
+.combat-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  align-items: center;
+  gap: 5px 12px;
+  font-size: 12px;
+  text-align: right;
+}
+.combat-outcome .combat-verdict {
+  font-weight: 700;
+  background: #f0cc85;
+  color: #382717;
+  padding: 6px 12px;
+}
+.combat-replay .replay-status {
+  margin: 5px 0;
+  font-size: 12px;
+  color: #d1ceb8;
+}
+.combat-replay .replay-heading {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.combat-replay .combat-timeline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin-block: 8px;
+}
+.combat-timeline .playback-controls {
+  margin: 0;
+}
+.combat-timeline .combat-slider {
+  flex: 1 1 180px;
+  margin: 0;
+  height: 18px;
+}
+.combat-replay .combat-warband {
+  justify-content: safe center;
+  scroll-padding-inline: 7px;
+  padding: 9px 7px;
+}
+.combat-slot {
+  flex: 1 0 96px;
+  max-width: 138px;
+}
+.combat-slot .minion-card {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+}
+.combat-slot .minion-card.compact .minion-art {
+  width: min(100%, 86px);
+  margin: 2px auto 5px;
+}
+.combat-slot .minion-card > strong {
+  min-height: 0;
+  font-size: 12px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.combat-slot .minion-tribe {
+  color: #434333;
+  font-size: 9px;
+}
+.combat-slot .minion-card .minion-keywords {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.2;
+  color: #42362a;
+}
+.combat-slot .minion-stats {
+  margin-top: auto;
+}
+.combat-slot .minion-card.fallen {
+  opacity: 1;
+  filter: none;
+  background: #b4ad9d;
+}
+.combat-slot .fallen .minion-art {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.combat-slot .minion-card > small {
+  text-wrap: balance;
+  padding: 4px 1px;
+  font-size: 10px;
+  font-weight: 700;
+  margin: 4px 0 0;
+  border: 0;
+  border-radius: 3px;
+  color: #fff8df;
+  background: #4a4632;
+}
+.combat-slot[data-role='Attacker'] .minion-card {
+  border-color: #fec357;
+  box-shadow: 0 0 0 2px #fec357;
+}
+.combat-slot[data-role='Attacker'] .minion-card > small {
+  background: #684113;
+}
+.combat-slot[data-role='Target'] .minion-card {
+  border-color: #ff967b;
+  box-shadow: 0 0 0 2px #ff967b;
+}
+.combat-slot[data-role='Target'] .minion-card > small {
+  background: #873824;
+}
+.combat-slot .minion-card.selected {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .combat-warband[data-side='1'] {
+    --advance: 6px;
+  }
+  .combat-warband[data-side='0'] {
+    --advance: -6px;
+  }
+  .combat-slot[data-role='Attacker'] {
+    animation: hearth-advance 230ms ease-out;
+  }
+  .combat-slot[data-role='Target'] {
+    animation: hearth-contact 180ms 60ms ease-out;
+  }
+}
+@keyframes hearth-advance {
+  45% {
+    transform: translateY(var(--advance));
+  }
+}
+@keyframes hearth-contact {
+  40% {
+    transform: scale(0.95);
+  }
+}
+@media (min-width: 960px) {
+  .app-shell.battlegrounds-theme:has(.hearth-table .combat-replay) .topbar {
+    min-height: 52px;
+  }
+  .hearth-table:has(.combat-replay) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 22px;
+    padding: 10px 18px;
+    align-content: start;
+  }
+  .hearth-table:has(.combat-replay) > * {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-width: 0;
+  }
+  .hearth-table:has(.combat-replay) .round-strip {
+    grid-column: 1;
+  }
+  .hearth-table:has(.combat-replay) .next-recruit {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+  .hearth-table .combat-replay {
+    padding: 10px 16px;
+  }
+  .hearth-table .replay-heading h2 {
+    font-size: 23px;
+  }
+  .hearth-table .combat-replay .combat-warband {
+    min-height: 211px;
+    align-items: stretch;
+  }
+  .hearth-table .combat-replay .empty {
+    margin: auto;
+  }
+  .hearth-table .combat-caption {
+    padding: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 14px;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #f7edca;
+  }
+  .hearth-table .hearth-shield-summary {
+    margin: 0;
+  }
+  .hearth-table .combat-replay .selected-minion-detail {
+    margin: 0;
+    padding: 5px 10px;
+  }
+}

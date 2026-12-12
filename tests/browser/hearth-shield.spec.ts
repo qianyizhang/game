@@ -32,6 +32,9 @@ test('shield loss stays distinct from health damage while combat can be inspecte
     exact: true,
   });
   await expect(pup.locator('.hearth-shield-break')).toHaveText('Shield broken');
+  await expect(pup.locator('small')).toHaveText('Attacker');
+  await expect(stage.locator('[data-role="Target"] small')).toHaveText('Target · 3 → 1 HP');
+  await expect(pup).toHaveAttribute('aria-pressed', 'false');
   await expect(stage.locator('.hearth-shield-break')).toHaveCount(1);
   await expect(stage.locator('.hearth-shield-summary')).toHaveText(
     'Shield broken · Your Clockwork Pup (slot 1)',
@@ -48,12 +51,16 @@ test('shield loss stays distinct from health damage while combat can be inspecte
   await expect(pup.locator('.hearth-shield-break')).toBeVisible();
   await pup.focus();
   await page.keyboard.press('Enter');
+  await expect(pup).toHaveAttribute('aria-pressed', 'true');
   await expect(stage.locator('.selected-minion-detail')).toContainText('Clockwork Pup');
   for (let index = 2; index < result.frames.length; index++) {
     await cursor.fill(String(index));
     await expect(stage.locator('.hearth-shield-break')).toHaveCount(0);
-    await expect(stage.locator('.combat-caption')).toHaveText(result.frames[index].text);
+    if (index < result.frames.length - 1)
+      await expect(stage.locator('.combat-caption')).toHaveText(result.frames[index].text);
   }
+  await expect(stage.locator('.combat-caption')).toHaveText('You win. Nell takes 6 hero damage.');
+  await expect(stage.locator('[data-role]')).toHaveCount(0);
   await cursor.fill('1'); // Seeking backwards compares chronological frames, not the last viewed frame.
   await expect(pup.locator('.hearth-shield-break')).toBeVisible();
   await page.getByRole('button', { name: 'Play replay', exact: true }).click();
@@ -64,6 +71,7 @@ test('shield loss stays distinct from health damage while combat can be inspecte
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(pup.locator('.hearth-shield-break svg')).toHaveCSS('animation-name', 'none');
+  await expect(stage.locator('[data-role="Attacker"]')).toHaveCSS('animation-name', 'none');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await stage.screenshot({ path: info.outputPath('hearth-phone.png'), animations: 'disabled' });
   await page.getByRole('button', { name: 'Previous combat event' }).focus();

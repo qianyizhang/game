@@ -294,7 +294,12 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
                 <span>Tier {player.tier}</span>
               </div>
             </div>
-            <div className={recruiting ? 'visually-hidden' : 'adventure-notice'} role="status">
+            <div
+              className={
+                recruiting || run.phase === 'combat' ? 'visually-hidden' : 'adventure-notice'
+              }
+              role="status"
+            >
               {run.notice}
             </div>
             {run.phase === 'hero' && (
@@ -587,9 +592,7 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
                 {run.lastCombat && (
                   <CombatPlayer
                     result={run.lastCombat}
-                    opponent={
-                      run.opponent === null ? 'the ghost warband' : run.players[run.opponent].name
-                    }
+                    opponent={run.opponent === null ? null : run.players[run.opponent].name}
                   />
                 )}
                 {!terminal && (

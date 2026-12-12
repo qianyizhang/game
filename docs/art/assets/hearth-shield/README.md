@@ -1,5 +1,12 @@
 # Last Hearth shield feedback · study 03
 
+**Current playback.** The player labels attackers and targets separately from the
+minion selected for inspection. Health changes compare the same instance on the
+same side in adjacent snapshots, with a floor of zero for display. A broken shield
+alone shows no Health change. The final caption now names the winner and reports
+hero damage from the recorded result. The October 2026 study below describes the
+original shield cue and its matched captures.
+
 **Problem:** after Clockwork Pup absorbs a hit, its Shield keyword disappears while its
 Health stays at 1. The attack caption does not name that loss. The new cue puts a split
 shield and **Shield broken** on the affected card, adds that phrase to its accessible name,
@@ -88,6 +95,5 @@ Build the retained review with `npm run assets:gallery -- <fresh-directory>` and
 `reviews/index.html` in that output. Parent owns
 private publication. No Site or access setting changed here.
 
-Raw captures, the baseline export, failed browser trace and synthetic practice save remain
-under `test-results/hearth-shield-2026-10-26/` for active review. Revisit retention when the
-draft is reviewed, or by 2026-11-25; preserve only evidence still needed for retained claims.
+The tracked WebP pair preserves the original comparison. Its temporary browser
+captures and logs had a retention review date of 2026-11-25.
