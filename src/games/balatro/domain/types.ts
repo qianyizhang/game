@@ -1,3 +1,4 @@
+import type { StartingDeck } from '../content/startingDecks';
 export const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'] as const;
 export type Suit = (typeof SUITS)[number];
 export type Enhancement = 'plain' | 'bonus' | 'mult' | 'glass' | 'steel' | 'gold' | 'wild';
@@ -134,6 +135,7 @@ export interface RunState {
   /** Absent in historical v4 states, whose pressure is always Standard. */
   difficulty?: Difficulty;
   setupLocked?: boolean;
+  startingDeck?: StartingDeck;
   seed: string;
   rng: number;
   nextId: number;
@@ -169,6 +171,7 @@ export interface RunState {
   history: string[];
 }
 export type Command =
+  | { type: 'selectDeck'; deck: StartingDeck }
   | { type: 'configure'; difficulty: Difficulty }
   | { type: 'skipBlind' }
   | { type: 'buyPack'; id: string }

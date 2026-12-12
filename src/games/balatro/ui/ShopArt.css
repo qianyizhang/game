@@ -6,16 +6,6 @@
   aspect-ratio: 10 / 7;
   margin: 0 auto 12px;
 }
-.skip-offer .shop-art {
-  float: left;
-  width: 92px;
-  margin: 0 14px 8px 0;
-}
-.skip-offer::after {
-  content: '';
-  display: block;
-  clear: both;
-}
 .voucher-rack .shop-art {
   width: 44px;
   height: auto;

@@ -22,6 +22,7 @@ export function GameShell({
   defaultSeed,
   createSeed,
   tools,
+  workshopLinks,
   onChallenges,
 }: {
   title: string;
@@ -35,6 +36,7 @@ export function GameShell({
   defaultSeed: string;
   createSeed?: () => string;
   tools?: ReactNode;
+  workshopLinks?: ReactNode;
   onChallenges: () => void;
 }) {
   const [newRun, setNewRun] = useState(false);
@@ -95,6 +97,7 @@ export function GameShell({
         >
           ⌘ Rules & workshop
         </button>
+        {workshopLinks}
         <div className="sidebar-bottom">
           <span className="sidebar-flower">✳</span>
           <p>

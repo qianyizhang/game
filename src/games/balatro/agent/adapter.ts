@@ -2,18 +2,19 @@ import type { EpisodeAdapter, Json, StudyDefinition } from '../../../shared/poli
 import type { Session } from '../../../shared/replay';
 import { blindsideSession } from '../application/session';
 import { validCommand } from '../domain/commands';
-import { RULES_VERSION } from '../domain/game';
 import { DIFFICULTIES, type Command, type Difficulty, type RunState } from '../domain/types';
 import { observe, type Observation } from './observation';
 
+// Preserve the original Classic study identity and its recorded observations.
+const studyRules = blindsideSession.rulesForVersion(5);
 export type EpisodeState = Session<RunState, Command>;
 export const adapter: EpisodeAdapter<EpisodeState, Observation, Command> = {
   game: 'blindside',
   identity: {
-    rules: RULES_VERSION,
+    rules: studyRules.version,
     observation: 'blindside-observation-1',
     score: 'blindside-progress-1',
-    content: JSON.parse(JSON.stringify(blindsideSession.rules.content)) as Json,
+    content: JSON.parse(JSON.stringify(studyRules.content)) as Json,
   },
   create(seed, setup) {
     const difficulty = setup.difficulty ?? 'standard';
@@ -22,7 +23,7 @@ export const adapter: EpisodeAdapter<EpisodeState, Observation, Command> = {
       !DIFFICULTIES.includes(difficulty as Difficulty)
     )
       throw new Error('Blindside setup requires a supported difficulty only.');
-    const created = blindsideSession.create(seed);
+    const created = blindsideSession.create(seed, undefined, studyRules.version);
     const result = blindsideSession.act(created, {
       type: 'configure',
       difficulty: difficulty as Difficulty,
@@ -32,12 +33,13 @@ export const adapter: EpisodeAdapter<EpisodeState, Observation, Command> = {
   },
   observe: (session) => observe(session.state),
   act(session, command) {
-    if (command.type === 'configure')
+    if (command.type === 'configure' || command.type === 'selectDeck')
       return { state: session, error: 'Episode setup is fixed by the evaluator.' };
     const result = blindsideSession.act(session, command);
     return { state: result.session, ...(result.error ? { error: result.error } : {}) };
   },
-  isCommand: (value): value is Command => validCommand(value) && value.type !== 'configure',
+  isCommand: (value): value is Command =>
+    validCommand(value) && value.type !== 'configure' && value.type !== 'selectDeck',
   terminal: (session) => session.state.phase === 'won' || session.state.phase === 'lost',
   metrics(session) {
     const run = session.state;

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
+import { replayCodec } from '../../src/shared/replay';
 import { blindsideSession } from '../../src/games/balatro/application/session';
 import { scoreHand } from '../../src/games/balatro/domain/scoring';
 import { JOKERS, JOKER_BY_ID } from '../../src/games/balatro/content/jokers';
@@ -156,4 +157,107 @@ test('a complete legal eight-ante replay restores its victory screen', async ({ 
   await page.screenshot({ path: info.outputPath('desktop-victory.png'), fullPage: true });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'You broke the blind.' })).toBeVisible();
+});
+
+test('laptop deck selection, blind choices and hand controls fit before scrolling', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  const deck = page.getByRole('radio', { name: /Deep Pockets/ });
+  await expect(page.getByRole('radio', { name: /Classic/ })).toBeChecked();
+  await page.getByLabel('Blindside difficulty').selectOption('severe');
+  await deck.check();
+  await page.reload();
+  await expect(deck).toBeChecked();
+  await expect(page.locator('.play-offer')).toContainText('Score 270');
+  await expect(page.locator('.play-offer')).toContainText('4 hands · 2 discards');
+  await expect(page.locator('.wallet strong')).toHaveText('$10');
+  await expect(
+    page
+      .getByRole('group', { name: 'Workshop tools' })
+      .getByRole('button', { name: /3D art gallery/ }),
+  ).toBeVisible();
+  const play = page.getByRole('button', { name: /Play Small Blind/ });
+  await expect(play).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /Skip blind/ })).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: info.outputPath('setup.png') });
+  await play.click();
+  await expect(deck).toHaveCount(0);
+  await expect(page.locator('.hand-cards')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /Play hand/ })).toBeInViewport({ ratio: 1 });
+  const discard = page.getByRole('button', { name: 'Discard', exact: true });
+  await expect(discard).toBeInViewport({ ratio: 1 });
+  await page.locator('.playing-card').first().click();
+  await page.screenshot({ path: info.outputPath('hand.png'), animations: 'disabled' });
+  await discard.click();
+  await page.reload();
+  await expect(page.locator('.resources strong').last()).toHaveText('1');
+  expect((await saved(page)).state).toMatchObject({
+    startingDeck: 'deepPockets',
+    discardsLeft: 1,
+    cash: 10,
+    difficulty: 'severe',
+  });
+});
+
+test('shop keeps spending controls visible and Guide agrees after Seed Money', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Play Small Blind/ }).click();
+  await page.locator('.playing-card').first().click();
+  await page.getByRole('button', { name: 'Discard', exact: true }).click();
+  for (let n = 0; n < 4 && (await saved(page)).state.phase === 'playing'; n++)
+    await playBestHand(page);
+  const voucher = page.getByRole('button', { name: /Buy voucher/ });
+  await voucher.scrollIntoViewIfNeeded();
+  for (const selector of ['.wallet', '.shop-footer button', '.shop-heading .primary'])
+    await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: info.outputPath('offers.png') });
+  await voucher.click();
+  await page.getByRole('button', { name: 'Guide', exact: true }).click();
+  await expect(page.locator('.shop-footer')).toContainText('caps at $10');
+  await expect(page.locator('.guide')).toContainText('maximum $10');
+  await page.screenshot({ path: info.outputPath('guide.png') });
+});
+
+test('v5 run and practice checkpoints reopen separately without changing the old slots', async ({
+  page,
+}) => {
+  const previous = blindsideSession.rulesForVersion(5);
+  const normal = replayCodec(previous);
+  const practice = replayCodec(previous, true);
+  const savedRun = normal.act(normal.create('OLD'), {
+    type: 'configure',
+    difficulty: 'severe',
+  }).session;
+  const savedPractice = practice.create('OLD-LAB', { difficulty: 'relaxed' });
+  const slots = {
+    [normal.key]: normal.encode(savedRun),
+    [practice.key]: practice.encode(savedPractice),
+    [practice.key + '.branches']: JSON.stringify([
+      { name: 'Old lab', text: practice.encode(savedPractice) },
+    ]),
+  };
+  await page.addInitScript((entries) => {
+    for (const [key, value] of Object.entries(entries))
+      if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+  }, slots);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Restore v5 save' }).click();
+  await expect(page.getByLabel('Blindside difficulty')).toHaveValue('severe');
+  await expect(page.getByRole('group', { name: 'Starting deck' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Practice lab', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Open Old lab' })).toBeVisible();
+  await page.getByRole('button', { name: 'Resume last practice' }).click();
+  await expect(page.getByTestId('round-score')).toContainText('150');
+  await page.getByRole('button', { name: 'Return to normal run' }).click();
+  await page.getByRole('button', { name: /Play Small Blind/ }).click();
+  await page.reload();
+  await expect(page.getByTestId('round-score')).toContainText('270');
+  expect((await saved(page)).replay.version).toBe(5);
+  for (const [key, value] of Object.entries(slots))
+    expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(value);
 });

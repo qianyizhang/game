@@ -1,3 +1,4 @@
+import { STARTING_DECKS } from '../content/startingDecks';
 import type { Observer, EvidenceEvent } from '../../../shared/evidence/types';
 import type { RunState, Command, PackChoice } from '../domain/types';
 const label = (c: PackChoice) =>
@@ -5,7 +6,9 @@ const label = (c: PackChoice) =>
 export const blindsideEvidence: Observer<RunState, Command> = {
   summary: (s) => ({
     outcome: s.phase === 'won' || s.phase === 'lost' ? s.phase : 'active',
-    context: 'Eight antes',
+    context: s.startingDeck
+      ? 'Eight antes · ' + STARTING_DECKS[s.startingDeck].name
+      : 'Eight antes',
     metrics: {
       ante: s.ante,
       blind: s.blind,

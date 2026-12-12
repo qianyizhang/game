@@ -8,19 +8,33 @@ The community [activation-sequence guide](https://balatrogame.fandom.com/wiki/Gu
 
 ## Mechanism map
 
-| System           | Workshop contract                                                                                                         | Decision it creates                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Hand recognition | Select 1–5 cards; recognize the strongest contained poker hand, including duplicate-card hands                            | Reliable small hands versus rarer high-value hands                     |
-| Scoring          | Hand base → scoring cards → held effects → Jokers left to right; floor chips × mult                                       | Build around additive chips, additive mult, then multiplicative growth |
-| Draw economy     | Eight-card hand; four plays and three discards per ordinary blind; played/discarded cards do not return during that blind | Spend redraws now or preserve flexibility                              |
-| Jokers           | Five slots; distinct effects with visible trigger order; reorder between plays                                            | Opportunity cost of a slot and of early investment                     |
-| Deck building    | Suit changes, rank changes, enhancement, duplication, destruction                                                         | Improve the probability distribution of future hands                   |
-| Hand levels      | A permanent level per hand category; consumables increase base chips and mult                                             | Specialize without committing every Joker slot                         |
-| Money            | Buy, sell, reroll; payout for spare hands and capped interest                                                             | Spend to survive versus save to compound                               |
-| Bosses           | A named restriction announced before entering                                                                             | Prepare an alternative to the strongest habitual play                  |
-| Run              | Three blinds per ante; eight antes; loss if the target remains unmet with no plays                                        | A succession of short deadlines                                        |
+| System           | Workshop contract                                                                                                                 | Decision it creates                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Hand recognition | Select 1–5 cards; recognize the strongest contained poker hand, including duplicate-card hands                                    | Reliable small hands versus rarer high-value hands                     |
+| Scoring          | Hand base → scoring cards → held effects → Jokers left to right; floor chips × mult                                               | Build around additive chips, additive mult, then multiplicative growth |
+| Draw economy     | Eight-card hand; four plays and deck-specific discards per ordinary blind; played/discarded cards do not return during that blind | Spend redraws now or preserve flexibility                              |
+| Jokers           | Five slots; distinct effects with visible trigger order; reorder between plays                                                    | Opportunity cost of a slot and of early investment                     |
+| Deck building    | Suit changes, rank changes, enhancement, duplication, destruction                                                                 | Improve the probability distribution of future hands                   |
+| Hand levels      | A permanent level per hand category; consumables increase base chips and mult                                                     | Specialize without committing every Joker slot                         |
+| Money            | Buy, sell, reroll; payout for spare hands and capped interest                                                                     | Spend to survive versus save to compound                               |
+| Bosses           | A named restriction announced before entering                                                                                     | Prepare an alternative to the strongest habitual play                  |
+| Run              | Three blinds per ante; eight antes; loss if the target remains unmet with no plays                                                | A succession of short deadlines                                        |
 
 These are implementation contracts, not claims of exact numerical equivalence. See [rules](../../src/games/balatro/domain/game.ts) and [scoring](../../src/games/balatro/domain/scoring.ts).
+
+## Starting decks (v6)
+
+Choose before playing or skipping the first blind. Changing decks replaces the starting resources. Difficulty only changes the targets. The same seed gives all three decks the same 52 cards, first deal, bosses and tags.
+
+| Deck              | Opening cash | Base discards per blind |
+| ----------------- | -----------: | ----------------------: |
+| Classic (default) |           $6 |                       3 |
+| Deep Pockets      |          $10 |                       2 |
+| Second Wind       |           $2 |                       4 |
+
+Cash carries across blinds. Each blind resets discards. The Pinch sets the base to one for every deck, then voucher and Joker bonuses apply. Deck balance is provisional.
+
+A practice scenario can set `startingDeck` to `classic`, `deepPockets` or `secondWind`. An explicit cash amount overrides the deck. Omitting both fields preserves the lab’s $20 default. The separate `deck` field specifies individual cards.
 
 ## Resolution contract
 
@@ -44,7 +58,7 @@ Example: +20 mult followed by ×2 differs from ×2 followed by +20. The inspecto
 
 ## Deliberate first-release cuts
 
-No Arcana/Spectral packs, seals, editions, unlock progression, additional starting decks or endless mode. Direct consumable purchases cover deck edits and hand levels. Bosses, Joker values and target progression are curated for this smaller pool. Balance is provisional until humans play; automated completion proves reachability, not fun or original-game parity.
+No Arcana/Spectral packs, seals, editions, unlock progression, or endless mode. Direct consumable purchases cover deck edits and hand levels. Bosses, Joker values and target progression are curated for this smaller pool. Balance is provisional until humans play; automated completion proves reachability, not fun or original-game parity.
 
 ## Playtest notebook
 

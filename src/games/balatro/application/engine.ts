@@ -1,6 +1,7 @@
+import { STARTING_DECKS, isStartingDeck } from '../content/startingDecks';
 import { adjacentMoves, selections, sessionEngine } from '../../../shared/engine';
 import { CONSUMABLE_BY_ID } from '../content/consumables';
-import type { Command, RunState } from '../domain/types';
+import { DIFFICULTIES, type Command, type RunState } from '../domain/types';
 import { blindsideSession } from './session';
 
 export function* blindsideCommands(state: RunState): Generator<Command> {
@@ -24,6 +25,14 @@ export function* blindsideCommands(state: RunState): Generator<Command> {
   if (state.phase === 'ready') {
     yield { type: 'startBlind' };
     yield { type: 'skipBlind' };
+    if (state.version >= 5 && !state.setupLocked) {
+      for (const difficulty of DIFFICULTIES)
+        if (difficulty !== state.difficulty) yield { type: 'configure', difficulty };
+      if (state.version >= 6)
+        for (const deck of Object.keys(STARTING_DECKS))
+          if (isStartingDeck(deck) && deck !== state.startingDeck)
+            yield { type: 'selectDeck', deck };
+    }
   } else if (state.phase === 'playing') {
     for (const cards of selections(state.hand, 5)) {
       yield { type: 'play', cards };

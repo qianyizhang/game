@@ -29,7 +29,7 @@ export function PracticeLab<S extends { seed: string }, C>({
   const [initial] = useState(() => {
     let raw: string | null = null;
     try {
-      raw = localStorage.getItem(key);
+      raw = game.readPractice('.branches');
       const saved: unknown = JSON.parse(raw ?? '[]');
       if (
         !isList(saved) ||

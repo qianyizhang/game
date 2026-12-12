@@ -1,6 +1,6 @@
 # Blindside policy play
 
-Blindside v5 exposes detached public observations, three fixed strategic priorities,
+The Classic policy study stays on Blindside v5 to preserve recorded decisions and replay identity. It exposes detached public observations, three fixed strategic priorities,
 selectable target pressure and original decision evidence. Rules and accepted-command
 replays remain game-owned. The shared recorder/auditor and review navigation implement
 [policy development](policy-development.md); they do not calculate authoritative scores.
@@ -18,7 +18,7 @@ remain evaluator-only. For example, choosing a flush from visible cards is permi
 stepping the true seeded state to discover the next draw violates this boundary.
 
 Policies propose ordinary game commands. The evaluator configures difficulty before
-play and excludes `configure` from policy commands. Rejected commands preserve the
+play and excludes `configure` and `selectDeck` from policy commands. Rejected commands preserve the
 session/replay and end this benchmark attempt as an execution error. Terminal calls,
 factory/decision exceptions and malformed outputs retain original inputs and failures.
 The default budget is 2,000 policy decisions; timeout/error cases remain attempts.
@@ -41,9 +41,7 @@ JSON/recording and other ordinary bookkeeping. Work is a deterministic proxy, no
 Multipliers apply after the existing ante/blind/boss target calculation. They do not
 change seeded deck, shops, resources or RNG consumption. Players select the tier before
 the first accepted gameplay action; the choice locks even when skipping into another
-ready phase. Current saves use v5. Original v4 saves/fixtures retain Standard and exact
-state reconstruction, including replay prefixes, continuation and practice branches.
-The preserved v4 local slot can be restored explicitly; it is not overwritten by v5.
+ready phase. New player saves use v6 and support [starting decks](../research/balatro.md#starting-decks-v6). The policy study and the original Joker challenge keep their v5 identities. Players can restore v4 (Standard) and v5 (selectable pressure) saves from a new run. Both keep their original rules and local slots. Continuing writes to the current slot.
 
 Primary comparison: **win, then progress, then cash**. Progress is blind stages passed
 (cleared or deliberately skipped), plus capped current-blind score fraction on playing/

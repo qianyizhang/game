@@ -27,7 +27,7 @@ test('Blindside review navigates original knowledge and consequences without rea
   await page.addInitScript(() => {
     localStorage.setItem('card-workshop.active-game', 'spire');
     localStorage.setItem('card-workshop.blindside.v4', 'historical-save');
-    localStorage.setItem('card-workshop.blindside.v5', 'current-save');
+    localStorage.setItem('card-workshop.blindside.v6', 'current-save');
     // Capture the native method; each wrapper below forwards its original Storage receiver.
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const originalGet = Storage.prototype.getItem;

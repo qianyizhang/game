@@ -47,3 +47,17 @@ describe('fixed gameplay difficulty', () => {
     expect(transition(playing, { type: 'configure', difficulty: 'relaxed' }).state).toBe(playing);
   });
 });
+
+it('resets the deck allowance for each blind and applies The Pinch before bonuses', () => {
+  const base = transition(createRun('PINCH'), { type: 'selectDeck', deck: 'secondWind' }).state;
+  const upgraded = { ...base, vouchers: ['extraHand', 'extraDiscard'], blind: 1, discardsLeft: 0 };
+  expect(transition(upgraded, { type: 'startBlind' }).state).toMatchObject({
+    handsLeft: 5,
+    discardsLeft: 5,
+  });
+  const boss = { ...upgraded, blind: 2, bossIds: ['pinch'] };
+  expect(transition(boss, { type: 'startBlind' }).state).toMatchObject({
+    handsLeft: 5,
+    discardsLeft: 2,
+  });
+});

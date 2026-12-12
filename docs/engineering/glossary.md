@@ -50,6 +50,8 @@ _Avoid_: Replay, when referring to the full policy evidence rather than game rec
 
 ## Blindside
 
+**Starting deck**: A choice of opening bankroll and base discards per blind. All choices start with the same cards.
+
 **Blind**: One scoring encounter with a target and any applicable restrictions.
 
 **Selected cards**: The cards submitted together for a poker play. The scoring cards can be a subset of them.

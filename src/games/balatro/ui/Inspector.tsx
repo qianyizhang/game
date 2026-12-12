@@ -1,3 +1,4 @@
+import { interestCap, initialRerollPrice } from '../domain/game';
 import { useState } from 'react';
 import { HANDS, rankLabel } from '../domain/poker';
 import type { RunState, ScoreResult, HandType } from '../domain/types';
@@ -121,8 +122,8 @@ export function Inspector({ run, preview }: { run: RunState; preview: ScoreResul
             </p>
             <h4>04 · Keep a little cash</h4>
             <p>
-              Each blind pays $3 / $4 / $5 plus $1 per unused hand and $1 interest per $5 held
-              (maximum $5). Rerolls start at $5.
+              Each cleared blind pays $3 / $4 / $5 plus $1 per unused hand and $1 interest per $5
+              held (maximum ${interestCap(run)}). Rerolls start at ${initialRerollPrice(run)}.
             </p>
             <h4>05 · Shape the deck</h4>
             <p>

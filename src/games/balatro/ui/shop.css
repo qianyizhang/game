@@ -1,23 +1,48 @@
 .shop {
   padding: 23px;
 }
+.playmat.shop-mat {
+  overflow: clip;
+}
 .shop-heading {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 9px 0;
+  margin-top: 10px;
+  background: #16382e;
+  border-block: 1px solid #4b6858;
   display: flex;
   align-items: center;
   gap: 18px;
   justify-content: space-between;
 }
-.shop-heading .eyebrow {
+.shop-title .eyebrow {
   color: var(--gold);
   font-size: 8px;
   margin-bottom: 9px;
 }
-.shop-heading h2 {
+.shop-title h2 {
   font-family: Georgia, serif;
   font-size: 23px;
   font-weight: 400;
   line-height: 1.1;
   margin: 0;
+}
+.shop-heading .wallet {
+  text-align: left;
+  min-width: 60px;
+  padding: 0;
+  border: 0;
+}
+.shop-heading .wallet strong {
+  font-size: 22px;
+}
+.shop-heading .wallet .eyebrow {
+  font-size: 9px;
+}
+.shop button {
+  scroll-margin-top: 90px;
 }
 .shop-heading .primary {
   font-size: 11px;
@@ -80,7 +105,6 @@
   display: flex;
   gap: 20px;
   align-items: center;
-  margin-top: 16px;
 }
 .shop-footer .secondary {
   font-size: 11px;
@@ -89,6 +113,52 @@
 }
 .shop-footer .small {
   font-size: 10px;
+}
+.shop > h3 {
+  margin: 18px 0 0;
+  font-size: 15px;
+}
+@media (min-width: 701px) {
+  .shop-grid {
+    grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+  }
+  .shop .shop-card {
+    min-height: 0;
+    padding: 10px;
+  }
+  .shop-card .blindside-art {
+    width: 100%;
+    max-width: 122px;
+    align-self: center;
+    margin: 0 auto 8px;
+  }
+  .shop-card p,
+  .shop-footer .small {
+    font-size: 12px;
+  }
+  .shop-card h3 {
+    font-size: 14px;
+  }
+  .shop-card .eyebrow {
+    font-size: 9px;
+  }
+  .shop .extras-grid {
+    gap: 10px;
+    margin: 10px 0 0;
+  }
+  .shop .extras-grid article {
+    padding: 12px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .shop .extras-grid .shop-art {
+    width: 96px;
+    height: auto;
+    margin-bottom: 4px;
+  }
+  .shop .extras-grid button {
+    font-size: 12px;
+  }
 }
 @media (max-width: 1250px) {
   .shop {
@@ -100,7 +170,7 @@
   .shop-card {
     padding: 10px;
   }
-  .shop-heading h2 {
+  .shop-title h2 {
     font-size: 20px;
   }
 }
@@ -117,16 +187,17 @@
     padding: 17px 12px;
   }
   .shop-heading {
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 5px;
   }
-  .shop-heading h2 {
+  .shop-title h2 {
     font-size: 19px;
   }
   .shop-heading .primary {
     font-size: 10px;
     padding: 10px;
   }
-  .shop-heading .eyebrow {
+  .shop-title .eyebrow {
     font-size: 7px;
   }
   .shop-grid {
@@ -147,7 +218,21 @@
     font-size: 32px;
   }
   .shop-footer {
-    gap: 12px;
+    display: contents;
+  }
+  .shop-footer .small {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .shop-footer .secondary {
+    padding: 8px 7px;
+  }
+  .shop .shop-card .blindside-art {
+    max-width: 100px;
+    align-self: center;
+  }
+  .shop .shop-card {
+    min-width: 0;
   }
   .shop-footer .small {
     font-size: 9px;

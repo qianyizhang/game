@@ -1,7 +1,9 @@
 import { blindsidePacks } from '../../../mods/blindside';
-import { useState } from 'react';
+import { STARTING_DECKS } from '../content/startingDecks';
+import { useState, type ReactNode } from 'react';
 import { useLocalGame } from '../../../app/useLocalGame';
 import { GameShell } from '../../../app/GameShell';
+import { replayCodec } from '../../../shared/replay';
 import { blindsideSession } from '../application/session';
 import { scoreHand } from '../domain/scoring';
 import type { Command } from '../domain/types';
@@ -106,18 +108,23 @@ function Workshop() {
 export function BlindsideApp({
   onSwitch,
   onChallenges,
+  workshopLinks,
 }: {
   onSwitch: (id: GameId) => void;
   onChallenges: () => void;
+  workshopLinks?: ReactNode;
 }) {
   const game = useLocalGame(blindsideSession, 'FIRST-LIGHT');
   const run = game.state;
   const [view, setView] = useState<View>('play');
-  const [legacySave] = useState(() => {
+  const [legacySaves] = useState(() => {
     try {
-      return localStorage.getItem('card-workshop.blindside.v4');
+      return (blindsideSession.rules.compatible ?? []).flatMap((rules) => {
+        const raw = localStorage.getItem(replayCodec(rules).key);
+        return raw ? [{ version: rules.version, raw }] : [];
+      });
     } catch {
-      return null;
+      return [];
     }
   });
   const [selected, setSelected] = useState<string[]>([]);
@@ -143,6 +150,7 @@ export function BlindsideApp({
     );
   return (
     <GameShell
+      workshopLinks={workshopLinks}
       title="Blindside"
       subtitle="A Balatro study"
       gameId="balatro"
@@ -167,6 +175,7 @@ export function BlindsideApp({
           scenarios={BLINDSIDE_SCENARIOS}
           summary={(s) => ({
             Phase: s.phase,
+            'Starting deck': STARTING_DECKS[s.startingDeck ?? 'classic'].name,
             Difficulty: s.difficulty ?? 'standard',
             Ante: s.ante,
             Blind: s.blind + 1,
@@ -187,19 +196,24 @@ export function BlindsideApp({
           {view === 'play' ? (
             <main className="game-layout">
               <div>
-                {legacySave && run.version >= 5 && !run.setupLocked && (
-                  <p className="small muted">
-                    A previous Standard run is saved.{' '}
-                    <button
-                      onClick={() => {
-                        if (game.restore(legacySave)) setSelected([]);
-                      }}
-                    >
-                      Restore v4 save
-                    </button>{' '}
-                    The original v4 save remains available.
-                  </p>
-                )}
+                {legacySaves.length > 0 &&
+                  !game.isPractice &&
+                  run.version >= 6 &&
+                  !run.setupLocked && (
+                    <p className="legacy-runs small muted">
+                      Previous saves stay intact.{' '}
+                      {legacySaves.map(({ version, raw }) => (
+                        <button
+                          key={version}
+                          onClick={() => {
+                            if (game.restore(raw)) setSelected([]);
+                          }}
+                        >
+                          Restore v{version} save
+                        </button>
+                      ))}
+                    </p>
+                  )}
                 <Playback
                   sequence={`${game.timelineRevision}-${run.seed}-${game.session.replay.commands.reduce((last, c, i) => (c.type === 'play' ? i : last), -1)}`}
                   frames={run.lastScore?.steps ?? []}

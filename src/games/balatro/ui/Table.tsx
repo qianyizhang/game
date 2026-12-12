@@ -1,11 +1,13 @@
-import { ShopExtras, SkipBlind, PackChoice, OwnedVouchers } from './ShopExtras';
-import { activeBoss, currentBoss, targetFor } from '../content/blinds';
+import { BlindIntro } from './BlindIntro';
+import { STARTING_DECKS } from '../content/startingDecks';
+import { ShopExtras, PackChoice, OwnedVouchers } from './ShopExtras';
+import { activeBoss, currentBoss } from '../content/blinds';
 import { CONSUMABLE_BY_ID } from '../content/consumables';
 import { JOKER_BY_ID } from '../content/jokers';
-import { CONSUMABLE_LIMIT, JOKER_LIMIT, rerollPrice, sellPrice } from '../domain/game';
+import { CONSUMABLE_LIMIT, interestCap, JOKER_LIMIT, rerollPrice, sellPrice } from '../domain/game';
 import { HANDS } from '../domain/poker';
 import { isDebuffed } from '../domain/scoring';
-import { DIFFICULTIES, type Command, type RunState, type ScoreResult } from '../domain/types';
+import type { Command, RunState, ScoreResult } from '../domain/types';
 import { PlayingCard } from './Card';
 import { BossArt, ConsumableArt, JokerArt } from './Artwork';
 
@@ -21,13 +23,16 @@ interface Props {
 
 export function Table({ run, selected, toggle, dispatch, preview, newRun }: Props) {
   const boss = currentBoss(run);
+  const bossText =
+    boss.id === 'pinch' ? 'Start with one discard before bonuses.' : boss.description;
   const isFinished = run.phase === 'won' || run.phase === 'lost';
   return (
     <div className="table-area">
       <div className="round-strip">
         <div>
           <span className="eyebrow">
-            ANTE {run.ante} / 8 · {run.difficulty ?? 'standard'}
+            ANTE {run.ante} / 8 · {run.difficulty ?? 'standard'} ·{' '}
+            {STARTING_DECKS[run.startingDeck ?? 'classic'].name}
           </span>
           <h2>{run.blind === 2 ? boss.name : ['Small Blind', 'Big Blind'][run.blind]}</h2>
         </div>
@@ -42,10 +47,12 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
             </div>
           ))}
         </div>
-        <div className="wallet">
-          <span className="eyebrow">BANKROLL</span>
-          <strong>${run.cash}</strong>
-        </div>
+        {run.phase !== 'shop' && (
+          <div className="wallet">
+            <span className="eyebrow">BANKROLL</span>
+            <strong>${run.cash}</strong>
+          </div>
+        )}
       </div>
       <div className="inventory-header">
         <span className="eyebrow">YOUR ENGINE</span>
@@ -53,108 +60,58 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
           {run.jokers.length}/{JOKER_LIMIT} Jokers · resolve left to right →
         </span>
       </div>
-      <div className="joker-rack">
-        {run.jokers.map((owned, index) => {
-          const definition = JOKER_BY_ID[owned.definitionId];
-          return (
-            <article className={`owned-joker ${definition.rarity}`} key={owned.id}>
-              <JokerArt id={definition.id} />
-              <div className="joker-name">{definition.name}</div>
-              <p>{definition.description}</p>
-              {!!owned.growth && (
-                <span className="growth">
-                  Growth +{owned.growth}
-                  {owned.definitionId === 'tidal' ? ' tenths' : ''}
-                </span>
-              )}
-              <div className="joker-actions">
-                <button
-                  aria-label={`Move ${definition.name} left`}
-                  disabled={index === 0 || isFinished}
-                  onClick={() => dispatch({ type: 'moveJoker', id: owned.id, direction: -1 })}
-                >
-                  ←
-                </button>
-                <button
-                  disabled={isFinished}
-                  onClick={() => dispatch({ type: 'sellJoker', id: owned.id })}
-                >
-                  Sell ${sellPrice(owned.paid)}
-                </button>
-                <button
-                  aria-label={`Move ${definition.name} right`}
-                  disabled={index === run.jokers.length - 1 || isFinished}
-                  onClick={() => dispatch({ type: 'moveJoker', id: owned.id, direction: 1 })}
-                >
-                  →
-                </button>
-              </div>
-            </article>
-          );
-        })}
-        {Array.from({ length: JOKER_LIMIT - run.jokers.length }, (_, index) => (
-          <div className="empty-joker" key={index}>
-            <span>✧</span>
-            <small>JOKER SLOT {run.jokers.length + index + 1}</small>
-          </div>
-        ))}
-      </div>
-      <OwnedVouchers run={run} />
-      <div className="playmat">
-        {run.phase === 'pack' && <PackChoice run={run} dispatch={dispatch} />}
-        {run.phase === 'ready' && (
-          <div className="blind-intro">
-            <div className="blindside-emblem">
-              <BossArt id={run.blind === 2 ? boss.id : 'small'} />
+      {run.jokers.length > 0 && (
+        <div className="joker-rack">
+          {run.jokers.map((owned, index) => {
+            const definition = JOKER_BY_ID[owned.definitionId];
+            return (
+              <article className={`owned-joker ${definition.rarity}`} key={owned.id}>
+                <JokerArt id={definition.id} />
+                <div className="joker-name">{definition.name}</div>
+                <p>{definition.description}</p>
+                {!!owned.growth && (
+                  <span className="growth">
+                    Growth +{owned.growth}
+                    {owned.definitionId === 'tidal' ? ' tenths' : ''}
+                  </span>
+                )}
+                <div className="joker-actions">
+                  <button
+                    aria-label={`Move ${definition.name} left`}
+                    disabled={index === 0 || isFinished}
+                    onClick={() => dispatch({ type: 'moveJoker', id: owned.id, direction: -1 })}
+                  >
+                    ←
+                  </button>
+                  <button
+                    disabled={isFinished}
+                    onClick={() => dispatch({ type: 'sellJoker', id: owned.id })}
+                  >
+                    Sell ${sellPrice(owned.paid)}
+                  </button>
+                  <button
+                    aria-label={`Move ${definition.name} right`}
+                    disabled={index === run.jokers.length - 1 || isFinished}
+                    onClick={() => dispatch({ type: 'moveJoker', id: owned.id, direction: 1 })}
+                  >
+                    →
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+          {Array.from({ length: JOKER_LIMIT - run.jokers.length }, (_, index) => (
+            <div className="empty-joker" key={index}>
+              <span>✧</span>
+              <small>JOKER SLOT {run.jokers.length + index + 1}</small>
             </div>
-            <p className="eyebrow">{run.blind === 2 ? 'THE BOSS IS WAITING' : 'TAKE YOUR SEAT'}</p>
-            <h1>
-              Every hand
-              <br />
-              <em>has potential.</em>
-            </h1>
-            <p>
-              Score <strong>{number(targetFor(run))}</strong> points to clear this blind.
-            </p>
-            {run.version >= 5 && !run.setupLocked && (
-              <label>
-                Difficulty{' '}
-                <select
-                  aria-label="Blindside difficulty"
-                  value={run.difficulty ?? 'standard'}
-                  onChange={(event) =>
-                    dispatch({
-                      type: 'configure',
-                      difficulty: event.target.value as (typeof DIFFICULTIES)[number],
-                    })
-                  }
-                >
-                  {DIFFICULTIES.map((difficulty) => (
-                    <option key={difficulty} value={difficulty}>
-                      {
-                        {
-                          relaxed: 'Relaxed · 75% targets',
-                          standard: 'Standard · original targets',
-                          severe: 'Severe · 135% targets',
-                        }[difficulty]
-                      }
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {run.blind === 2 && <p className="boss-warning">{boss.description}</p>}
-            <button className="primary large" onClick={() => dispatch({ type: 'startBlind' })}>
-              Play {run.blind === 2 ? 'Boss' : ['Small', 'Big'][run.blind]} Blind <span>↗</span>
-            </button>
-            <SkipBlind run={run} dispatch={dispatch} />
-            <small className="muted">
-              Four hands. Three discards. Find your combination.
-              <br />
-              Bosses and Jokers may change your starting resources.
-            </small>
-          </div>
-        )}
+          ))}
+        </div>
+      )}
+      <OwnedVouchers run={run} />
+      <div className={run.phase === 'shop' ? 'playmat shop-mat' : 'playmat'}>
+        {run.phase === 'pack' && <PackChoice run={run} dispatch={dispatch} />}
+        {run.phase === 'ready' && <BlindIntro run={run} dispatch={dispatch} bossText={bossText} />}
         {run.phase === 'playing' && (
           <>
             <div className="scoreboard">
@@ -172,11 +129,11 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
               <div className="resources">
                 <div>
                   <strong>{run.handsLeft}</strong>
-                  <span>hands</span>
+                  <span>{run.handsLeft === 1 ? 'hand' : 'hands'}</span>
                 </div>
                 <div>
                   <strong>{run.discardsLeft}</strong>
-                  <span>discards</span>
+                  <span>{run.discardsLeft === 1 ? 'discard' : 'discards'}</span>
                 </div>
               </div>
             </div>
@@ -185,7 +142,7 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
                 <strong>
                   <BossArt id={boss.id} /> {boss.name}
                 </strong>
-                <span>{boss.description}</span>
+                <span>{bossText}</span>
               </div>
             )}
             <div className="hand-preview">
@@ -265,10 +222,26 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
         )}
         {run.phase === 'shop' && (
           <div className="shop">
+            <div className="shop-title">
+              <p className="eyebrow">BLIND CLEARED · THE TRADING POST</p>
+              <h2>Find your next unfair advantage.</h2>
+            </div>
             <div className="shop-heading">
-              <div>
-                <p className="eyebrow">BLIND CLEARED · THE TRADING POST</p>
-                <h2>Find your next unfair advantage.</h2>
+              <div className="wallet">
+                <span className="eyebrow">Bankroll</span>
+                <strong>${run.cash}</strong>
+              </div>
+              <div className="shop-footer">
+                <button
+                  className="secondary"
+                  disabled={run.cash < rerollPrice(run)}
+                  onClick={() => dispatch({ type: 'reroll' })}
+                >
+                  ↻ Reroll · ${rerollPrice(run)}
+                </button>
+                <span className="muted small">
+                  Earn $1 per $5 held on a clear. Interest caps at ${interestCap(run)}.
+                </span>
               </div>
               <button className="primary" onClick={() => dispatch({ type: 'leaveShop' })}>
                 Next blind →
@@ -313,19 +286,6 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
               })}
             </div>
             <ShopExtras run={run} dispatch={dispatch} />
-            <div className="shop-footer">
-              <button
-                className="secondary"
-                disabled={run.cash < rerollPrice(run)}
-                onClick={() => dispatch({ type: 'reroll' })}
-              >
-                ↻ Reroll · ${rerollPrice(run)}
-              </button>
-              <span className="muted small">
-                Save $5 to earn $1 interest next round. Interest caps at $
-                {run.vouchers.includes('interest') ? 10 : 5}.
-              </span>
-            </div>
           </div>
         )}
         {isFinished && (
@@ -421,7 +381,7 @@ export function Table({ run, selected, toggle, dispatch, preview, newRun }: Prop
         </span>
         <div>
           <span className="eyebrow">THIS ANTE’S BOSS · {boss.name}</span>
-          <p>{boss.description}</p>
+          <p>{bossText}</p>
         </div>
         <span className="seed-label">SEED {run.seed}</span>
       </div>

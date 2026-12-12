@@ -25,7 +25,7 @@ export const jokerOrderChallenge: Challenge<RunState, Command> = {
       suit: ['hearts', 'clubs', 'diamonds', 'spades'][i % 4],
     })),
   },
-  codec: replayCodec(blindsideSession.rules, true),
+  codec: replayCodec(blindsideSession.rulesForVersion(5), true),
   hints: [
     'Jokers resolve from left to right. Adding Mult before multiplying it changes the final total.',
     'An Ace contributes 11 chips. High Card starts at 5 chips × 1 Mult. Spark adds 4 Mult; Nest Egg multiplies it by 2.5.',

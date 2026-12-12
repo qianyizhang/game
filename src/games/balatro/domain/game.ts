@@ -1,3 +1,4 @@
+import { STARTING_DECKS, isStartingDeck } from '../content/startingDecks';
 import { hashSeed, random, shuffle } from '../../../shared/random';
 import { activeBoss, BOSSES, currentBoss, targetFor } from '../content/blinds';
 import { CONSUMABLE_BY_ID, CONSUMABLES } from '../content/consumables';
@@ -15,7 +16,7 @@ import {
   prepareTags,
   shopPrice,
 } from './shopExtras';
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 export const JOKER_LIMIT = 5;
 export const CONSUMABLE_LIMIT = 2;
 const note = (run: RunState, message: string) => {
@@ -30,12 +31,22 @@ export const handSize = (run: RunState) =>
   Number(run.vouchers.includes('handSize')) +
   countRule(run, 'extraCard') -
   (activeBoss(run) === 'narrow' ? 2 : 0);
-export const rerollPrice = (run: RunState) =>
-  5 - (run.vouchers.includes('rerolls') ? 2 : 0) + run.rerolls;
+export const interestCap = (run: RunState) => (run.vouchers.includes('interest') ? 10 : 5);
+export const initialRerollPrice = (run: RunState) => (run.vouchers.includes('rerolls') ? 3 : 5);
+export const rerollPrice = (run: RunState) => initialRerollPrice(run) + run.rerolls;
+export function blindResources(run: RunState) {
+  const base =
+    activeBoss(run) === 'pinch' ? 1 : STARTING_DECKS[run.startingDeck ?? 'classic'].discards;
+  return {
+    handsLeft: 4 + Number(run.vouchers.includes('extraHand')) + countRule(run, 'extraHand'),
+    discardsLeft:
+      base + Number(run.vouchers.includes('extraDiscard')) + countRule(run, 'extraDiscard'),
+  };
+}
 export const sellPrice = (paid: number) => Math.max(1, Math.floor(paid / 2));
 
 export function createRun(inputSeed: string, version = RULES_VERSION): RunState {
-  if (version !== 4 && version !== RULES_VERSION)
+  if (version !== 4 && version !== 5 && version !== RULES_VERSION)
     throw new Error('Unsupported Blindside rules version.');
   const seed = inputSeed.trim().slice(0, 64) || 'FIRST-LIGHT';
   const [bosses, rng] = shuffle(
@@ -45,6 +56,7 @@ export function createRun(inputSeed: string, version = RULES_VERSION): RunState 
   const run: RunState = {
     version,
     ...(version >= 5 ? { difficulty: 'standard' as const, setupLocked: false } : {}),
+    ...(version >= 6 ? { startingDeck: 'classic' as const } : {}),
     seed,
     rng,
     nextId: 1,
@@ -54,9 +66,9 @@ export function createRun(inputSeed: string, version = RULES_VERSION): RunState 
     bossIds: [...bosses.map((b) => b.id), 'crown'],
     target: 200,
     roundScore: 0,
-    cash: 6,
+    cash: STARTING_DECKS.classic.cash,
     handsLeft: 4,
-    discardsLeft: 3,
+    discardsLeft: STARTING_DECKS.classic.discards,
     handsPlayed: 0,
     deck: [],
     hand: [],
@@ -128,7 +140,7 @@ function generateShop(run: RunState): void {
 
 function winBlind(run: RunState): void {
   const reward = [3, 4, 5][run.blind];
-  const interest = Math.min(run.vouchers.includes('interest') ? 10 : 5, Math.floor(run.cash / 5));
+  const interest = Math.min(interestCap(run), Math.floor(run.cash / 5));
   const jokerIncome = run.jokers.reduce(
     (sum, j) => sum + (JOKER_BY_ID[j.definitionId].income?.(run, j) ?? 0),
     0,
@@ -171,10 +183,19 @@ export function transition(previous: RunState, command: Command): Transition {
   )
     return reject('Finish this pack first.');
   switch (command.type) {
+    case 'selectDeck': {
+      if (run.version < 6 || run.setupLocked || run.phase !== 'ready')
+        return reject('Choose a starting deck before the first gameplay action in a new run.');
+      if (!isStartingDeck(command.deck)) return reject('Unknown starting deck.');
+      run.startingDeck = command.deck;
+      run.cash = STARTING_DECKS[command.deck].cash;
+      Object.assign(run, blindResources(run));
+      break;
+    }
     case 'configure': {
       if (run.version < 5 || run.setupLocked)
         return reject(
-          'Difficulty can only be selected before the first gameplay action in a new v5 run.',
+          'Difficulty can only be selected before the first gameplay action in a new run.',
         );
       if (!['relaxed', 'standard', 'severe'].includes(command.difficulty))
         return reject('Choose Relaxed, Standard or Severe difficulty.');
@@ -245,11 +266,7 @@ export function transition(previous: RunState, command: Command): Transition {
       run.roundScore = 0;
       run.firstHandType = null;
       run.handsPlayed = 0;
-      run.handsLeft = 4 + Number(run.vouchers.includes('extraHand')) + countRule(run, 'extraHand');
-      run.discardsLeft =
-        (activeBoss(run) === 'pinch' ? 1 : 3) +
-        Number(run.vouchers.includes('extraDiscard')) +
-        countRule(run, 'extraDiscard');
+      Object.assign(run, blindResources(run));
       run.target = targetFor(run);
       run.hand = [];
       run.discard = [];
@@ -479,6 +496,7 @@ export function transition(previous: RunState, command: Command): Transition {
     run.phase = 'lost';
     note(run, 'Not enough cards remain to play a legal hand.');
   }
-  if (run.version >= 5 && command.type !== 'configure') run.setupLocked = true;
+  if (run.version >= 5 && command.type !== 'configure' && command.type !== 'selectDeck')
+    run.setupLocked = true;
   return { state: run };
 }

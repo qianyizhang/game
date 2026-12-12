@@ -37,13 +37,14 @@ function keepForRedraw(run: RunState, best: string[]) {
 
 const additiveFirst = (id: string) =>
   ['bankroll', 'tidal', 'last', 'crown', 'constellation'].includes(id) ? 1 : 0;
-function simulate(seed: string) {
+function simulate(seed: string, deck?: RunState['startingDeck']) {
   let session = blindsideSession.create(seed);
   const command = (input: Command) => {
     const result = blindsideSession.act(session, input);
     if (result.error) throw new Error(`${seed}: ${result.error}`);
     session = result.session;
   };
+  if (deck) command({ type: 'selectDeck', deck });
   for (let safety = 0; safety < 1000; safety++) {
     const run = session.state;
     if (run.phase === 'won' || run.phase === 'lost') return session;
@@ -184,4 +185,13 @@ it('finishes unmodified seeded runs and saves replayable evidence', () => {
       Object.fromEntries(Object.entries(summary).filter(([key]) => key !== 'jokers')),
     ),
   );
+}, 120_000);
+
+it('replays complete seeded runs with both alternate decks', () => {
+  for (const deck of ['deepPockets', 'secondWind'] as const) {
+    const session = simulate('FIRST-LIGHT', deck);
+    expect(session.state.startingDeck).toBe(deck);
+    expect(['won', 'lost']).toContain(session.state.phase);
+    expect(blindsideSession.decode(blindsideSession.encode(session))).toEqual(session);
+  }
 }, 120_000);

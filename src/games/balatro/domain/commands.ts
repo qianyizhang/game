@@ -1,3 +1,4 @@
+import { isStartingDeck } from '../content/startingDecks';
 import { DIFFICULTIES, type Command } from './types';
 
 export function validCommand(value: unknown): value is Command {
@@ -6,6 +7,8 @@ export function validCommand(value: unknown): value is Command {
   const ids = (v: unknown) =>
     Array.isArray(v) && v.length <= 5 && v.every((id) => typeof id === 'string' && id.length < 80);
   switch (c.type) {
+    case 'selectDeck':
+      return isStartingDeck(c.deck);
     case 'configure':
       return DIFFICULTIES.some((difficulty) => difficulty === c.difficulty);
     case 'skipBlind':

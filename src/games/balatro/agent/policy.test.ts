@@ -31,6 +31,8 @@ describe('Blindside restricted policy play', () => {
     original.jokers.push({ id: 'tamper', definitionId: 'spark', growth: 0, paid: 0 });
     expect(observe(session.state)).toEqual(alternate);
     expect(adapter.isCommand({ type: 'configure', difficulty: 'relaxed' })).toBe(false);
+    expect(adapter.isCommand({ type: 'selectDeck', deck: 'deepPockets' })).toBe(false);
+    expect(adapter.act(session, { type: 'selectDeck', deck: 'deepPockets' }).state).toBe(session);
     const rejected = adapter.act(session, { type: 'configure', difficulty: 'relaxed' });
     expect(rejected.state).toBe(session);
     expect(rejected.error).toBeTruthy();

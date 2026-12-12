@@ -5,7 +5,7 @@ Use the pinned Node/npm runtime (`nvm use`) and Python through `uv`. One gate ow
 | Local command                              | Required scope                                                                         |
 | ------------------------------------------ | -------------------------------------------------------------------------------------- |
 | `npm run format:maintenance`               | Repository formatting, inventory, links and native hydration.                          |
-| `npm run check`                            | Maintenance/build, every application test and 37 seeded simulations; no geometry.      |
+| `npm run check`                            | Maintenance/build, every application test and all seeded simulations. No geometry.     |
 | `npm run check:full`                       | `check` plus every geometry test; no browser/native execution.                         |
 | `npm run test:geometry -- <file>`          | Focused construction/motion iteration.                                                 |
 | `npm run test:browser:smoke`               | Six real game journeys, including phone cue/layout regression; limited smoke evidence. |

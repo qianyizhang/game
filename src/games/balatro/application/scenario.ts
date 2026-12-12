@@ -1,3 +1,4 @@
+import { isStartingDeck } from '../content/startingDecks';
 import { object, integer, ids } from '../../../shared/scenario';
 import { JOKER_BY_ID } from '../content/jokers';
 import { createRun, RULES_VERSION, transition } from '../domain/game';
@@ -10,9 +11,16 @@ export function blindsideScenario(seed: string, value: unknown, version = RULES_
       'cash',
       'jokers',
       'deck',
+      ...(version >= 6 ? ['startingDeck'] : []),
       ...(version >= 5 ? ['difficulty'] : []),
     ]),
     run = createRun(seed, version);
+  if (setup.startingDeck !== undefined) {
+    if (!isStartingDeck(setup.startingDeck)) throw new Error('Unknown startingDeck.');
+    const selected = transition(run, { type: 'selectDeck', deck: setup.startingDeck });
+    if (selected.error) throw new Error(selected.error);
+    Object.assign(run, selected.state);
+  }
   if (setup.difficulty !== undefined) {
     const configured = transition(run, {
       type: 'configure',
@@ -23,7 +31,7 @@ export function blindsideScenario(seed: string, value: unknown, version = RULES_
   }
   run.ante = integer(setup.ante, 'ante', 1, 8, 1);
   run.blind = integer(setup.blind, 'blind', 0, 2, 0);
-  run.cash = integer(setup.cash, 'cash', 0, 999, 20);
+  run.cash = integer(setup.cash, 'cash', 0, 999, setup.startingDeck === undefined ? 20 : run.cash);
   run.jokers = ids(setup.jokers ?? [], 'jokers', JOKER_BY_ID, 0, 5).map((definitionId) => ({
     id: `joker-${run.nextId++}`,
     definitionId,

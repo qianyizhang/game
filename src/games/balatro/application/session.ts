@@ -1,3 +1,4 @@
+import { STARTING_DECKS } from '../content/startingDecks';
 import { validCommand } from '../domain/commands';
 export { validCommand } from '../domain/commands';
 import { blindsideEvidence } from './evidence';
@@ -24,6 +25,7 @@ const rules = (version: number): Rules<RunState, Command> => ({
       packs: PACKS,
       vouchers: VOUCHERS,
       tags: TAGS,
+      ...(version >= 6 ? { startingDecks: STARTING_DECKS } : {}),
     },
     blindsidePacks,
     version,
@@ -32,7 +34,12 @@ const rules = (version: number): Rules<RunState, Command> => ({
   createPractice: (seed, setup) => blindsideScenario(seed, setup, version),
   transition,
   isCommand: (value): value is Command =>
-    validCommand(value) && (version >= 5 || value.type !== 'configure'),
+    validCommand(value) &&
+    (version >= 5 || value.type !== 'configure') &&
+    (version >= 6 || value.type !== 'selectDeck'),
 });
 
-export const blindsideSession = replayCodec({ ...rules(RULES_VERSION), compatible: [rules(4)] });
+export const blindsideSession = replayCodec({
+  ...rules(RULES_VERSION),
+  compatible: [rules(5), rules(4)],
+});

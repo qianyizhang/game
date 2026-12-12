@@ -220,9 +220,19 @@ function useGameSession<S extends { seed: string }, C>(
     setError('');
     setSaveStatus('Normal run restored');
   };
+  // Read the newest compatible practice slot only until this version has its own.
+  const readPractice = (suffix: '' | '.branches') => {
+    const current = localStorage.getItem(practiceCodec.key + suffix);
+    if (current !== null) return current;
+    for (const prior of codec.rules.compatible ?? []) {
+      const saved = localStorage.getItem(replayCodec(prior, true).key + suffix);
+      if (saved !== null) return saved;
+    }
+    return null;
+  };
   const resumePractice = () => {
     try {
-      const saved = localStorage.getItem(practiceCodec.key);
+      const saved = readPractice('');
       if (!saved) throw new Error('No saved practice branch yet.');
       return openPractice(saved, 'human', false);
     } catch (issue) {
@@ -256,6 +266,7 @@ function useGameSession<S extends { seed: string }, C>(
     scenario,
     openPractice,
     returnToNormal,
+    readPractice,
     resumePractice,
   };
 }

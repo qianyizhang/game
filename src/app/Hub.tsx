@@ -183,6 +183,31 @@ function GameHub() {
     if (dccOpen) showDcc(false);
     change(id);
   };
+  const workshopLinks = (
+    <>
+      <button
+        hidden={!GAME_METADATA[game].workshopTools}
+        ref={dccEntry}
+        className="dcc-workbench-entry"
+        onClick={() => showDcc(true)}
+      >
+        ↗ DCC workbench
+      </button>
+      <button
+        hidden={!GAME_METADATA[game].workshopTools}
+        ref={artEntry}
+        className="art-studio-entry"
+        onClick={() => showArt(true)}
+      >
+        ↗ 3D art gallery
+      </button>
+      {import.meta.env.DEV && (
+        <a href="/__art/" className="art-history-entry">
+          ↗ 2D asset gallery
+        </a>
+      )}
+    </>
+  );
   return (
     <ContentBoundary key={game} navigation={<GamePicker current={game} onSwitch={recoverGame} />}>
       <div hidden={artOpen || dccOpen}>
@@ -216,7 +241,18 @@ function GameHub() {
             ) : game === 'battlegrounds' ? (
               <BattlegroundsApp onSwitch={change} onChallenges={() => showChallenges(true)} />
             ) : (
-              <BalatroApp onSwitch={change} onChallenges={() => showChallenges(true)} />
+              <BalatroApp
+                workshopLinks={
+                  !challengeOpen && (
+                    <div role="group" aria-label="Workshop tools" className="workshop-links">
+                      <span className="eyebrow">Workshop tools</span>
+                      {workshopLinks}
+                    </div>
+                  )
+                }
+                onSwitch={change}
+                onChallenges={() => showChallenges(true)}
+              />
             )}
           </Suspense>
         </div>
@@ -232,27 +268,7 @@ function GameHub() {
             <Challenges onExit={() => showChallenges(false)} />
           </Suspense>
         )}
-        <button
-          hidden={!GAME_METADATA[game].workshopTools}
-          ref={dccEntry}
-          className="dcc-workbench-entry"
-          onClick={() => showDcc(true)}
-        >
-          ↗ DCC workbench
-        </button>
-        <button
-          hidden={!GAME_METADATA[game].workshopTools}
-          ref={artEntry}
-          className="art-studio-entry"
-          onClick={() => showArt(true)}
-        >
-          ↗ 3D art gallery
-        </button>
-        {import.meta.env.DEV && (
-          <a href="/__art/" className="art-history-entry">
-            ↗ 2D asset gallery
-          </a>
-        )}
+        {game !== 'balatro' || challengeOpen ? workshopLinks : null}
       </div>
       {artOpen && !dccOpen && (
         <Suspense

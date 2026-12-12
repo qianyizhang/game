@@ -813,3 +813,192 @@
 .hand-sort button:hover {
   background: #365c42;
 }
+
+.legacy-runs {
+  margin: 10px 24px 0;
+}
+.legacy-runs button {
+  margin: 0 4px;
+  padding: 6px 8px;
+}
+.blind-intro.blind-setup {
+  padding: 22px;
+}
+.setup-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.setup-heading h1 {
+  font-size: clamp(26px, 2.35vw, 40px);
+  margin: 0;
+}
+.setup-heading label {
+  font-size: 12px;
+  color: #c7d4bd;
+}
+.setup-heading select {
+  margin-left: 5px;
+  font-size: 12px;
+  border: 1px solid #627f6d;
+  border-radius: 6px;
+  color: var(--ink);
+  background: #122e27;
+  padding: 8px;
+}
+.deck-picker {
+  min-width: 0;
+  padding: 0;
+  margin: 20px 0;
+  text-align: left;
+  border: none;
+}
+.deck-picker .eyebrow {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.deck-picker > div,
+.blind-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.deck-picker label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 12px;
+  cursor: pointer;
+  background: #123028;
+  border: 1px solid #54715e;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.deck-picker label:hover {
+  background: #25493b;
+}
+.deck-picker label:has(:checked) {
+  border-color: var(--gold);
+  background: #394a31;
+  color: #ffe4a7;
+}
+.deck-picker input {
+  accent-color: var(--gold);
+  margin: 0;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.deck-picker small {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+  color: #ccdbc8;
+}
+.blind-options {
+  margin-top: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 242px), 1fr));
+}
+.blind-options > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: none;
+  margin: 0;
+  padding: 18px 14px;
+  background: #112d26aa;
+  border: 1px solid #55745f;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.blind-options .play-offer {
+  background: #274838;
+}
+.blind-options .blindside-emblem,
+.blind-options .skip-offer .shop-art {
+  width: 104px;
+  margin: 0 auto 12px;
+}
+.blind-options p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cfdbc9;
+  margin: 5px 0 14px;
+}
+.blind-options button {
+  margin-top: auto;
+  min-height: 40px;
+  font-size: 13px;
+  padding: 9px 20px;
+}
+.blind-options small {
+  margin-top: 9px;
+  font-size: 11px;
+  color: #c4d7c4;
+}
+.balatro-theme .playmat:has(.blind-setup) {
+  min-height: 0;
+}
+@media (min-width: 701px) {
+  .balatro-theme .round-strip {
+    margin-bottom: 16px;
+  }
+  .balatro-theme .scoreboard {
+    padding: 14px 22px;
+    align-items: center;
+  }
+  .balatro-theme .hand-preview {
+    padding: 12px 22px;
+  }
+  .balatro-theme .hand-actions {
+    padding: 12px 22px 16px;
+  }
+  .balatro-theme .hand-sort button {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+  .balatro-theme .resolution-player.is-finished {
+    padding: 6px 16px;
+    margin: 0;
+    border-radius: 0;
+    font-size: 12px;
+    background: #193b31;
+    color: var(--ink);
+    border: 0;
+  }
+  .balatro-theme .is-finished .resolution-heading > span {
+    color: #c5d7c8;
+  }
+  .balatro-theme .is-finished .resolution-heading button {
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 700px) {
+  .blind-intro.blind-setup {
+    padding: 14px;
+  }
+  .deck-picker > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .deck-picker label {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .deck-picker span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .deck-picker small {
+    margin: 0;
+    font-size: 11px;
+  }
+  .setup-heading {
+    justify-content: center;
+  }
+}
