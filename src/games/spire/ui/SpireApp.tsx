@@ -225,7 +225,11 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
               ))}
             </div>
             <div
-              className={run.phase === 'combat' ? 'visually-hidden' : 'adventure-notice'}
+              className={
+                ['combat', 'won', 'lost'].includes(run.phase)
+                  ? 'visually-hidden'
+                  : 'adventure-notice'
+              }
               role="status"
             >
               {run.notice}

@@ -1,4 +1,4 @@
-import type { Enemy, Intent } from './types';
+import type { Enemy, Intent, SpireState } from './types';
 
 export const ASCENSIONS = [
   'Standard ascent',
@@ -8,6 +8,12 @@ export const ASCENSIONS = [
   'Deadlier bosses',
   'Heal 75% of missing HP between acts',
 ];
+export const actRecovery = ({
+  hp,
+  maxHp,
+  ascension,
+}: Pick<SpireState, 'hp' | 'maxHp' | 'ascension'>) =>
+  Math.round((maxHp - hp) * (ascension >= 5 ? 0.75 : 1));
 /** Per-move tuning, not a blanket multiplier. See research for the curated HP/content boundary. */
 const DAMAGE: Record<string, Record<string, number>> = {
   cultist: { 'Dark Strike': 6 },

@@ -264,11 +264,60 @@ test('Spire shop, campfire upgrades, legal victory replay and phone layout', asy
   expect((await saved(page)).state.deck.some((c) => c.upgraded)).toBe(true);
   await loadPhase(page, 'won');
   await expect(page.getByRole('heading', { name: 'Victory', exact: true })).toBeVisible();
+  await expect(page.locator('.sts-result')).toContainText('You defeated Awakened One.');
+  await expect(page.locator('.sts-result')).toContainText('All three acts cleared.');
   await page.screenshot({ path: info.outputPath('spire-victory.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await loadPhase(page, 'combat');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath('spire-phone.png'), fullPage: true });
+});
+
+test('A5 chest forecasts actual recovery and a practice win names only the training fight', async ({
+  page,
+}, info) => {
+  let cursor = spireSession.act(spireSession.create('IRONCLAD-02'), {
+    type: 'configure',
+    character: 'ironclad',
+    ascension: 5,
+  }).session;
+  for (let n = 0; n < 500 && cursor.state.phase !== 'bossRelic'; n++) {
+    const result = spireSession.act(cursor, spirePolicy(cursor.state));
+    if (result.error) throw new Error(result.error);
+    cursor = result.session;
+  }
+  expect(cursor.state).toMatchObject({ phase: 'bossRelic', hp: 14, maxHp: 81 });
+  await page.goto('/?game=spire');
+  await page.getByLabel('Import replay file').setInputFiles({
+    name: 'ascension.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(spireSession.encode(cursor)),
+  });
+  await expect(page.locator('.sts-room')).toContainText('14 → 64 / 81 HP');
+  await page.getByRole('button', { name: /Skip relic/ }).click();
+  const ascent = await saved(page);
+  expect(ascent.state).toMatchObject({ act: 2, hp: 64 });
+  await page.getByRole('button', { name: 'Practice lab', exact: true }).click();
+  await page.getByLabel('Scenario seed').fill('PRACTICE');
+  await page.getByLabel('Scenario setup').fill(
+    JSON.stringify({
+      deck: Array(5).fill('bludgeon'),
+      enemies: ['cultist'],
+    }),
+  );
+  await page.getByRole('button', { name: /^Start practice scenario/ }).click();
+  const hit = page.locator('.battle-hand .ability-card').filter({ hasText: 'Bludgeon' }).first();
+  await hit.click();
+  await page.getByRole('button', { name: 'End turn' }).click();
+  await hit.click();
+  await expect(page.getByRole('heading', { name: 'Victory', exact: true })).toBeVisible();
+  await expect(page.locator('.sts-result')).toContainText('You defeated Cultist.');
+  await expect(page.locator('.sts-result')).toContainText('Practice only');
+  await expect(page.locator('.sts-result')).not.toContainText('three acts');
+  expect(await saved(page)).toEqual(ascent);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.sts-result').screenshot({ path: info.outputPath('practice-win.png') });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('Spire boss relic tradeoffs, suspended card choice, and legacy save isolation', async ({

@@ -7,10 +7,12 @@ import { removalCost } from '../domain/rewards';
 import type { Potion, SpireCommand, SpireState } from '../domain/types';
 import { AbilityCard, DeckList } from './Card';
 import { Portrait } from './Portrait';
-import { ASCENSIONS } from '../domain/difficulty';
+import { actRecovery, ASCENSIONS } from '../domain/difficulty';
+import { AscentResult } from './AscentResult';
 import { isLateEvent } from '../content/events';
 import { LateEventRoom } from './LateEventRoom';
 export function Room({ run, dispatch }: { run: SpireState; dispatch: (c: SpireCommand) => void }) {
+  if (run.phase === 'won' || run.phase === 'lost') return <AscentResult run={run} />;
   if (run.phase === 'event' && isLateEvent(run.event))
     return <LateEventRoom key={run.currentNode} run={run} event={run.event} dispatch={dispatch} />;
   const event = (choice: string, card?: string) => dispatch({ type: 'event', choice, card });
@@ -157,7 +159,12 @@ export function Room({ run, dispatch }: { run: SpireState; dispatch: (c: SpireCo
               </button>
             ))}
           </div>
-          <p>You recover all HP before the next act.</p>
+          <p>
+            Next act · {run.hp} → {run.hp + actRecovery(run)} / {run.maxHp} HP.{' '}
+            {run.ascension >= 5
+              ? 'Ascension 5 restores 75% of missing HP.'
+              : 'You recover all missing HP.'}
+          </p>
           <button onClick={() => dispatch({ type: 'bossRelic', id: null })}>
             Skip relic · next act →
           </button>
@@ -370,24 +377,6 @@ export function Room({ run, dispatch }: { run: SpireState; dispatch: (c: SpireCo
           <button className="secondary" onClick={() => event('leave')}>
             Leave →
           </button>
-        </>
-      )}
-      {(run.phase === 'won' || run.phase === 'lost') && (
-        <>
-          <p className="eyebrow">
-            {run.phase === 'won' ? 'THE SPIRE SLEEPS…' : 'THE SPIRE CLAIMS ANOTHER'}
-          </p>
-          <h1>{run.phase === 'won' ? 'Victory' : 'Defeat'}</h1>
-          <p>
-            {run.character === 'silent' ? 'Silent' : 'Ironclad'} · Ascension {run.ascension} · Act{' '}
-            {run.act} · Room {run.row + 1} · {run.deck.length} cards · {run.relics.length} relics
-          </p>
-          <p>
-            {run.phase === 'won'
-              ? 'You defeated Donu and Deca and completed the three-act ascent.'
-              : 'Your ascent ends here. Every run is a chance to try another deck.'}
-          </p>
-          <p>Use New run above to begin again, or Export to keep this replay.</p>
         </>
       )}
     </section>

@@ -4,6 +4,7 @@ import { POTIONS } from '../content/world';
 import { lateEventIds, isLateEvent } from '../content/events';
 import { lateOffers, resolveLateEvent } from './lateEvents';
 import { chooseCard, endTurn, playCard, startCombat } from './combat';
+import { actRecovery } from './difficulty';
 import { availableNodes, encounterFor, generateMap } from './map';
 import {
   bossRelicOptions,
@@ -108,7 +109,7 @@ function nextAct(run: SpireState) {
   run.unknownChances = { fight: 10, shop: 3, treasure: 2 };
   run.potionChance = 40;
   run.phase = 'map';
-  heal(run, Math.round((run.maxHp - run.hp) * (run.ascension >= 5 ? 0.75 : 1)));
+  heal(run, actRecovery(run));
   run.map = generateMap(run);
   log(
     run,
