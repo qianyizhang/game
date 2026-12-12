@@ -43,7 +43,9 @@ export function Battle({
           <p>
             {readOnly
               ? 'Recorded combat · inspect cards and piles below.'
-              : 'Select an enemy, then play a card.'}
+              : combat.choice
+                ? 'Choose a card below to finish this action.'
+                : 'Select an enemy, then play a card.'}
           </p>
         </div>
         <button

@@ -15,6 +15,7 @@ import { Playback } from '../../../shared/Playback';
 import { Resolution } from './Resolution';
 import { WorkshopTools } from '../../../app/WorkshopTools';
 import { SPIRE_SCENARIOS } from '../application/scenario';
+import './combat.css';
 export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProps) {
   const game = useLocalGame(spireSession, 'IRONCLAD-01'),
     run = game.state;
@@ -171,7 +172,7 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
         </main>
       ) : (
         <main className="game-layout">
-          <div className="table-area spire-table">
+          <div className={`table-area spire-table${run.phase === 'combat' ? ' in-combat' : ''}`}>
             <div className="round-strip">
               <div>
                 <span className="eyebrow">
@@ -188,7 +189,7 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
                 <span>▤ {run.deck.length}</span>
               </div>
             </div>
-            <div className="relic-rack">
+            <div className="relic-rack" role="region" aria-label="Relics">
               {run.relics.map((id) => (
                 <span key={id} title={RELIC_BY_ID[id].text}>
                   <RelicArt id={id} /> {RELIC_BY_ID[id].name}
@@ -196,7 +197,10 @@ export function SpireApp({ onSwitch, onChallenges, workshopLinks }: CardGameProp
                 </span>
               ))}
             </div>
-            <div className="adventure-notice" role="status">
+            <div
+              className={run.phase === 'combat' ? 'visually-hidden' : 'adventure-notice'}
+              role="status"
+            >
               {run.notice}
             </div>
             <Playback

@@ -57,6 +57,42 @@ async function saved(page: Page) {
     (await page.evaluate((key) => localStorage.getItem(key), spireSession.key))!,
   );
 }
+
+test('the laptop battle keeps intents, energy and all seven opening cards together', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/?game=spire');
+  await page.getByLabel('Character', { exact: true }).selectOption('silent');
+  await page.getByRole('button', { name: 'Obtain +7 Max HP' }).click();
+  await page.getByRole('button', { name: 'Floor 1 lane 1 fight' }).click();
+  const hand = page.getByRole('region', { name: 'Cards in hand' });
+  await expect(hand.getByRole('button')).toHaveCount(7);
+  const before = await saved(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const target = page.getByRole('button', { name: 'Target Green Louse' });
+  await expect(target).toHaveAccessibleDescription(/Spit Web/);
+  await expect(page.locator('.combat-top')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.sts-battlefield')).toBeInViewport({ ratio: 1 });
+  for (const card of await hand.getByRole('button').all())
+    await expect(card).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.sts-pile-buttons')).toBeInViewport({ ratio: 1 });
+  await target.click();
+  const neutralize = hand.getByRole('button', { name: /Neutralize/ });
+  await expect(neutralize).toContainText('Target: Green Louse');
+  await page.screenshot({ path: info.outputPath('laptop-battle.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Focus mode' }).click();
+  await expect(target).toHaveAttribute('aria-pressed', 'true');
+  await expect(hand).toBeInViewport({ ratio: 1 });
+  expect((await saved(page)).replay).toEqual(before.replay);
+  await neutralize.click();
+  const after = await saved(page);
+  expect(after.replay.commands.at(-1)).toMatchObject({
+    type: 'playCard',
+    target: before.state.combat!.enemies[1].id,
+  });
+  expect(after.state.combat!.energy).toBe(before.state.combat!.energy);
+});
 async function loadPhase(page: Page, phase: string) {
   const replay = JSON.parse(readFileSync('tests/fixtures/spire-win.json', 'utf8')) as {
     seed: string;
