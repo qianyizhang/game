@@ -4,7 +4,7 @@ import { activeBoss, BOSSES, currentBoss, targetFor } from '../content/blinds';
 import { CONSUMABLE_BY_ID, CONSUMABLES } from '../content/consumables';
 import { JOKER_BY_ID, JOKERS } from '../content/jokers';
 import { HANDS } from './poker';
-import { contextFor, isDebuffed, scoreHand } from './scoring';
+import { contextFor, isDebuffed, resolveHand } from './scoring';
 import { SUITS, type Command, type HandType, type RunState, type Transition } from './types';
 
 import { PACK_BY_ID, VOUCHER_BY_ID, TAGS } from '../content/shop';
@@ -289,7 +289,7 @@ export function transition(previous: RunState, command: Command): Transition {
       if (activeBoss(run) === 'five' && command.cards.length !== 5)
         return reject('The Five requires exactly five cards.');
       const context = contextFor(run, command.cards);
-      const score = scoreHand(run, command.cards);
+      const score = resolveHand(context, run.version >= 6);
       run.lastScore = score;
       run.roundScore += score.total;
       run.cash += score.cash;
@@ -311,6 +311,7 @@ export function transition(previous: RunState, command: Command): Transition {
             run.discard = run.discard.filter((id) => id !== card.id);
             score.steps.push({
               source: 'Glass broke',
+              ...(score.table && { cardId: card.id }),
               detail: `Card ${card.rank} of ${card.suit} left the deck.`,
               chips: score.chips,
               mult: score.mult,

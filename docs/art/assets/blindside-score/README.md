@@ -1,5 +1,11 @@
 # Blindside score feedback · study 02
 
+**Current playback.** [ScoringTable](../../../../src/games/balatro/ui/ScoringTable.tsx)
+uses the card and Joker instances recorded during a v6 play. It highlights both
+when a card triggers a Joker and holds the final effect before revealing the table.
+Older saves and the standalone specimen retain label-based portraits. The original
+study, budgets and captures below describe the October 2026 design.
+
 **Problem:** scoring playback replaces the table with an unlabeled equation and source
 text. The illustration disappears just when its effect resolves. The new view keeps the
 recorded source and effect together, reuses familiar card/Joker artwork, and marks each
@@ -52,7 +58,7 @@ playback, and verifies unchanged practice and normal saves. A focused render tes
 blocked and unfamiliar source labels without an invented portrait or positive change.
 Current aggregate and hosted gate results are recorded in the draft PR.
 
-- **Do not guess an instance.** `ScoreStep` provides names and values, not actor IDs.
+- **Do not guess an instance.** The original `ScoreStep` provided only names and values.
   Illustrations match recognized printed labels; duplicate owned Jokers are not identified.
   Unknown and enhancement labels retain their exact text without a guessed picture.
 - **Keep money visible.** A cash-only effect changes neither Chips nor Mult; the third value
@@ -64,20 +70,15 @@ The independent gallery retains the Spire study and older dated changelog entrie
 comparison embeds only the two public-safe panel captures and the live feedback component.
 Build with `npm run assets:gallery -- <fresh-directory>`; parent publication remains separate.
 
-Raw captures, the two corrected baseline-selector failures, logs and the matched synthetic
-replay remain under `test-results/blindside-score-2026-10-26/` for this active review.
-Revisit retention when the PR is reviewed, or by 2026-11-25; keep only evidence still needed
-for a retained claim.
+The tracked WebP pair above preserves the matched review. The original temporary
+captures and logs had a retention review date of 2026-11-25.
 
 ## Next review and next candidate
 
 Ask players to name the source and changed value in counterbalanced before/after views,
 then play one hand. Record misreads, missed cash effects and phone scrolling; do not equate
-screenshots with enjoyment. Exact owned-instance highlighting needs a separate trace
-identity design and remains proposed.
+screenshots with enjoyment. Repeat the comparison with the v6 table and duplicate Jokers.
 
-The next bounded asset candidate is **Last Hearth shield-break feedback**: distinguish a
-lost shield from health damage using existing immutable combat frames, then review one
-contact cue at board and phone sizes before considering a 3D pose refinement. The
+The following study covered [Last Hearth shield-break feedback](../hearth-shield/README.md). The
 [roadmap](../../asset-enrichment.md#inventory-and-prioritized-opportunities) keeps the wider
 game-specific opportunities visible.

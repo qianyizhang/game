@@ -220,10 +220,10 @@ export function ReviewGallery({ evidence }: { evidence: GalleryEvidence }) {
               <div className="lesson">
                 <strong>Keep attribution honest</strong>
                 <p>
-                  The trace names a source but does not identify an owned instance. Show its
-                  familiar illustration, without guessing which duplicate Joker fired. Unknown
-                  labels keep their exact text. Cash-only effects must remain visible even when
-                  Chips and Mult stay unchanged.
+                  Older scores like this one have only a source name. Show the illustration without
+                  guessing which copy fired. The v6 table uses recorded instance IDs to highlight
+                  the exact card and Joker. Cash stays visible even when Chips and Mult stay
+                  unchanged.
                 </p>
               </div>
             </div>

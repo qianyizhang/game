@@ -36,7 +36,7 @@ The domain imports content definitions to interpret IDs. Content imports domain 
 3. The Play button submits `{ type: 'play', cards: ids }` through `dispatch` to the browser session hook.
 4. `transition()` validates selections and phases, returning a cloned new state or the original state upon rejection.
 5. `evaluateHand()` identifies poker hand category by visible hand order.
-6. `scoreHand()` builds an ordered trace: card enhancements and per-card hooks execute before held effects; whole-hand Jokers resolve left-to-right.
+6. `resolveHand()` applies card enhancements and per-card hooks, then held effects, then whole-hand Jokers from left to right. On a committed v6 play it also records the original table and triggering instance IDs so playback survives a broken card or a later Joker sale. Previews use the same resolution without the table snapshot.
 7. `transition()` applies results, Jokers growth, glass breakage, and card-zone movements. Surviving blinds refill hands from draw piles.
 8. The session codec's `act()` appends successful commands to replay history. The browser adapter persists replay state.
 

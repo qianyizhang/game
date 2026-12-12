@@ -1,7 +1,7 @@
 import { activeBoss } from '../content/blinds';
 import { JOKER_BY_ID } from '../content/jokers';
 import { cardChips, evaluateHand, HANDS, isFace, rankLabel } from './poker';
-import type { Card, RunState, ScoreContext, ScoreEffect, ScoreResult } from './types';
+import type { Card, OwnedJoker, RunState, ScoreContext, ScoreEffect, ScoreResult } from './types';
 
 export function isDebuffed(card: Card, run: Readonly<RunState>): boolean {
   const boss = activeBoss(run);
@@ -31,8 +31,13 @@ export function contextFor(run: Readonly<RunState>, selected: readonly string[])
 
 /** Pure forecast: no RNG consumption, growth, zone moves or saved-state mutation. */
 export function scoreHand(run: Readonly<RunState>, selected: readonly string[]): ScoreResult {
-  const context = contextFor(run, selected);
-  const { poker } = context;
+  return resolveHand(contextFor(run, selected), false);
+}
+
+export function resolveHand(initial: ScoreContext, recordTable: boolean): ScoreResult {
+  // Hooks see earlier income while growth still uses the original pre-play context.
+  const context = { ...initial };
+  const { run, poker } = context;
   const base = HANDS[poker.type];
   const level = run.levels[poker.type] - 1;
   const result: ScoreResult = {
@@ -45,7 +50,19 @@ export function scoreHand(run: Readonly<RunState>, selected: readonly string[]):
     scoredIds: context.scored.map((c) => c.id),
     blocked: false,
   };
-  const add = (source: string, effect: ScoreEffect | undefined) => {
+  if (recordTable) {
+    result.table = {
+      played: context.played.map((card) => ({ ...card })),
+      held: context.held.map((card) => ({ ...card })),
+      jokers: run.jokers.map(({ id, definitionId }) => ({ id, definitionId })),
+    };
+  }
+  const add = (
+    source: string,
+    effect: ScoreEffect | undefined,
+    card?: Card,
+    joker?: OwnedJoker,
+  ) => {
     if (
       !effect ||
       (!effect.chips && !effect.mult && !effect.cash && (!effect.factor || effect.factor === 1))
@@ -67,6 +84,8 @@ export function scoreHand(run: Readonly<RunState>, selected: readonly string[]):
     result.steps.push({
       source,
       detail,
+      ...(recordTable && card && { cardId: card.id }),
+      ...(recordTable && joker && { jokerId: joker.id }),
       chips: result.chips,
       mult: result.mult,
       cash: result.cash,
@@ -92,6 +111,7 @@ export function scoreHand(run: Readonly<RunState>, selected: readonly string[]):
     if (isDebuffed(card, run)) {
       result.steps.push({
         source: label,
+        ...(recordTable && { cardId: card.id }),
         detail: 'Debuffed · contributes no effects',
         chips: result.chips,
         mult: result.mult,
@@ -101,30 +121,36 @@ export function scoreHand(run: Readonly<RunState>, selected: readonly string[]):
     }
     const repeats =
       card.rank <= 5
-        ? run.jokers.filter((j) => JOKER_BY_ID[j.definitionId].rule === 'repeatLow').length
-        : 0;
-    for (let trigger = 0; trigger <= repeats; trigger++) {
-      add(`${label}${trigger ? ' · retrigger' : ''}`, { chips: cardChips(card) });
-      if (card.enhancement === 'bonus') add('Bonus card', { chips: 30 });
-      if (card.enhancement === 'mult') add('Mult card', { mult: 4 });
-      if (card.enhancement === 'glass') add('Glass card', { factor: 2 });
+        ? run.jokers.filter((j) => JOKER_BY_ID[j.definitionId].rule === 'repeatLow')
+        : [];
+    for (let trigger = 0; trigger <= repeats.length; trigger++) {
+      add(
+        `${label}${trigger ? ' · retrigger' : ''}`,
+        { chips: cardChips(card) },
+        card,
+        repeats[trigger - 1],
+      );
+      if (card.enhancement === 'bonus') add('Bonus card', { chips: 30 }, card);
+      if (card.enhancement === 'mult') add('Mult card', { mult: 4 }, card);
+      if (card.enhancement === 'glass') add('Glass card', { factor: 2 }, card);
       for (const owned of run.jokers) {
         const definition = JOKER_BY_ID[owned.definitionId];
-        add(definition.name, definition.onCard?.(context, card, owned));
+        add(definition.name, definition.onCard?.(context, card, owned), card, owned);
       }
     }
   }
   for (const card of context.held) {
     if (isDebuffed(card, run)) continue;
-    if (card.enhancement === 'steel') add(`Held steel ${rankLabel(card.rank)}`, { factor: 1.5 });
+    if (card.enhancement === 'steel')
+      add(`Held steel ${rankLabel(card.rank)}`, { factor: 1.5 }, card);
     for (const owned of run.jokers) {
       const definition = JOKER_BY_ID[owned.definitionId];
-      add(definition.name, definition.onHeld?.(context, card, owned));
+      add(definition.name, definition.onHeld?.(context, card, owned), card, owned);
     }
   }
   for (const owned of run.jokers) {
     const definition = JOKER_BY_ID[owned.definitionId];
-    add(definition.name, definition.onHand?.(context, owned));
+    add(definition.name, definition.onHand?.(context, owned), undefined, owned);
   }
   result.total = Math.floor(result.chips * result.mult);
   return result;

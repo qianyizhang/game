@@ -7,12 +7,14 @@ export function Playback<T>({
   frames,
   sequence,
   label,
+  summary,
   render,
   children,
 }: {
   frames: readonly T[];
   sequence: string | number;
   label: string;
+  summary?: ReactNode;
   render: (frame: T, index: number) => ReactNode;
   children: ReactNode;
 }) {
@@ -24,14 +26,14 @@ export function Playback<T>({
       return 600;
     }
   });
-  const { index, last, playing, inspect, finished, seek, toggle, finish } = usePlaybackClock(
-    sequence,
-    frames.length,
-    speed,
-  );
+  // The result follows the last event. Give even a single event its full interval.
+  const clock = usePlaybackClock(sequence, frames.length + 1, speed);
   const result = <Fragment key={sequence}>{children}</Fragment>;
   if (!frames.length) return result;
-  const active = !finished || inspect;
+  const { playing, finished, seek, toggle, finish } = clock;
+  const last = frames.length - 1;
+  const index = Math.min(clock.index, last);
+  const active = !finished;
   return (
     <>
       <section
@@ -39,7 +41,7 @@ export function Playback<T>({
         aria-label={label}
       >
         <div className="resolution-heading">
-          <strong>{label}</strong>
+          <strong>{finished && summary ? summary : label}</strong>
           <span>
             Event {index + 1}/{frames.length}
           </span>
@@ -59,7 +61,11 @@ export function Playback<T>({
                 ←
               </button>
               <button onClick={toggle}>{playing && !finished ? 'Pause' : 'Play'}</button>
-              <button aria-label="Next event" disabled={finished} onClick={() => seek(index + 1)}>
+              <button
+                aria-label="Next event"
+                disabled={index === last}
+                onClick={() => seek(index + 1)}
+              >
                 →
               </button>
               <label>

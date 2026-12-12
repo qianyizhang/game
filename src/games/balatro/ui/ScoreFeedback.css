@@ -1,43 +1,34 @@
-.score-feedback {
+.score-tally {
   display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: center;
   gap: 18px;
-  color: #263b31;
+  min-height: 114px;
+  padding: 14px 18px;
+  background: #0b2823;
+  border-radius: 10px;
 }
 .score-source {
   display: flex;
   align-items: center;
-  gap: 20px;
-  min-height: 126px;
-  padding: 18px;
-  background: #243b31;
-  color: #faf3de;
-  border-radius: 10px;
+  gap: 14px;
 }
 .score-source-art {
-  flex: 0 0 128px;
-  width: 128px;
-  max-width: 36%;
+  flex: 0 0 88px;
+  max-width: 32%;
   transform: rotate(-3deg);
-  box-shadow: 3px 4px 0 #14271f;
 }
 .score-source-art > svg {
   display: block;
   position: static;
   width: 100%;
   height: auto;
-  border-radius: 4px;
 }
 .score-source-art.score-source-card {
-  flex-basis: 68px;
-  width: 68px;
-  padding: 5px;
-  background: #fbf4e5;
+  flex-basis: 50px;
+  padding: 4px;
+  background: var(--cream, #f5efdb);
   border-radius: 5px;
-  color: #273e32;
-}
-.score-source-card.hearts,
-.score-source-card.diamonds {
-  color: #a44f42;
 }
 .score-source-copy {
   min-width: 0;
@@ -45,107 +36,110 @@
 .score-kicker,
 .score-value-label {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 .score-kicker {
   color: #c9d4ad;
 }
 .score-source h3 {
-  margin: 7px 0;
-  color: inherit;
+  margin: 5px 0;
+  color: var(--ink, #eff0e2);
   font:
-    30px/1.1 Georgia,
+    clamp(22px, 2vw, 30px) / 1.1 Georgia,
     serif;
   overflow-wrap: anywhere;
 }
 .score-source p {
   margin: 0;
-  color: #faf3de;
-  font-size: 17px;
-  line-height: 1.4;
+  color: var(--gold, #eac574);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
 }
 .score-running {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: clamp(13px, 2vw, 32px);
 }
 .score-value {
-  --score-ink: #315f6c;
-  padding: 12px;
-  border: 1px solid #c5c8b6;
+  --score-ink: #c2e8fb;
+  position: relative;
+  padding: 10px 4px;
   border-radius: 7px;
-  background: #f5f2e8;
-  display: grid;
-  gap: 6px;
+  background: #214959;
+  text-align: center;
   color: var(--score-ink);
 }
+.score-chips::after {
+  content: '×';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: clamp(13px, 2vw, 32px);
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--cream, #f5efdb);
+}
 .score-mult {
-  --score-ink: #974c3c;
+  --score-ink: #ffd8cc;
+  background: #72392d;
 }
 .score-cash {
-  --score-ink: #75581f;
+  --score-ink: var(--gold, #eac574);
+  background: transparent;
 }
 .score-value.is-updated {
-  border-color: var(--score-ink);
-  box-shadow: inset 0 3px var(--score-ink);
-  animation: score-impact 180ms ease-out;
+  box-shadow: inset 0 0 0 2px var(--score-ink);
 }
 .score-value strong {
-  font-size: clamp(24px, 3vw, 38px);
-  line-height: 1.1;
+  display: block;
+  font-size: clamp(23px, 2.6vw, 40px);
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.score-value.is-updated strong {
+  animation: score-impact 240ms ease-out;
+}
 .score-value small {
-  font-size: 11px;
-  color: #5b6559;
-}
-.score-value.is-updated small {
-  color: var(--score-ink);
-  font-weight: 700;
-}
-.score-feedback .score-caption {
-  margin: 0;
-  color: #5b6559;
-  font-size: 12px;
-  line-height: 1.5;
+  display: block;
+  font-size: 10px;
+  margin-top: 2px;
 }
 @keyframes score-impact {
   from {
-    transform: scale(0.97);
+    transform: scale(0.94);
   }
-  to {
-    transform: scale(1);
+  55% {
+    transform: scale(1.13);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .score-value.is-updated {
+  .score-value.is-updated strong {
     animation: none;
   }
 }
-@media (max-width: 640px) {
-  .score-source {
+@media (max-width: 750px) {
+  .score-tally {
+    grid-template-columns: minmax(0, 1fr);
     padding: 12px;
-    gap: 12px;
-    min-height: 110px;
+    gap: 14px;
   }
-  .score-source-art {
-    flex-basis: 96px;
-    width: 96px;
-  }
-  .score-source h3 {
-    font-size: 23px;
+  .score-source {
+    min-height: 73px;
+    justify-content: center;
+    text-align: center;
   }
   .score-source p {
     font-size: 14px;
   }
   .score-running {
-    gap: 7px;
+    gap: 16px;
   }
-  .score-value {
-    padding: 12px 7px 8px;
+  .score-chips::after {
+    width: 16px;
   }
   .score-value-label {
     font-size: 9px;

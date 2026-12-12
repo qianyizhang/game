@@ -52,6 +52,25 @@ describe('ordered scoring', () => {
     run.deck[2].enhancement = 'steel';
     expect(scoreHand(run, ['a', 'b']).total).toBe(288);
   });
+  it('tracks duplicate card and Joker instances through retriggers and held effects', () => {
+    const run = fixture(['echo', 'hearts', 'hearts']);
+    run.deck[1].suit = 'hearts';
+    run.deck[2].enhancement = 'steel';
+    const after = transition(run, { type: 'play', cards: ['b', 'a'] }).state;
+    const score = after.lastScore!;
+    expect(score.table?.played.map((card) => card.id)).toEqual(['a', 'b']);
+    expect(score.steps.filter((step) => step.cardId === 'b').map((step) => step.jokerId)).toEqual([
+      undefined,
+      'j1',
+      'j2',
+      'j0',
+      'j1',
+      'j2',
+    ]);
+    expect(score.steps.at(-1)).toMatchObject({ source: 'Held steel K', cardId: 'c' });
+    after.deck[2].enhancement = 'plain';
+    expect(score.table?.held[0].enhancement).toBe('steel');
+  });
   it('card order matters but click-selection order does not', () => {
     const run = fixture();
     run.deck[0].enhancement = 'glass';

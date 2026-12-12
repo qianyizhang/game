@@ -14,7 +14,7 @@ import type { GameId } from '../../../app/GamePicker';
 import { Playback } from '../../../shared/Playback';
 import { WorkshopTools } from '../../../app/WorkshopTools';
 import { BLINDSIDE_SCENARIOS } from '../application/scenario';
-import { ScoreFeedback } from './ScoreFeedback';
+import { handSummary, ScoringTable } from './ScoringTable';
 
 type View = 'play' | 'collection' | 'guide';
 
@@ -218,8 +218,13 @@ export function BlindsideApp({
                   sequence={`${game.timelineRevision}-${run.seed}-${game.session.replay.commands.reduce((last, c, i) => (c.type === 'play' ? i : last), -1)}`}
                   frames={run.lastScore?.steps ?? []}
                   label="Scoring resolution"
+                  summary={handSummary(run)}
                   render={(step, index) => (
-                    <ScoreFeedback step={step} previous={run.lastScore?.steps[index - 1]} />
+                    <ScoringTable
+                      step={step}
+                      previous={run.lastScore?.steps[index - 1]}
+                      run={run}
+                    />
                   )}
                 >
                   <Table

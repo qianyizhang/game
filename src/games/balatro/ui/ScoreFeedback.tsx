@@ -4,7 +4,7 @@ import { JokerArt } from './art/jokers';
 import { PokerArt } from './art/cards';
 import './ScoreFeedback.css';
 
-/** Illustrate a recorded label, never infer which owned instance caused it. */
+/** Legacy scores have only a label. Never infer which owned instance triggered it. */
 function SourceArt({ source }: { source: string }) {
   const jokers = JOKERS.filter((joker) => joker.name === source);
   if (jokers.length === 1)
@@ -24,14 +24,21 @@ function SourceArt({ source }: { source: string }) {
   );
 }
 
-/** All values and effect wording come from the resolved trace. No scoring or clock here. */
-export function ScoreFeedback({ step, previous }: { step: ScoreStep; previous?: ScoreStep }) {
+export function ScoreFeedback({
+  step,
+  previous,
+  caption,
+}: {
+  step: ScoreStep;
+  previous?: ScoreStep;
+  caption?: string;
+}) {
   return (
-    <div className="score-feedback">
+    <div className="score-tally">
       <div className="score-source">
-        <SourceArt source={step.source} />
+        {!caption && <SourceArt source={step.source} />}
         <div className="score-source-copy">
-          <span className="score-kicker">This effect</span>
+          <span className="score-kicker">{caption ?? 'This effect'}</span>
           <h3>{step.source}</h3>
           <p>{step.detail}</p>
         </div>
@@ -53,9 +60,6 @@ export function ScoreFeedback({ step, previous }: { step: ScoreStep; previous?: 
           );
         })}
       </div>
-      <p className="score-caption">
-        Chips × Mult build this hand’s score. Effects resolve left to right.
-      </p>
     </div>
   );
 }

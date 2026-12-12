@@ -56,12 +56,20 @@ export interface ScoreEffect {
 export interface ScoreStep {
   source: string;
   detail: string;
+  cardId?: string;
+  jokerId?: string;
   chips: number;
   mult: number;
   cash: number;
 }
 export interface ScoreResult {
   poker: PokerHand;
+  /** Table at play time, before glass breaks, cards change or Jokers move. */
+  table?: {
+    played: Card[];
+    held: Card[];
+    jokers: Pick<OwnedJoker, 'id' | 'definitionId'>[];
+  };
   chips: number;
   mult: number;
   total: number;
