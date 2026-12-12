@@ -12,6 +12,8 @@ observations/actions, the local JSON API and the baseline player benchmark.
 | `domain/types.ts`                          | Game vocabulary and serializable state/commands. Add a genuinely new concept here before its callers.                                                 |
 | `domain/content.ts`                        | Weapons, move timing, gods, boons, runes, regions, arena dimensions and content version. Add variants here when existing behavior suffices.           |
 | `domain/chamber-content.ts`                | Four ordinary combat layouts: cover, hazard sites and reinforcement positions. Geometry is authored here and validated independently of the renderer. |
+| `domain/chambers.ts`                       | Determines the next chamber, entry point, terrain, waves and capped arrival health for play and the fork preview.                                     |
+| `domain/market.ts`                         | Owns prices and purchase restrictions. An upcoming market has fresh stock.                                                                            |
 | `domain/geometry.ts`                       | Movement bounds, pillar collision and clear lines between actors.                                                                                     |
 | `domain/combat.ts`                         | Player input buffering, move execution, projectiles and the fixed-step combat sequence.                                                               |
 | `domain/boon-offers.ts`                    | Seeded blessing eligibility and slot-diverse audience drafts. Returns offered IDs and the next RNG state without changing a build.                    |
@@ -25,6 +27,7 @@ observations/actions, the local JSON API and the baseline player benchmark.
 | `application/playback.ts`                  | Isolated replay timeline, frame splitting and seeking through recorded commands.                                                                      |
 | `agent/`                                   | Observation-driven baseline policy and bounded, versioned benchmark episodes.                                                                         |
 | `ui/NightPassageApp.tsx`                   | Input collection, bounded realtime accumulator, browser event binding, HUD and decision screens.                                                      |
+| `ui/RouteChoices.tsx`                      | Shows announced terrain, wave sizes and safe stops using the same rules as travel. It never requests the spawn order.                                 |
 | `ui/ReplayViewer.tsx`                      | Spectator file loading, playback controls and existing renderer integration.                                                                          |
 | `ui/presentation/`                         | Renderer lifecycle, viewport sizing, ground projection and 2D/2.5D drawing of confirmed state. Damage and collision stay in rules.                    |
 | `tests/simulation/night-passage-policy.ts` | Legal-command verification pilot. It is not a player-facing autoplay feature.                                                                         |

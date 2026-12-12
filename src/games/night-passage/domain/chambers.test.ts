@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { CHAMBER_LAYOUTS } from './chamber-content';
+import { entryHealth, nextChamber, planChamber, waveSize } from './chambers';
+import { purchaseBlocker } from './market';
 import { applyCommand, createGame } from './game';
 import { distance } from './geometry';
 import type { Input } from './types';
@@ -72,6 +74,62 @@ test('reinforcements preserve terrain and enter away from the player in every la
       }
     }
   }
+});
+
+test('published entry plans agree with travel across regions, safe stops and guardian springs', () => {
+  const fork = applyCommand(createGame('cross-the-threshold'), {
+    type: 'start',
+    weapon: 'bow',
+    difficulty: 'ordeal',
+    runes: [],
+  }).state;
+  fork.phase = 'route';
+  fork.region = 1;
+  fork.chamber = 7;
+  fork.routes = [{ reward: 'trial', layout: 'gallery', label: 'Trial', detail: '' }];
+  const before = structuredClone(fork);
+  const next = nextChamber(fork);
+  const plan = planChamber(next, 'trial', 'gallery');
+  expect(plan).toMatchObject({ boss: false, waves: 4 });
+  expect(plan.hazards[0]).toMatchObject({ kind: 'flame', radius: 60 });
+  expect(waveSize(next.region, plan)).toBe(5);
+  expect(fork).toEqual(before);
+  const travel = applyCommand(fork, { type: 'travel', index: 0 }).state;
+  expect(travel.room).toEqual(plan);
+  expect(travel.enemies).toHaveLength(5);
+
+  for (const [chamber, reward, hp, after] of [
+    [5, 'fountain', 40, 63],
+    [5, 'fountain', 117, 120],
+    [6, 'boon', 40, 56],
+    [6, 'boon', 120, 120],
+  ] as const) {
+    fork.chamber = chamber;
+    fork.player.hp = hp;
+    fork.routes = [{ reward, label: 'Spring', detail: '' }];
+    const room = planChamber(nextChamber(fork), reward);
+    expect(entryHealth(fork, room)).toBe(after);
+    expect(applyCommand(fork, { type: 'travel', index: 0 }).state.player.hp).toBe(after);
+  }
+});
+
+test('a future market resets old purchases but still checks available gold and full health', () => {
+  const fork = createGame('window-shopping');
+  fork.phase = 'route';
+  fork.chamber = 2;
+  fork.gold = 60;
+  fork.purchases = ['heart'];
+  fork.routes = [{ reward: 'shop', label: 'Market', detail: '' }];
+  expect(purchaseBlocker(fork, 'heart')).toBeNull();
+  const shop = applyCommand(fork, { type: 'travel', index: 0 }).state;
+  for (const item of ['heal', 'boon'] as const) {
+    const rejected = applyCommand(shop, { type: 'buy', item });
+    expect(rejected.state).toBe(shop);
+    expect(rejected.error).toBe(purchaseBlocker(fork, item));
+  }
+  const bought = applyCommand(shop, { type: 'buy', item: 'heart' }).state;
+  expect(bought.gold).toBe(0);
+  expect(purchaseBlocker(bought, 'heart')).toMatch(/Already purchased/);
 });
 
 test('safe stops and guardian arenas do not inherit ordinary terrain', () => {

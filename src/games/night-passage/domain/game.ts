@@ -6,6 +6,15 @@ import { drawBoons } from './boon-offers';
 import { spawnEnemy } from './encounters';
 import { CHAMBER_LAYOUTS, chamberLayout } from './chamber-content';
 import { distance } from './geometry';
+import {
+  ENTRY_POINT,
+  planChamber,
+  nextChamber,
+  waveSize,
+  entryHealth,
+  springHealing,
+} from './chambers';
+import { MARKET_PRICE, purchaseBlocker } from './market';
 import type {
   Command,
   Input,
@@ -115,7 +124,7 @@ function ordinaryRoutes(state: State, rewards: readonly Reward[]): Route[] {
   let next = 0;
   return rewards.map((reward) => {
     const detail = routeInfo[reward].detail
-      .replace('35 health', `${Math.round(35 * DIFFICULTY[state.difficulty].healing)} health`)
+      .replace('35 health', `${springHealing(state.difficulty, false)} health`)
       .replace('20 healing', `${Math.round(20 * DIFFICULTY[state.difficulty].healing)} healing`);
     const route = { reward, ...routeInfo[reward], detail };
     if (reward === 'shop' || reward === 'fountain') return route;
@@ -145,7 +154,7 @@ function routePhase(state: State): void {
       {
         reward: 'boon',
         label: REGIONS[state.region].boss,
-        detail: `Face this region’s guardian. A spring restores ${Math.round(25 * DIFFICULTY[state.difficulty].healing)} health on entry.`,
+        detail: `Face this region’s guardian. A spring restores ${springHealing(state.difficulty, true)} health on entry.`,
       },
     ];
   } else if (state.chamber === CHAMBERS_PER_REGION - 1) {
@@ -180,7 +189,7 @@ function spawnWave(state: State): void {
   const positions = shuffled(state, chamberLayout(state.room.layout ?? 'court').spawns).filter(
     (point) => distance(point, state.player) >= 140,
   );
-  const count = Math.min(5, 2 + state.region + (state.room.reward === 'trial' ? 1 : 0));
+  const count = waveSize(state.region, state.room);
   const kinds = shuffled(state, region.enemies);
   for (let i = 0; i < count; i++) {
     const kind = kinds[i % kinds.length];
@@ -197,40 +206,10 @@ function spawnWave(state: State): void {
   }
 }
 function enterRoom(state: State, reward: Reward, layoutId: LayoutId = 'court'): void {
-  const boss = state.chamber === CHAMBERS_PER_REGION - 1;
-  const safe = !boss && (reward === 'shop' || reward === 'fountain');
-  const layout = boss || safe ? null : chamberLayout(layoutId);
-  const hazardSites = boss
-    ? [
-        { x: 260, y: 390, offset: 0 },
-        { x: 700, y: 230, offset: 145 },
-      ]
-    : (layout?.hazards ?? []);
-  state.room = {
-    name: boss
-      ? REGIONS[state.region].boss
-      : `${REGIONS[state.region].name} · ${layout?.name ?? (reward === 'shop' ? 'Market' : 'Quiet spring')}`,
-    ...(layout ? { layout: layout.id } : {}),
-    reward,
-    boss,
-    wave: 1,
-    waves: boss
-      ? 1
-      : (state.chamber === 0 && state.region === 0 ? 1 : 2 + Number(state.region > 1)) +
-        Number(reward === 'trial'),
-    pillars: layout?.pillars.map((pillar) => ({ ...pillar })) ?? [],
-    hazards:
-      state.region === 0 && state.chamber === 0
-        ? []
-        : hazardSites.map((site) => ({
-            ...site,
-            radius: state.region === 2 ? 60 : 46,
-            kind: REGIONS[state.region].hazardKind,
-          })),
-  };
+  state.room = planChamber(state, reward, layoutId);
+  const { boss } = state.room;
   Object.assign(state.player, {
-    x: 480,
-    y: 470,
+    ...ENTRY_POINT,
     strike: null,
     buffer: null,
     recovery: 0,
@@ -245,22 +224,14 @@ function enterRoom(state: State, reward: Reward, layoutId: LayoutId = 'court'): 
   state.offers = [];
   state.purchases = [];
   state.rewardReturn = 'route';
-  if (boss)
-    state.player.hp = Math.min(
-      state.player.maxHp,
-      state.player.hp + Math.round(25 * DIFFICULTY[state.difficulty].healing),
-    );
+  state.player.hp = entryHealth(state, state.room);
   if (!boss && reward === 'shop') {
     state.phase = 'shop';
     state.message = 'The ferryman trades in borrowed time.';
     return;
   }
   if (!boss && reward === 'fountain') {
-    state.player.hp = Math.min(
-      state.player.maxHp,
-      state.player.hp + Math.round(35 * DIFFICULTY[state.difficulty].healing),
-    );
-    state.message = `The quiet spring restores ${Math.round(35 * DIFFICULTY[state.difficulty].healing)} health.`;
+    state.message = `The quiet spring restores ${springHealing(state.difficulty, false)} health.`;
     routePhase(state);
     return;
   }
@@ -378,15 +349,7 @@ function rejection(state: StateView, command: Command): string | null {
         ? 'Choose an open route.'
         : null;
     case 'buy':
-      return state.phase !== 'shop'
-        ? 'Find a market first.'
-        : state.purchases.includes(command.item)
-          ? 'Already purchased in this market.'
-          : state.gold < { heal: 35, heart: 60, boon: 80 }[command.item]
-            ? 'Not enough gold.'
-            : command.item === 'heal' && state.player.hp === state.player.maxHp
-              ? 'Your health is already full.'
-              : null;
+      return state.phase !== 'shop' ? 'Find a market first.' : purchaseBlocker(state, command.item);
     case 'leave':
       return state.phase !== 'shop' ? 'You are not at a market.' : null;
     case 'return':
@@ -479,15 +442,12 @@ export function applyCommand(
     }
     case 'travel': {
       const { reward, layout } = state.routes[command.index];
-      if (state.chamber === CHAMBERS_PER_REGION - 1) {
-        state.region++;
-        state.chamber = 0;
-      } else state.chamber++;
+      Object.assign(state, nextChamber(state));
       enterRoom(state, reward, layout);
       break;
     }
     case 'buy':
-      state.gold -= { heal: 35, heart: 60, boon: 80 }[command.item];
+      state.gold -= MARKET_PRICE[command.item];
       state.purchases.push(command.item);
       if (command.item === 'heal')
         state.player.hp = Math.min(

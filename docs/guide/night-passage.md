@@ -15,7 +15,9 @@ Choose one of five weapons and up to two unlocked runes at the Lantern Quay. Cro
 | Cinder Court    | Ash Regent      | Brutes, witches, archers, flame wells  |
 | Starless Gate   | Unlit Sovereign | Mixed enemies and void seals           |
 
-Combat routes also announce their terrain: **Open Court** has twin cover pillars, **Long Gallery** separates firing lanes, **Broken Islands** creates diagonal approaches, and **Four-way Crossing** frames intersecting lanes. Adjacent combat chambers offer different layouts. Cover and hazard sites stay fixed through every wave, while reinforcements enter away from your current position. Markets, springs and guardian arenas keep their dedicated arrangements.
+Each fork shows the next chamber from above. The mint diamond marks your entry, gold discs mark cover and striped rings mark hazards. Compare waves and foes per wave before choosing. Enemy positions are determined when their wave starts. Safe stops show what your gold can buy or how much life the spring will actually restore. A guardian entry shows your health after its spring. Use **Tab** to compare choices and **Enter** to travel.
+
+**Open Court** has twin cover pillars, **Long Gallery** separates firing lanes, **Broken Islands** creates diagonal approaches, and **Four-way Crossing** frames intersecting lanes. Adjacent combat chambers offer different layouts. Cover and hazard sites stay fixed through every wave, while reinforcements enter away from your current position. Markets, springs and guardian arenas keep their dedicated arrangements.
 
 The Bellwarden uses a facing sweep, targeted roots and a projectile wheel. The Undertow charges a marked lane, fires split currents and creates a ring with a safe center. The Ash Regent crosses the arena with fire lanes, rains embers and fans projectiles. The Unlit Sovereign combines crossed lanes, starfall, a hollow pulse and a denser wheel. Below half health guardians accelerate and summon support.
 

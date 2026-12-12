@@ -58,6 +58,14 @@ test('announced route layout survives UI selection, portable replay and paused r
   await expect(route).toContainText(selected.detail);
   await expect(route).toContainText(layout.name);
   await expect(route).toContainText(layout.description);
+  await expect(route.locator('.np-plan-pillar')).toHaveCount(layout.pillars.length);
+  await expect(route.locator('.np-plan-hazard')).toHaveCount(layout.hazards.length);
+  await expect(route.locator('.np-plan-entry')).toBeVisible();
+  await expect(route).toHaveAccessibleDescription(/waves.*foes each.*cover pillars.*Thorn circles/);
+  await route.focus();
+  expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)).toBe(
+    exportChronicle(journal),
+  );
   await page.screenshot({ path: `${review}/announced-first-route.png`, fullPage: true });
   await route.click();
   const field = page.locator('canvas[aria-label="Night Passage combat arena"]');
@@ -67,6 +75,7 @@ test('announced route layout survives UI selection, portable replay and paused r
   const saved = (await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY))!;
   const confirmed = restoreChronicle(saved).state;
   expect(confirmed.room.layout).toBe(selected.layout);
+  expect(confirmed.room.waves).toBe(selected.reward === 'trial' ? 3 : 2);
   expect(confirmed.room.pillars).toEqual(layout.pillars);
   expect(confirmed.room.hazards.map(({ x, y, offset }) => ({ x, y, offset }))).toEqual(
     layout.hazards,
@@ -108,6 +117,79 @@ test('announced route layout survives UI selection, portable replay and paused r
     `${review}/route-retention.json`,
     JSON.stringify({ selected, geometry, ...header(saved) }, null, 2),
   );
+});
+
+test('compact forks show unaffordable trades and capped springs before keyboard travel', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/?game=night-passage');
+  let journal = dispatch(createChronicle('passage-verification'), {
+    type: 'start',
+    weapon: 'bow',
+    runes: ['vigor', 'fleet'],
+  }).chronicle;
+  const stops: string[] = [];
+  for (let step = 0; step < 6000 && stops.length < 2; step++) {
+    const state = journal.state;
+    if (state.phase === 'route') {
+      const index = state.routes.findIndex(
+        (route) => route.reward === 'shop' || route.reward === 'fountain',
+      );
+      if (index >= 0) {
+        const stop = state.routes[index].reward;
+        stops.push(stop);
+        const replay = exportChronicle(journal);
+        await page.getByLabel('Import Night Passage chronicle').setInputFiles({
+          name: stop + '.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(replay),
+        });
+        const menu = page.locator('.np-overlay');
+        const button = menu.getByRole('button', {
+          name: stop === 'shop' ? /wandering market/ : /Quiet spring/,
+        });
+        await expect(button).toBeVisible();
+        if (stop === 'shop') {
+          await expect(button).toContainText('50 gold · No purchases available');
+          await expect(button).toContainText('Need 10 more');
+          await expect(button).toContainText('Full HP');
+        } else {
+          await expect(button).toHaveAccessibleDescription(/Already at full health.*165 \/ 165 HP/);
+        }
+        expect(
+          await menu.evaluate(
+            (el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth,
+          ),
+        ).toBe(true);
+        await menu.screenshot({ path: info.outputPath(stop + '.png') });
+        await button.focus();
+        expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)).toBe(replay);
+        await page.keyboard.press('Enter');
+        const arrived = dispatch(journal, { type: 'travel', index }).chronicle;
+        if (stop === 'shop') {
+          await expect(
+            page.getByRole('heading', { name: 'Something for the road?' }),
+          ).toBeFocused();
+          await expect(page.locator('.np-choices button:disabled')).toHaveCount(3);
+          await page.keyboard.press('Tab');
+          await expect(page.getByRole('button', { name: 'Leave market' })).toBeFocused();
+        } else {
+          await expect(
+            page.getByRole('heading', { name: 'Choose your next chamber' }),
+          ).toBeFocused();
+          await expect(menu).toContainText('After the spring · 165 / 165 HP');
+          await page.keyboard.press('Tab');
+          await expect(page.getByRole('button', { name: /Bellwarden/ })).toBeFocused();
+        }
+        expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)).toBe(
+          exportChronicle(arrived),
+        );
+      }
+    }
+    if (stops.length < 2) journal = dispatch(journal, passageCommand(state)).chronicle;
+  }
+  expect(stops).toEqual(['shop', 'fountain']);
 });
 
 test('version-3 chronicle bytes remain recoverable until explicit current-version replacement', async ({

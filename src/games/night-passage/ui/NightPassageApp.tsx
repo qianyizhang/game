@@ -19,7 +19,9 @@ import type { Renderer } from './presentation/renderer';
 import { PassageAudio } from './audio';
 import { PatronArt, RewardArt, RuneArt, WeaponArt } from './Artwork';
 import ReplayViewer from './ReplayViewer';
+import { MARKET_ITEMS, MARKET_PRICE, purchaseBlocker } from '../domain/market';
 import './night-passage.css';
+import { RouteChoices } from './RouteChoices';
 
 const VIEW_KEY = 'card-workshop.night-passage.view.v1';
 const secondsLeft = (ticks: number): string => `${(Math.ceil(ticks / 6) / 10).toFixed(1)} s`;
@@ -120,6 +122,16 @@ function PassageGame() {
     };
   }, [presentation, live]);
   const save = () => setSaveState(live.flush());
+  const decision = useRef<HTMLDivElement>(null);
+  const focusNextDecision = useRef(false);
+  useEffect(() => {
+    if (!focusNextDecision.current) return;
+    focusNextDecision.current = false;
+    const panel = decision.current;
+    if (!panel) return;
+    panel.scrollTop = 0;
+    panel.querySelector('h2')?.focus();
+  }, [view.phase, view.chamber]);
   const send = (command: Command) => {
     const result = live.dispatch(command, performance.now());
     if (result.error) {
@@ -127,6 +139,9 @@ function PassageGame() {
       return;
     }
     const next = live.snapshot();
+    focusNextDecision.current =
+      (command.type === 'choose' || command.type === 'travel' || command.type === 'leave') &&
+      (next.state.phase === 'route' || next.state.phase === 'shop');
     setView(next.state);
     setSaveState(next);
     setError('');
@@ -537,7 +552,10 @@ function PassageGame() {
               }}
             />
             {overlay && (
-              <div className={`np-overlay ${view.phase === 'hub' ? 'np-quay' : ''}`}>
+              <div
+                ref={decision}
+                className={`np-overlay ${view.phase === 'hub' ? 'np-quay' : view.phase === 'route' ? 'np-crossing' : ''}`}
+              >
                 {view.phase === 'hub' ? (
                   <>
                     <p className="np-eyebrow">THE FERRY LEAVES WHEN YOU ARE READY</p>
@@ -660,40 +678,24 @@ function PassageGame() {
                     </div>
                   </>
                 ) : view.phase === 'route' ? (
-                  <>
-                    <p className="np-eyebrow">THE PASSAGE FORKS</p>
-                    <h2>Choose your next chamber</h2>
-                    <p>{view.message}</p>
-                    <div className="np-choices">
-                      {view.routes.map((route, index) => (
-                        <button
-                          key={index}
-                          onClick={() => {
-                            send({ type: 'travel', index });
-                            focusPlay();
-                          }}
-                        >
-                          <RewardArt kind={route.reward} />
-                          <strong>{route.label}</strong>
-                          <span>{route.detail}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </>
+                  <RouteChoices
+                    view={view}
+                    travel={(index) => {
+                      send({ type: 'travel', index });
+                      if (live.snapshot().state.phase === 'combat') focusPlay();
+                    }}
+                  />
                 ) : view.phase === 'shop' ? (
                   <>
                     <p className="np-eyebrow">THE WANDERING MARKET</p>
-                    <h2>Something for the road?</h2>
+                    <h2 tabIndex={-1}>Something for the road?</h2>
                     <p>{view.gold} gold available</p>
                     <div className="np-choices">
-                      {(['heal', 'heart', 'boon'] as const).map((item) => (
+                      {MARKET_ITEMS.map((item) => (
                         <button
                           key={item}
-                          disabled={
-                            view.purchases.includes(item) ||
-                            view.gold < { heal: 35, heart: 60, boon: 80 }[item] ||
-                            (item === 'heal' && p.hp === p.maxHp)
-                          }
+                          disabled={!!purchaseBlocker(view, item)}
+                          aria-description={purchaseBlocker(view, item) ?? undefined}
                           onClick={() => send({ type: 'buy', item })}
                         >
                           <RewardArt kind={item === 'heal' ? 'fountain' : item} />
@@ -706,7 +708,7 @@ function PassageGame() {
                               }[item]
                             }
                           </strong>
-                          <span>{{ heal: 35, heart: 60, boon: 80 }[item]} gold</span>
+                          <span>{MARKET_PRICE[item]} gold</span>
                         </button>
                       ))}
                     </div>
