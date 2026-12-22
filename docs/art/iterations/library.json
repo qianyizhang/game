@@ -2248,8 +2248,8 @@
       "group": "Blindside · Vouchers",
       "width": 160,
       "height": 112,
-      "sourceDigest": "4dda517cba8d95de841cf63435ef1adb397aa8ae676b17030cc94f0b2e5f6c34",
-      "sourceRevision": "95c35f6176bff4436cf1add16dcb1e8ebda36d4d"
+      "sourceDigest": "80606fd3bf148ed601fb2e4a3897258f6d6487116e914bd9f2c8425b68c0ccef",
+      "sourceRevision": "3e11d1654e2cb88f3c398be9536507aad158af3b"
     },
     {
       "id": "blindside/tags/investment",
@@ -7919,6 +7919,22 @@
         "docs/art/iterations/files/story-emberwake-empty-target-layout-revision-2026-11-06/layout-reference.png",
         "docs/art/iterations/files/story-emberwake-too-close-2026-11-06/too-close-end-reference.png"
       ]
+    },
+    {
+      "id": "source-3e11d16-bd73c4c7",
+      "title": "Saved editable source",
+      "date": "2026-12-22",
+      "outcome": "manual",
+      "notes": "Source checkpoint 3e11d1654e2cb88f3c398be9536507aad158af3b; working-tree edits are included in the exact saved SVGs.",
+      "files": []
+    },
+    {
+      "id": "source-3e11d16-314b9fb6",
+      "title": "Saved editable source",
+      "date": "2026-12-22",
+      "outcome": "manual",
+      "notes": "Source checkpoint 3e11d1654e2cb88f3c398be9536507aad158af3b; working-tree edits are included in the exact saved SVGs.",
+      "files": []
     }
   ],
   "revisions": [
@@ -13258,6 +13274,32 @@
       "runtimeFile": null,
       "runtimeDigest": null,
       "notes": "Pixel input 1 is first GIF frame 11; input 2 is a manually annotated derivative of the same PNG, not a second Mira or guaranteed endpoint. The original held second GIF is a sibling attempt, not an image input. Native loop=0 and C2PA application remain exact. Source story continuation is held for scale, baseline and trajectory discontinuity. Canonical parents represent both actual inputs; original held secondGIF is a sibling, not a conditioning parent."
+    },
+    {
+      "id": "source-3e11d16-bd73c4c7:blindside/vouchers/discount",
+      "asset": "blindside/vouchers/discount",
+      "attempt": "source-3e11d16-bd73c4c7",
+      "label": "Saved source revision",
+      "file": "docs/art/iterations/files/blindside/vouchers/discount/source-3e11d16-bd73c4c7.svg",
+      "digest": "4dda517cba8d95de841cf63435ef1adb397aa8ae676b17030cc94f0b2e5f6c34",
+      "parents": [],
+      "runtimeFile": "docs/art/iterations/files/blindside/vouchers/discount/source-3e11d16-bd73c4c7.svg",
+      "runtimeDigest": "4dda517cba8d95de841cf63435ef1adb397aa8ae676b17030cc94f0b2e5f6c34",
+      "notes": "Editable source at 3e11d1654e2cb88f3c398be9536507aad158af3b, including current working-tree edits. Saved deliberately; no generation was run."
+    },
+    {
+      "id": "source-3e11d16-314b9fb6:blindside/vouchers/discount",
+      "asset": "blindside/vouchers/discount",
+      "attempt": "source-3e11d16-314b9fb6",
+      "label": "Saved source revision",
+      "file": "docs/art/iterations/files/blindside/vouchers/discount/source-3e11d16-314b9fb6.svg",
+      "digest": "80606fd3bf148ed601fb2e4a3897258f6d6487116e914bd9f2c8425b68c0ccef",
+      "parents": [
+        "source-3e11d16-bd73c4c7:blindside/vouchers/discount"
+      ],
+      "runtimeFile": "docs/art/iterations/files/blindside/vouchers/discount/source-3e11d16-314b9fb6.svg",
+      "runtimeDigest": "80606fd3bf148ed601fb2e4a3897258f6d6487116e914bd9f2c8425b68c0ccef",
+      "notes": "Editable source at 3e11d1654e2cb88f3c398be9536507aad158af3b, including current working-tree edits. Saved deliberately; no generation was run."
     }
   ]
 }

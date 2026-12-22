@@ -177,7 +177,7 @@ const voucherScenes: Record<string, ReactNode> = {
   discount: (
     <>
       <Ticket x={43} y={25} angle={-15} />
-      <path d="M41 84 118 23M62 99l28-58" stroke={ink} strokeWidth="3" />
+      <path d="M48 81 74 60 118 24M62 91 74 60 88 24" stroke={ink} strokeWidth="3" />
       <ellipse
         cx="39"
         cy="88"
@@ -198,7 +198,7 @@ const voucherScenes: Record<string, ReactNode> = {
         stroke={coral}
         strokeWidth="4"
       />
-      <circle cx="70" cy="62" r="3" fill={gold} />
+      <circle cx="74" cy="60" r="3.5" fill={gold} />
       <MarketStar x={126} y={88} />
     </>
   ),
