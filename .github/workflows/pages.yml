@@ -10,16 +10,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  checks:
-    if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
-    uses: ./.github/workflows/maintenance.yml
-    with:
-      full: true
-
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -34,6 +24,7 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - run: node packages/workshop-tools/ci/integrity.ts hydration
+      - run: npm run assets:check
       - run: npm run build -- --base=/game/
       - uses: ./.github/actions/hosted-deps
       - run: npx playwright test --config tests/pages/playwright.config.ts
@@ -42,7 +33,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: [checks, build]
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
