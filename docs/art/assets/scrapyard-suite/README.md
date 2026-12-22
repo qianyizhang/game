@@ -20,7 +20,7 @@ The four existing scopes are [actors #135](https://github.com/qianyizhang/game/i
 [combat/VFX #133](https://github.com/qianyizhang/game/issues/133), and
 [arena #134](https://github.com/qianyizhang/game/issues/134). Their actual bodies
 were inspected before spending; no duplicate issues or active Scrapyard branches/PRs
-were found. These remain open until their acceptance evidence is complete.
+were found. The [review](#local-selection-and-visual-findings), [verification](#verification-results) and [load comparison](#matched-sustained-load-comparison) below cover the four initial studies. User aesthetic approval remains separate.
 
 ## Brief and admission
 
@@ -90,8 +90,7 @@ No Mac files or runtime are used.
 ## Review and validation
 
 Generation, technical validation, author visual review, runtime integration and
-user acceptance are separate outcomes. Results will be recorded here after the
-matching checks; pending work must not be represented as passed.
+user acceptance are separate outcomes. The findings below record the original checks and limitations.
 
 ## Local selection and visual findings
 

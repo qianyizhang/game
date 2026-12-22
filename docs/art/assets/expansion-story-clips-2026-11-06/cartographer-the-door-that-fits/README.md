@@ -1,5 +1,8 @@
 # The Door That Fits · Cartographer story proposal
 
+**[Integrated gallery](../../../iterations/README.md#story-studies)** · Registration is complete.
+The branch status, conflicts and compatibility results below describe the original study.
+
 [Joined native GIF](story.gif) · [Four opening/ending comparisons](compact.png)
 
 A room faces the wrong way. The cartographer compares it, turns it, connects it,

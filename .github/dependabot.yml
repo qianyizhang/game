@@ -16,7 +16,7 @@ updates:
       # Keep declarations aligned with the pinned Node 24 runtime.
       - dependency-name: '@types/node'
         versions: ['>=25']
-      # typescript-eslint 8.71.2 supports TypeScript below 6.1.
+      # The installed typescript-eslint peer range requires TypeScript below 6.1.
       # Lift this ceiling together with the parser, after the full gate passes.
       - dependency-name: typescript
         versions: ['>=6.1']

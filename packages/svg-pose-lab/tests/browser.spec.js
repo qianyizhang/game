@@ -421,7 +421,8 @@ test('open the shortcuts page directly and use file, tool, source, guide, and hi
   await expect(guides).toBeChecked();
   // Opening the chooser is a user action; cancelling it keeps the working copy.
   const requested = page.waitForEvent('filechooser');
-  await page.keyboard.press('o');
+  await expect(guides).toBeFocused();
+  await guides.press('o');
   await (await requested).setFiles([]);
   await expect(page.getByRole('heading', { name: 'One Quiet Breath' })).toBeVisible();
 
