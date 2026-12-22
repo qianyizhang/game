@@ -160,7 +160,7 @@ export default function CartographerApp() {
   useEffect(() => {
     if (previousDecision.current && !decisionOpen) {
       board.current?.focus({ preventScroll: true });
-      tactics.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      tactics.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
     previousDecision.current = decisionOpen;
   }, [decisionOpen]);

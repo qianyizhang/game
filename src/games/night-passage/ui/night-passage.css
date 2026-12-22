@@ -534,14 +534,14 @@
 }
 
 @media (min-width: 960px) {
-  .np-app {
+  .np-app:has(> .np-layout) {
     height: 100%;
     min-height: 0;
     padding: 14px 24px;
     display: flex;
     flex-direction: column;
   }
-  .np-app > * {
+  .np-app > :not(.np-layout) {
     flex: none;
   }
   .np-header {
@@ -584,14 +584,14 @@
   .np-hud h2 {
     margin-top: 2px;
   }
-  .np-stage {
+  .np-main .np-stage {
     flex: 1;
     min-height: 340px;
     display: grid;
     place-items: center;
     container-type: size;
   }
-  .np-stage canvas {
+  .np-main .np-stage canvas {
     width: min(100cqw, 160cqh);
     height: auto;
   }
