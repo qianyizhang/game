@@ -1,5 +1,8 @@
 # Between Waves — held motion study
 
+**[Integrated gallery](../../../iterations/README.md#story-studies)** · Registration is complete.
+The branch status, conflicts and compatibility results below describe the original study.
+
 **Incomplete candidate fiction.** One native SVG pilot and one useful Notice
 chapter are preserved beside three held Engage attempts. The planned tightening
 and final test were not generated. No completed story,accepted canon or runtime

@@ -1,5 +1,8 @@
 # One Light Left Behind · Night Passage story proposal
 
+**[Integrated gallery](../../iterations/README.md#story-studies)** · Registration is complete.
+The branch status, conflicts and compatibility results below describe the original study.
+
 [Native joined GIF](story.gif) · [Review page](index.html) ·
 [Opening/ending comparison](compact.png) · [Chapter joins](joins.png)
 

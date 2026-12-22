@@ -22,6 +22,17 @@ clips. Stop, attachment/disclosure dismissal, navigation, reload and reduced
 motion cancel pending playback and release temporary player resources. Downloads
 preserve the original GIF bytes; no stored frame catalog is created.
 
+## Story studies
+
+The [story clips](../assets/expansion-story-clips-2026-11-06/README.md) and
+[held experiments](files/held-story-studies-2026-11-06/README.md) share this gallery.
+Search **Studies and attempts** for a title or attempt ID. The source branches
+predated the merged [history](https://github.com/qianyizhang/game/pull/137) and
+[preview fixes](https://github.com/qianyizhang/game/pull/142). Their original test
+results apply to the revisions named in each study. The integrated gallery supports
+raster cards and GIF restart. All visual holds and unknown outcomes remain in force.
+Registration leaves game selections unchanged.
+
 ## Save, compare and use
 
 - Find an asset by its name, stable ID or collection. Each revision shows its

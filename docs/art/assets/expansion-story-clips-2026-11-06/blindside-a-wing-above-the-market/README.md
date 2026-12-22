@@ -1,5 +1,8 @@
 # A Wing Above the Market
 
+**[Integrated gallery](../../../iterations/README.md#story-studies)** · Registration is complete.
+The branch status, conflicts and compatibility results below describe the original study.
+
 A new Blindside candidate story: the Nightjar watches above a lone face-down card,
 then leaves the rail for the open sky. New events and setting are proposed fiction;
 the existing Joker and its scoring rule stay unchanged.

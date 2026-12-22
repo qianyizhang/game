@@ -1,5 +1,8 @@
 # Scrapyard and Emberwake · held story experiments
 
+**[Integrated gallery](../../README.md#story-studies)** · Registration is complete.
+The branch status, conflicts and compatibility results below describe the original study.
+
 Source-study review, not finished stories or accepted game art. Original branches:
 Scrapyard `054886c43152395922b0125de4fdd7b71e7dd12b`; Emberwake
 `61bbe1f01f7b7709679089471ba9c01b5b098a77`. No source branch or prior PR is edited.
