@@ -127,7 +127,7 @@ export default function CartographerReview() {
   return (
     <PolicyReview
       title="Dungeon Cartographer"
-      gameHref="/?game=cartographer"
+      gameHref="?game=cartographer"
       adapter={adapter}
       factories={factories}
       seek={seek}

@@ -374,7 +374,7 @@ function PassageGame() {
             onClick={() => {
               setPaused(true);
               save();
-              location.href = '/?game=night-passage&watch=1';
+              location.href = '?game=night-passage&watch=1';
             }}
           >
             Watch replay

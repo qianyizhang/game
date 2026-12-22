@@ -1,6 +1,8 @@
 # Card Workshop
 
-Six local games for learning game design and modifying rules. Each keeps independent saves; no account or backend is required.
+[Play in your browser](https://qianyizhang.github.io/game/) · [Explore all six games](https://qianyizhang.github.io/game/?guide=games)
+
+Six games for learning game design and modifying rules. Each keeps independent saves; no account or backend is required. Saves stay in this browser on this site. Use Export and Import to move a run between local and hosted play.
 
 | Game                                               | Inspiration / genre       | Core loop                                                                 |
 | -------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------- |

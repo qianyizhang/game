@@ -115,7 +115,7 @@ export default function EmberwakeReview() {
   return (
     <PolicyReview
       title="Emberwake"
-      gameHref="/?game=diablo2"
+      gameHref="?game=diablo2"
       adapter={adapter}
       factories={factories}
       seek={seek}

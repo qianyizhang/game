@@ -107,11 +107,14 @@ export default function Glossary() {
           </p>
         </article>
         <p className="glossary-source">
-          Examples quoted from{' '}
-          <a href="codex://threads/01a1420e-5f0f-7fb2-a556-740f14d15046">
-            Find next AI engine work
-          </a>
-          . They explain the chat’s wording, rather than report current performance.
+          These examples explain wording from a development discussion. They do not report current
+          performance.
+          {import.meta.env.DEV && (
+            <a href="codex://threads/01a1420e-5f0f-7fb2-a556-740f14d15046">
+              {' '}
+              Find next AI engine work
+            </a>
+          )}
         </p>
       </details>
       <section className="glossary-lookup" aria-label="Find a term">

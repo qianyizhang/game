@@ -132,7 +132,7 @@ export default function HearthReview() {
   return (
     <PolicyReview
       title="Last Hearth"
-      gameHref="/?game=battlegrounds"
+      gameHref="?game=battlegrounds"
       adapter={adapter}
       factories={factories}
       seek={seek}
