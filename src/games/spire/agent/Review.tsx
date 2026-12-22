@@ -109,7 +109,7 @@ export default function SpireReview() {
   return (
     <PolicyReview
       title="Spire"
-      gameHref="/?game=spire"
+      gameHref="?game=spire"
       adapter={adapter}
       factories={factories}
       seek={seek}

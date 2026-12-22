@@ -200,7 +200,7 @@ export default function ReplayViewer() {
           </label>
           <button
             onClick={() => {
-              location.href = '/?game=night-passage';
+              location.href = '?game=night-passage';
             }}
           >
             Back to game

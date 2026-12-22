@@ -208,7 +208,7 @@ export function PolicyReview<S, O, C>({
     <main className="policy-review">
       <header>
         <h1>{title} policy review</h1>
-        <a href={gameHref}>Return to game</a>
+        <a href={import.meta.env.BASE_URL + gameHref}>Return to game</a>
       </header>
       <div className="policy-review-heading">
         {active && (

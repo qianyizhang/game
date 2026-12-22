@@ -23,6 +23,12 @@ port 4178 development session separate.
 
 [SVG Pose Lab](../../packages/svg-pose-lab/README.md) uses `npm run test:svg-lab` for path geometry and `npm run test:browser:svg-lab` for the offline editor journey. Root `npm run check` includes the path tests; safety-core CI and the local changed-scope runner include both. The browser command builds and opens the single HTML file without a dev server.
 
+## Publish the games
+
+Run [Publish games](../../.github/workflows/pages.yml) manually on `main` with GitHub Pages set to GitHub Actions. The deployment waits for full Repository checks and a browser test of the actual project-site build. Only `dist/` goes live at [Card Workshop](https://qianyizhang.github.io/game/). A failed check leaves the previous site in place. To roll back, revert the faulty change on main and run Publish games again.
+
+To test the production build locally with hydrated assets, run `npm run build -- --base=/game/` followed by `npx playwright test --config tests/pages/playwright.config.ts`. This checks all six game entries, save recovery after reload and the Night Passage replay round trip under the project path.
+
 ## Advisory file growth
 
 Run `uv run --locked repo-kit check sizes` from the root. Add `--base main` for a branch comparison. Warnings are advisory. The Python dev group pins repo-kit 0.1.0 from `qianyizhang/repo-kit@54cb94f`. The [local wheel](../../tools/vendor/repo_kit-0.1.0-py3-none-any.whl) and its hash in `uv.lock` keep the check available offline.

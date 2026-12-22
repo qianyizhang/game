@@ -97,7 +97,7 @@ export default function BlindsideReview() {
   return (
     <PolicyReview
       title="Blindside"
-      gameHref="/?game=balatro"
+      gameHref="?game=balatro"
       adapter={adapter}
       factories={factories}
       seek={seek}
