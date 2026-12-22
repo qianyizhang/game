@@ -10,6 +10,10 @@ test('the published build loads every game and keeps replay navigation inside th
   await expect(page.locator('.playing-card')).toHaveCount(8);
   await page.reload();
   await expect(page.locator('.playing-card')).toHaveCount(8);
+  await page.goto('?game=balatro&review=policy');
+  await page.getByRole('link', { name: 'Return to game' }).click();
+  await expect(page).toHaveURL(`${baseURL}?game=balatro`);
+  await expect(page.locator('.playing-card')).toHaveCount(8);
 
   await picker.selectOption('spire');
   await expect(page.getByRole('heading', { name: 'The Ironclad' })).toBeVisible();

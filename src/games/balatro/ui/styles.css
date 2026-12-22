@@ -616,6 +616,9 @@
   }
 }
 @media (max-width: 700px) {
+  .balatro-theme .playmat {
+    scroll-margin-block: 4px;
+  }
   .round-strip {
     margin-bottom: 24px;
     gap: 12px;

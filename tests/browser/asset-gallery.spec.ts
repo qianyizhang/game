@@ -509,9 +509,17 @@ test('gallery image previews work inside an isolated document without sibling fi
   }[];
   // Model a host that receives only the HTML, not its neighbouring export directory.
   await page.route('**/*', (route) => route.abort());
-  await page.setContent(
-    '<iframe title="Isolated gallery preview" sandbox="allow-scripts" style="width:100%;height:900px;border:0"></iframe>',
+  // Give the sandbox a real parent site. Chrome can crash on srcdoc under about:blank.
+  await page.route(
+    '**/preview-host.html',
+    (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<iframe title="Isolated gallery preview" sandbox="allow-scripts" style="width:100%;height:900px;border:0"></iframe>',
+      }),
+    { times: 1 },
   );
+  await page.goto('/preview-host.html');
   await page.locator('iframe').evaluate((frame, source) => {
     (frame as HTMLIFrameElement).srcdoc = source;
   }, html);
