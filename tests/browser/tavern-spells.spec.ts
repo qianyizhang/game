@@ -28,7 +28,7 @@ async function saved(page: Page) {
   );
 }
 async function load(page: Page, definitionId: string) {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   await page.getByLabel('Import replay file').setInputFiles({
     name: 'spells.json',
@@ -128,7 +128,7 @@ test('coupon updates minion prices and is consumed by exactly one purchase', asy
 test('collection displays all eight spell effects and decorative art without phone overflow', async ({
   page,
 }, info) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   await page.getByRole('button', { name: 'Collection', exact: true }).click();
   const cards = page.locator('.spell-catalogue .spell-card');

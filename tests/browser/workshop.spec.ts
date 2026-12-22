@@ -36,7 +36,7 @@ test(
   async ({ page }, info) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await expect(page.getByRole('heading', { name: /Every hand/ })).toBeVisible();
     await page.screenshot({ path: info.outputPath('desktop-ready.png'), fullPage: true });
     await page.getByRole('button', { name: 'Play Small Blind' }).click();
@@ -87,7 +87,7 @@ test(
 );
 
 test('collection, mod guide, export/import and new seed', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Collection' }).click();
   await expect(page.locator('.catalogue-card')).toHaveCount(JOKERS.length);
   await page.getByRole('textbox', { name: 'Search collection' }).fill('Retrigger');
@@ -130,7 +130,7 @@ test('collection, mod guide, export/import and new seed', async ({ page }) => {
 
 test('phone layout stays within viewport and actions are reachable', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Play Small Blind' }).click();
   await page.locator('.playing-card').first().click();
   await page.getByRole('button', { name: 'Play hand' }).click();
@@ -143,7 +143,7 @@ test('phone layout stays within viewport and actions are reachable', async ({ pa
 });
 
 test('a complete legal eight-ante replay restores its victory screen', async ({ page }, info) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page
     .getByLabel('Import replay file')
     .setInputFiles(resolve('tests/fixtures/blindside-win.json'));
@@ -163,7 +163,7 @@ test('laptop deck selection, blind choices and hand controls fit before scrollin
   page,
 }, info) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const deck = page.getByRole('radio', { name: /Deep Pockets/ });
   await expect(deck).toHaveAccessibleName(/Deep Pockets deck.*\$2 interest if held/);
   await expect(page.getByRole('radio', { name: /Classic/ })).toBeChecked();
@@ -206,7 +206,7 @@ test('shop keeps spending controls visible and Guide agrees after Seed Money', a
   page,
 }, info) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: /Play Small Blind/ }).click();
   await page.locator('.playing-card').first().click();
   await page.getByRole('button', { name: 'Discard', exact: true }).click();
@@ -264,7 +264,7 @@ test('v5 run and practice checkpoints reopen separately without changing the old
     for (const [key, value] of Object.entries(entries))
       if (!localStorage.getItem(key)) localStorage.setItem(key, value);
   }, slots);
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Restore v5 save' }).click();
   await expect(page.getByLabel('Blindside difficulty')).toHaveValue('severe');
   await expect(page.getByRole('group', { name: 'Starting deck' })).toHaveCount(0);
@@ -285,7 +285,7 @@ test('focus mode fits a full Joker rack and keeps the selected hand and paused s
   page,
 }, info) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const lab = replayCodec(blindsideSession.rules, true);
   const practice = () => page.evaluate((key) => localStorage.getItem(key), lab.key);

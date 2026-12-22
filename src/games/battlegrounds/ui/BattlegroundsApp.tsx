@@ -265,9 +265,8 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
               <h3>Know the boundaries</h3>
               <p>
                 This is a curated foundational Battlegrounds study. There are no seasonal systems,
-                spells, real-time recruiting timer or network opponents. Bots use the same legal
-                recruitment commands and shared supply. Combat replays are inspectable and
-                reproducible.
+                real-time recruiting timer or network opponents. Bots use the same legal recruitment
+                commands and shared supply. Combat replays are inspectable and reproducible.
               </p>
             </article>
           </div>
@@ -304,11 +303,7 @@ export function BattlegroundsApp({ onSwitch, onChallenges, workshopLinks }: Card
             </div>
             {run.phase === 'hero' && (
               <section className="choice-panel hero-selection">
-                <p className="eyebrow">EIGHT PLAYERS. ONE LAST HEARTH.</p>
                 <h1>Who will lead your warband?</h1>
-                <p className="muted">
-                  Choose a hero, recruit a team, and outlast seven local rivals.
-                </p>
                 {mode === 'mixed' && mixed && (
                   <div className="collection-controls">
                     <label>

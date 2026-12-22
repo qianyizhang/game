@@ -903,3 +903,44 @@
   height: 20px;
   flex-shrink: 0;
 }
+
+@media (min-width: 1000px) {
+  .emberwake.ew-selection {
+    margin-block: 0;
+    min-height: 100%;
+    padding: clamp(16px, 3dvh, 40px) 32px;
+    gap: 24px;
+    align-content: start;
+  }
+  .ew-hero-selection h2 {
+    margin-bottom: 12px;
+  }
+  .emberwake .ew-hero {
+    min-height: 0;
+    padding-bottom: 12px;
+  }
+  .ew-hero canvas {
+    max-height: clamp(104px, 17dvh, 220px);
+    object-fit: contain;
+  }
+  .ew-hero p {
+    min-height: 0;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .ew-seed {
+    display: inline-flex;
+    max-width: 100%;
+    margin: 14px 18px 0 0;
+  }
+  .ew-generated,
+  .ew-selection-tools {
+    margin-block: 12px;
+  }
+  .ew-campaign-preview {
+    margin-top: 20px;
+  }
+  .ew-intro .ew-tagline {
+    margin: 16px 0;
+  }
+}

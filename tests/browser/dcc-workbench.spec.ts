@@ -17,7 +17,7 @@ test('DCC pilot carries the concept into an animated downloadable asset', async 
   );
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const saves = await page.evaluate(() => JSON.stringify(localStorage));
   const entry = page.getByRole('button', { name: 'DCC workbench' });
   await entry.click();

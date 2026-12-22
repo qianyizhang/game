@@ -1113,3 +1113,35 @@
     font-size: 11px;
   }
 }
+
+@media (min-width: 960px) and (max-height: 850px) {
+  .balatro-theme .table-area {
+    padding-block: 12px;
+  }
+  .balatro-theme .round-strip {
+    margin-bottom: 10px;
+  }
+  .setup-heading {
+    min-height: clamp(110px, 15dvh, 126px);
+    padding-block: 14px;
+  }
+  .setup-heading h1 {
+    font-size: clamp(30px, 2.9vw, 40px);
+  }
+  .deck-picker {
+    margin-bottom: 12px;
+  }
+  .blind-options {
+    margin-top: 12px;
+  }
+  .blind-options > div {
+    padding: 16px;
+  }
+  .balatro-theme .table-area:has(.hand-cards) .consumable-bar:not(:has(.pocket)) {
+    display: none;
+  }
+  .balatro-theme .consumable-bar {
+    min-height: 0;
+    padding-block: 8px;
+  }
+}

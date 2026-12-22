@@ -13,7 +13,7 @@ for (const [game, cards, selector] of [
   }, info) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await page.getByLabel('Choose game').selectOption(game);
     await page.getByRole('button', { name: /Collection/ }).click();
     for (const card of cards) {
@@ -43,7 +43,7 @@ test('market shop illustrations preserve purchases, tag labels and older saved r
     oldKey,
     oldRun,
   });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await expect(page.locator('.skip-offer .shop-art-tag')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Skip blind for this tag' })).toBeVisible();
   const replay = blindsideSession.decode(
@@ -101,7 +101,7 @@ test('market shop illustrations preserve purchases, tag labels and older saved r
 test('Silent upgrade plates render in a playable hand at desktop and phone sizes', async ({
   page,
 }, info) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await page.getByRole('button', { name: 'Practice lab', exact: true }).click();
   const deck = ['deadlyPoison', 'bladeDance', 'afterImage', 'envenom', 'infiniteBlades'];

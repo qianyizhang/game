@@ -181,3 +181,21 @@
   color: #e1dac2;
   font-size: 12px;
 }
+
+@media (min-width: 701px) {
+  .standalone-game {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .standalone-game .art-history-entry {
+    margin: 0;
+    padding: 6px;
+    border: 0;
+    background: none;
+  }
+  .standalone-stage {
+    overflow: auto;
+    min-width: 0;
+  }
+}

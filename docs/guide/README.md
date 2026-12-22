@@ -4,7 +4,7 @@ Start with [play locally](../../README.md#play-locally). The repository README d
 
 On small screens, **More** beside the game picker opens the guides and any workshop tools. **Esc** closes the menu and returns focus to **More**. Use **Back to play** to leave a collection or rules page.
 
-Open **Explore all games** or visit `/?guide=games` for an illustrated introduction to all six games. Open **How to play** for the first moves, goal, controls and glossary link for each game. **Play** opens the selected game with its existing local save.
+The site opens on the game library. Use **Explore all games** to return from a game. Direct links such as `/?game=balatro` still open a specific game. Open **How to play** for the first moves, goal, controls and glossary link for each game. **Play** opens the selected game with its existing local save.
 
 Use **Look up a term** or `/?guide=glossary` for the [visual glossary](glossary.md): game mechanics, AI policies and experiment language in plain words, with searchable abbreviations and worked examples.
 

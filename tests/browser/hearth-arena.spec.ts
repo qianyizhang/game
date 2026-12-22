@@ -39,7 +39,7 @@ for (const first of ['classic', 'mixed'] as const) {
     const otherKey = first === 'classic' ? arenaSession.key : bgSession.key;
     const firstLabel = first === 'classic' ? 'Classic' : 'Mixed Rivals';
     const otherLabel = first === 'classic' ? 'Mixed Rivals' : 'Classic';
-    await page.goto('/');
+    await page.goto('/?game=battlegrounds');
     await expect(page.getByRole('heading', { name: 'Who will lead your warband?' })).toBeVisible();
     expect(await reads()).toContain(firstKey);
     expect(await reads()).not.toContain(otherKey);
@@ -81,7 +81,7 @@ test('Mixed Rivals journals every seat, rotates priority, reloads, and preserves
 }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   await page.locator('.hero-choices > button').first().click();
   const classic = await page.evaluate((key) => localStorage.getItem(key), bgSession.key);
@@ -145,7 +145,7 @@ test('an imported arena prefix resumes rivals and exports their accepted command
     seat: 0,
     action: { type: 'endRecruit' },
   }).session;
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   await page.getByRole('button', { name: 'Mixed Rivals', exact: true }).click();
   await page.getByLabel('Import replay file').setInputFiles({

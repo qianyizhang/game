@@ -1,6 +1,6 @@
 # Card Workshop
 
-[Play in your browser](https://qianyizhang.github.io/game/) · [Explore all six games](https://qianyizhang.github.io/game/?guide=games)
+[Open the game library](https://qianyizhang.github.io/game/) · [Play Blindside](https://qianyizhang.github.io/game/?game=balatro)
 
 Six games for learning game design and modifying rules. Each keeps independent saves; no account or backend is required. Saves stay in this browser on this site. Use Export and Import to move a run between local and hosted play.
 
@@ -25,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL. **Explore all games** explains goals, first moves and controls. **Look up a term** opens the visual glossary. On small screens both links are under **More**. **Export** saves replay JSON. **Import** validates and reconstructs accepted commands.
+Open the Vite URL to choose a game. **Play** opens its local save. **How to play** explains goals, first moves and controls. **Explore all games** returns to the library. **Look up a term** opens the visual glossary. On small screens both links are under **More**. **Export** saves replay JSON. **Import** validates and reconstructs accepted commands.
 
 ## Learn and modify
 

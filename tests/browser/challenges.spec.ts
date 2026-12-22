@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('card-workshop.playback-speed', '100'));
 });
 async function openLibrary(page: Page) {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: '◇ Challenges', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Find the better move.' })).toBeVisible();
 }

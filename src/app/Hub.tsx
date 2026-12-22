@@ -42,7 +42,12 @@ export default function Hub() {
       </ContentBoundary>
     );
   const requested = canonicalGameId(query.get('game'));
-  if (query.get('guide') === 'games' || query.get('guide') === 'glossary')
+  const library =
+    !query.has('game') &&
+    query.get('art') !== '3d' &&
+    query.get('workbench') !== 'dcc' &&
+    query.get('screen') !== 'challenges';
+  if (library || query.get('guide') === 'games' || query.get('guide') === 'glossary')
     return (
       <ContentBoundary>
         <Suspense
@@ -129,22 +134,17 @@ function GameHub() {
   }, [artOpen]);
   const challengeEntry = useRef<HTMLElement | null>(null);
   const restoreFocus = useRef(false);
-  const [challengeOpen, setChallengeOpen] = useState(() => {
-    try {
-      return localStorage.getItem('card-workshop.screen') === 'challenges';
-    } catch {
-      return false;
-    }
-  });
+  const [challengeOpen, setChallengeOpen] = useState(
+    () => new URLSearchParams(location.search).get('screen') === 'challenges',
+  );
   const showChallenges = (open: boolean) => {
     if (open) challengeEntry.current = document.activeElement as HTMLElement | null;
     else restoreFocus.current = true;
     setChallengeOpen(open);
-    try {
-      localStorage.setItem('card-workshop.screen', open ? 'challenges' : 'game');
-    } catch {
-      /* Navigation still works without storage. */
-    }
+    const url = new URL(location.href);
+    if (open) url.searchParams.set('screen', 'challenges');
+    else url.searchParams.delete('screen');
+    history.replaceState(null, '', url);
   };
   useEffect(() => {
     if (!challengeOpen && restoreFocus.current) {
@@ -231,20 +231,22 @@ function GameHub() {
               </main>
             }
           >
-            {game === 'night-passage' ? (
+            {game === 'night-passage' || game === 'cartographer' || game === 'diablo2' ? (
               <div className="standalone-game">
-                <GamePicker current={game} onSwitch={change} />
-                <NightPassageApp />
-              </div>
-            ) : game === 'cartographer' ? (
-              <div className="standalone-game">
-                <GamePicker current={game} onSwitch={change} />
-                <CartographerApp />
-              </div>
-            ) : game === 'diablo2' ? (
-              <div className="standalone-game">
-                <GamePicker current={game} onSwitch={change} />
-                <DiabloApp />
+                <GamePicker
+                  current={game}
+                  onSwitch={change}
+                  workshopLinks={!challengeOpen && workshopLinks}
+                />
+                <div className="standalone-stage">
+                  {game === 'night-passage' ? (
+                    <NightPassageApp />
+                  ) : game === 'cartographer' ? (
+                    <CartographerApp />
+                  ) : (
+                    <DiabloApp />
+                  )}
+                </div>
               </div>
             ) : game === 'spire' ? (
               <SpireApp {...cardGameProps} />
@@ -264,14 +266,9 @@ function GameHub() {
               </main>
             }
           >
-            <Challenges onExit={() => showChallenges(false)} />
+            <Challenges onExit={() => showChallenges(false)} tools={workshopLinks} />
           </Suspense>
         )}
-        {challengeOpen ? (
-          <footer className="workshop-links challenge-tools">{workshopLinks}</footer>
-        ) : !GAME_METADATA[game].workshopTools ? (
-          workshopLinks
-        ) : null}
       </div>
       {artOpen && !dccOpen && (
         <Suspense

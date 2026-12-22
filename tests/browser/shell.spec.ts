@@ -65,7 +65,7 @@ test('a loading game keeps navigation available without replacing another game s
     await pending;
     await route.continue();
   });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Play Small Blind' }).click();
   await expect(page.locator('.playing-card')).toHaveCount(8);
   await page.getByLabel('Choose game').selectOption('spire');
@@ -160,7 +160,7 @@ test('a loading challenge can return to the same table with keyboard focus resto
     await pending;
     await route.continue();
   });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Play Small Blind' }).click();
   const cards = page.locator('.playing-card');
   await cards.first().click();
@@ -179,7 +179,7 @@ test('a loading challenge can return to the same table with keyboard focus resto
 test('all game navigation identifies the current view and new-run dialogs have names', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   for (const game of ['balatro', 'spire', 'battlegrounds']) {
     await page.getByLabel('Choose game').selectOption(game);
     const current = page.locator('[aria-current="page"]');
@@ -198,7 +198,7 @@ test('all game navigation identifies the current view and new-run dialogs have n
 });
 
 test('Blindside opens a fresh run from a loss and generates new blank seeds', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Import replay file').setInputFiles('tests/fixtures/blindside-loss.json');
   await page.getByRole('button', { name: 'Start a new run ↗', exact: true }).click();
   const dialog = page.getByRole('dialog');

@@ -13,7 +13,7 @@ test('hero selection, powers, and rival inspection retain their accessible contr
 }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   await expect(page.locator('.hero-choices .hero-art')).toHaveCount(HEROES.length);
   for (const hero of HEROES) {
@@ -44,7 +44,7 @@ test('Spire collections cover every registered item and character changes remain
 }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await expect(page.locator('[data-character-art="ironclad"]')).toBeVisible();
   const contrast = await page.locator('.sts-room').evaluate((room) => {
@@ -168,7 +168,7 @@ test('Spire damage potions retain single-target and area effects through belt us
 });
 
 test('workshop illustrations fit beside the tools on desktop and phone', async ({ page }, info) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Practice lab', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Practice lab' });
   for (const [tab, art] of [

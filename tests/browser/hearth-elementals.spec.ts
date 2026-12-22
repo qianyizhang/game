@@ -11,7 +11,7 @@ const digest = (value: string) => createHash('sha256').update(value).digest('hex
 const rawSave = (page: Page) => page.evaluate((key) => localStorage.getItem(key), practice.key);
 
 async function start(page: Page, seed: string, board: string[]) {
-  await page.goto(process.env.ELEMENTAL_REVIEW_URL ?? '/');
+  await page.goto(process.env.ELEMENTAL_REVIEW_URL ?? '/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   const normal = await page.evaluate((key) => localStorage.getItem(key), bgSession.key);
   await page.getByRole('button', { name: 'Practice lab', exact: true }).click();

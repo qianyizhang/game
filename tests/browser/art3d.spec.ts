@@ -75,7 +75,7 @@ for (const name of studyNames) {
         if (message.text().includes('Creating normalized normal attribute'))
           normalWarnings.push(message.text());
       });
-      await page.goto('/');
+      await page.goto('/?game=balatro');
       const saves = await page.evaluate(() =>
         JSON.stringify(
           Object.fromEntries(

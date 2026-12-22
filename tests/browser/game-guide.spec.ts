@@ -11,7 +11,7 @@ test('illustrated guide explains all games and returns to the saved run', async 
   await expect(page.locator('.playing-card')).toHaveCount(8);
   const before = await page.evaluate((key) => localStorage.getItem(key), blindsideSession.key);
   await page.getByRole('link', { name: 'Explore all games' }).click();
-  await expect(page).toHaveTitle('Game guide · Card Workshop');
+  await expect(page).toHaveTitle('Game library · Card Workshop');
   await expect(page.getByRole('article')).toHaveCount(6);
   await expect(page.locator('.game-guide-plate svg')).toHaveCount(6);
   const names = [
@@ -28,9 +28,11 @@ test('illustrated guide explains all games and returns to the saved run', async 
     const instructions = entry.getByText('How to play', { exact: true });
     await expect(entry.getByRole('link', { name: `Play ${names[i]}`, exact: true })).toBeVisible();
     await instructions.click();
-    await expect(entry.getByRole('heading', { name: 'Your first moves' })).toBeVisible();
-    await expect(entry.getByRole('listitem')).toHaveCount(3);
-    await instructions.click();
+    const dialog = page.getByRole('dialog', { name: names[i], exact: true });
+    await expect(dialog.getByRole('heading', { name: 'Your first moves' })).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveCount(3);
+    await page.keyboard.press('Escape');
+    await expect(instructions).toBeFocused();
     await expect(
       entry.getByRole('link', { name: `Play ${names[i]}`, exact: true }),
     ).toHaveAttribute('href', `?game=${ids[i]}`);
@@ -177,7 +179,7 @@ test('game aliases agree across play, policy review, guides and saved navigation
     await expect(page.getByRole('combobox', { name: 'Choose game' })).toHaveValue(id);
   }
   await page.goto('/');
-  await expect(page.getByRole('combobox', { name: 'Choose game' })).toHaveValue('balatro');
+  await expect(page.getByRole('heading', { name: 'Game library' })).toBeVisible();
 });
 
 test('an explicit game alias works when local storage is unavailable', async ({ page }) => {
@@ -189,4 +191,63 @@ test('an explicit game alias works when local storage is unavailable', async ({ 
   await page.goto('/?game=emberwake');
   await expect(page.getByRole('combobox', { name: 'Choose game' })).toHaveValue('diablo2');
   await expect(page.getByRole('button', { name: 'Begin journey', exact: true })).toBeVisible();
+});
+
+test('library keeps every game in reach and opening instructions leaves the grid in place', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(() => {
+    localStorage.setItem('card-workshop.active-game', 'spire');
+    localStorage.setItem('card-workshop.screen', 'challenges');
+  });
+  await page.goto('/');
+  const games = page.getByRole('article');
+  await expect(games).toHaveCount(6);
+  for (const play of await page.getByRole('link', { name: /^Play / }).all())
+    await expect(play).toBeInViewport({ ratio: 1 });
+  const last = games.last();
+  const position = await last.boundingBox();
+  await games.first().getByRole('button', { name: 'How to play' }).press('Enter');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  expect(await last.boundingBox()).toEqual(position);
+  await page.getByRole('link', { name: 'Play Blindside' }).click();
+  await page.getByRole('button', { name: 'Play Small Blind' }).click();
+  await expect(page.getByRole('button', { name: /Play hand/ })).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Collection', exact: true }).click();
+  const header = page.getByRole('navigation', { name: 'Card Workshop' });
+  await page.locator('.catalogue-card').last().scrollIntoViewIfNeeded();
+  await expect(header).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Back to play' }).click();
+  await expect(page.locator('.playing-card')).toHaveCount(8);
+  await page.getByRole('link', { name: 'Card Workshop', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Game library' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to play' })).toHaveCount(0);
+});
+
+test('the six games open inside a stable laptop frame', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  for (const [game, selector] of [
+    ['balatro', '.play-offer button'],
+    ['spire', '.neow .event-options button'],
+    ['battlegrounds', '.hero-choices > button'],
+    ['diablo2', '.ew-selection .ew-primary'],
+    ['cartographer', '.dc-controls'],
+    ['night-passage', '.np-quay .np-primary'],
+  ]) {
+    await page.goto('/?game=' + game);
+    await expect(page.locator(selector).last()).toBeInViewport({ ratio: 1 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight),
+      game,
+    ).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Begin passage', exact: true }).click();
+  await expect(page.getByLabel('Night Passage combat arena', { exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(page.locator('.np-controls')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('navigation', { name: 'Card Workshop' })).toBeInViewport({
+    ratio: 1,
+  });
 });

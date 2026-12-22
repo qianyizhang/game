@@ -1,6 +1,6 @@
 # Tactical challenges
 
-Accessible via **Challenges** in each game's sidebar. The initial suite contains three deterministic puzzles with explicit objectives and optional hints.
+Open **Challenges** from Blindside, Slay the Spire or Last Hearth. Reloading the challenge URL restores your place. Opening the site root takes you to the game library. The initial suite contains three deterministic puzzles with explicit objectives and optional hints.
 
 | Puzzle                              | Goal                                                                       | Decision                                                       |
 | ----------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------- |

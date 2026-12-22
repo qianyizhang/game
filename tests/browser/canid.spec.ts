@@ -333,7 +333,7 @@ test('Last Hearth presents resolved Stray attacks on the replay clock without ch
   test.setTimeout(browserBudget(60_000));
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: '◇ Challenges', exact: true }).click();
   await page.getByRole('button', { name: 'Open Make room for the Cub' }).click();
   await page.getByRole('button', { name: 'Fight this warband' }).click();

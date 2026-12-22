@@ -416,3 +416,15 @@
     padding: 9px 6px;
   }
 }
+
+@media (min-width: 701px) {
+  .challenge-workspace {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .challenge-main {
+    overflow: auto;
+    width: 100%;
+  }
+}

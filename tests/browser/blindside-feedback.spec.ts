@@ -8,7 +8,7 @@ test('playing a kicker loses a held effect while clearing the selection leaves t
   page,
 }, info) => {
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('Play Small Blind ↗').click();
   const hand = page.locator('.hand-cards');
@@ -96,7 +96,7 @@ test('The Lock warns before spending the last hand without changing which plays 
   expect(start.state.firstHandType).toBe('high');
   expect(start.state.handsLeft).toBe(1);
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Practice lab', exact: true }).click();
   await page.getByLabel('Import practice replay', { exact: true }).setInputFiles({
     name: 'last-hand.json',
@@ -138,7 +138,7 @@ test('illustrated scoring follows recorded card, chip, multiplier and cash effec
   page,
 }, info) => {
   await page.addInitScript(() => localStorage.setItem('card-workshop.playback-speed', '1000'));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const normal = await page.evaluate((key) => localStorage.getItem(key), blindsideSession.key);
   await page.getByRole('button', { name: 'Practice lab', exact: true }).click();
   await page.getByLabel('Scenario seed').fill('SCORE-FEEDBACK-1');
@@ -247,7 +247,7 @@ test('autoplay shows the final scoring card for a full beat before returning to 
 }, info) => {
   await page.clock.install({ time: new Date('2026-12-13T00:00:00Z') });
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: /Play Small Blind/ }).click();
   await page.locator('.playing-card').first().click();
   await page.clock.pauseAt(new Date('2026-12-13T00:01:00Z'));

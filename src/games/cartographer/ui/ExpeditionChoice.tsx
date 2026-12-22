@@ -94,7 +94,7 @@ export function ExpeditionChoice({
   const [rotations, setRotations] = useState<Record<string, Rotation>>({});
   useEffect(() => {
     decision.current?.focus({ preventScroll: true });
-    decision.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    decision.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }, [draft]);
   return (
     <>

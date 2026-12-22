@@ -9,7 +9,7 @@ test('shield loss stays distinct from health damage while combat can be inspecte
 }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   const normal = await page.evaluate((key) => localStorage.getItem(key), bgSession.key);
   await page.getByRole('button', { name: 'Practice lab', exact: true }).click();

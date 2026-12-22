@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { ChallengePlayer } from './ChallengePlayer';
 import { jokerOrderChallenge } from '../games/balatro/application/challenges';
 import { poisonChallenge } from '../games/spire/application/challenges';
@@ -41,7 +41,7 @@ function status<S extends { seed: string }, C>(definition: Challenge<S, C>) {
     return { label: 'Saved progress needs attention', action: 'Open puzzle', cleared: false };
   }
 }
-export default function Challenges({ onExit }: { onExit: () => void }) {
+export default function Challenges({ onExit, tools }: { onExit: () => void; tools: ReactNode }) {
   const [selected, setSelected] = useState(() => {
     try {
       const id = localStorage.getItem(SELECTION);
@@ -168,6 +168,7 @@ export default function Challenges({ onExit }: { onExit: () => void }) {
             renderBoard={(props) => <HearthChallengeBoard {...props} />}
           />
         )}
+        <footer className="workshop-links challenge-tools">{tools}</footer>
       </main>
     </div>
   );

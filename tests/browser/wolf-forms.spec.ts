@@ -35,7 +35,7 @@ test('Wolf form selection and keyboard alignment deliver exact separate models a
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const saves = await page.evaluate(() =>
     JSON.stringify(
       Object.fromEntries(

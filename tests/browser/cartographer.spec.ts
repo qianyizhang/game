@@ -200,6 +200,9 @@ test(
     await first.getByRole('button', { name: /^Place / }).click();
     await expect(page.getByRole('group', { name: 'Tactical room' })).toBeFocused();
     await expect(page.locator('.dc-enemy-card')).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(
+      true,
+    );
     const before = await page.evaluate((key) => localStorage.getItem(key)!, SAVE_KEY);
     await page.reload();
     await expect(page.locator('.dc-board')).toHaveAttribute(

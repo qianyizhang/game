@@ -11,7 +11,7 @@ test('ordinary game routes leave 3D modules unloaded', async ({ page }) => {
     if (/\/src\/art3d\/|\/packages\/dcc-workbench\/|\/three(?:\.js|\/)/.test(request.url()))
       requests.push(request.url());
   });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await expect(page.getByLabel('Choose game')).toBeVisible();
   for (const game of ['spire', 'battlegrounds', 'balatro']) {
     await page.getByLabel('Choose game').selectOption(game);

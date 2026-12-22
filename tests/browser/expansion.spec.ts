@@ -28,7 +28,7 @@ test('Blindside resets an imported timeline but keeps completed scoring after a 
       mimeType: 'application/json',
       buffer: Buffer.from(saved),
     });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await importScored();
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await page.getByLabel('Resolution event').fill('1');
@@ -53,7 +53,7 @@ test('Silent setup, paced events, safe practice branches, mod previews and local
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('card-workshop.playback-speed', '-1'));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await page.getByLabel('Character', { exact: true }).selectOption('silent');
   await page.getByLabel('Ascension', { exact: true }).selectOption('5');
@@ -125,7 +125,7 @@ test('checkpoint recovery preserves unreadable data and restores a named branch'
   await page.addInitScript((key) => {
     localStorage.setItem(key, '{unreadable checkpoints');
   }, key);
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await page.getByRole('button', { name: 'Obtain +8 Max HP', exact: true }).click();
   const normal = await raw(page, spireSession.key);
@@ -165,7 +165,7 @@ test('Blindside booster choices and vouchers remain playable on a phone', async 
   page,
 }, info) => {
   await page.addInitScript(() => localStorage.setItem('card-workshop.playback-speed', '100'));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const replay = blindsideSession.decode(
     readFileSync('tests/fixtures/blindside-win.json', 'utf8'),
   ).replay;
@@ -217,7 +217,7 @@ test('storage failure keeps accepted play exportable and never claims it was sav
       throw new DOMException('Full', 'QuotaExceededError');
     };
   });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await page.getByRole('button', { name: 'Obtain +8 Max HP', exact: true }).click();
   await expect(page.locator('.sts-map-scroll')).toBeVisible();

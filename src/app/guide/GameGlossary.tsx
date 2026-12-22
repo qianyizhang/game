@@ -51,7 +51,7 @@ export default function Glossary() {
   const termHref = (id: string) =>
     `?guide=glossary&term=${id}${initial.game ? '&game=' + initial.game : ''}#term-${id}`;
   return (
-    <>
+    <div className="library-shell">
       <WorkshopHeader page="glossary" game={initial.game} />
       <main className="game-guide glossary">
         <header className="game-guide-intro">
@@ -219,6 +219,6 @@ export default function Glossary() {
           <a href="#glossary-title">Back to top ↑</a>
         </footer>
       </main>
-    </>
+    </div>
   );
 }

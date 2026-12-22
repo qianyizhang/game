@@ -31,7 +31,7 @@ async function savedPlanets(page: Page) {
 
 async function importPlanetShop(page: Page) {
   await page.addInitScript(() => localStorage.setItem('card-workshop.playback-speed', '100'));
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Import replay file').setInputFiles({
     name: 'planet-shop.json',
     mimeType: 'application/json',
@@ -58,7 +58,7 @@ for (const collection of collections) {
       if (message.type() === 'error') errors.push(message.text());
     });
     await page.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await page.getByLabel('Choose game').selectOption(collection.game);
     await page.getByRole('button', { name: /Collection/ }).click();
     const cards = page.locator(collection.cards);
@@ -96,7 +96,7 @@ for (const collection of collections) {
 test('illustrated playing cards retain keyboard selection and readable ranks', async ({
   page,
 }, info) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: 'Play Small Blind' }).click();
   const cards = page.locator('.playing-card');
   await expect(cards).toHaveCount(8);

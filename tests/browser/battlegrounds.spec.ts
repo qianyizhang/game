@@ -34,7 +34,7 @@ test(
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await page.getByLabel('Choose game').selectOption('battlegrounds');
     await expect(page.getByRole('heading', { name: 'Who will lead your warband?' })).toBeVisible();
     await page.locator('.hero-choices > button').first().click();
@@ -156,7 +156,7 @@ test('reordering the warband preserves the displayed buff target', async ({ page
 test('Battlegrounds triples, Discover, legal victory, invalid import and phone controls', async ({
   page,
 }, info) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('battlegrounds');
   await loadUntil(page, (s) => s.players[0].discover.length > 0);
   await expect(
@@ -193,7 +193,7 @@ for (const hero of ['archivist', 'oathkeeper']) {
   test(`${hero} power is playable, persisted and isolated from v4 saves`, async ({
     page,
   }, info) => {
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await page.evaluate(() =>
       localStorage.setItem('card-workshop.last-hearth.v4', 'legacy-save-preserved'),
     );

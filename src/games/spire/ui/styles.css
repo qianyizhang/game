@@ -595,3 +595,52 @@
 .spire-theme .sts-room .muted {
   color: #746855;
 }
+
+@media (min-width: 960px) {
+  .spire-table:has(.neow) {
+    padding-block: 12px;
+  }
+  .spire-table:has(.neow) :is(.round-strip, .relic-rack, .adventure-notice) {
+    margin: 0 0 8px;
+  }
+  .spire-table:has(.neow) .adventure-notice {
+    padding-block: 6px;
+  }
+  .sts-room.neow {
+    padding: clamp(12px, 2vh, 24px) 22px !important;
+    min-height: 0;
+  }
+  .neow .sts-intro {
+    margin-bottom: 12px;
+  }
+  .neow .sts-intro .fighter-portrait {
+    height: clamp(110px, 16dvh, 190px);
+    width: auto;
+  }
+  .neow .sts-intro h1 {
+    font-size: 32px;
+    margin: 4px 0;
+  }
+  .neow p {
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 4px 0;
+  }
+  .neow .run-options {
+    margin: 10px 0;
+  }
+  .neow h2 {
+    font-size: 24px;
+    margin: 12px 0 0;
+  }
+  .neow .event-options {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .neow .event-options > button {
+    padding: 10px 14px;
+  }
+}

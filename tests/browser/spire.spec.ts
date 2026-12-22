@@ -190,7 +190,7 @@ test(
     await page.setViewportSize({ width: 1366, height: 768 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await page.getByLabel('Choose game').selectOption('spire');
     await expect(page.getByRole('heading', { name: 'The Ironclad' })).toBeVisible();
     await page.getByRole('button', { name: 'Obtain +8 Max HP', exact: true }).click();
@@ -276,7 +276,7 @@ test(
 test('Spire shop, campfire upgrades, legal victory replay and phone layout', async ({
   page,
 }, info) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await loadPhase(page, 'shop');
   const before = await saved(page);
@@ -349,7 +349,7 @@ test('Spire boss relic tradeoffs, suspended card choice, and legacy save isolati
   await page.addInitScript(() =>
     localStorage.setItem('card-workshop.emberpath.v1', 'legacy-save-kept'),
   );
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await loadPhase(page, 'bossRelic');
   const before = await saved(page);
@@ -390,7 +390,7 @@ test('phone map edges reach their rooms and the combat hand scrolls within the v
   page,
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Choose game').selectOption('spire');
   await page.getByRole('button', { name: 'Obtain +8 Max HP', exact: true }).click();
   const distances = await page.locator('.sts-map-canvas').evaluate((canvas) => {

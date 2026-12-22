@@ -14,7 +14,7 @@ test('engine-generated attempts clear all live puzzles through the existing impo
     { key: blindsideSession.key, value: normal },
   );
   const reports = solveWorkshopChallenges();
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: '◇ Challenges', exact: true }).click();
   for (const report of reports) {
     expect(report.status).toBe('solved');

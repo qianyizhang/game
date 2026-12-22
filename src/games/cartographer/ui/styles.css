@@ -805,3 +805,115 @@
     display: none;
   }
 }
+
+@media (min-width: 1000px) {
+  .dc-app {
+    min-height: 100%;
+    padding-block: 12px;
+  }
+  .dc-header {
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+  }
+  .dc-header h1 {
+    font-size: 30px;
+  }
+  .dc-header p:not(.dc-eyebrow) {
+    margin: 4px 0 0;
+    font-size: 12px;
+  }
+  .dc-header .dc-eyebrow {
+    margin-bottom: 4px;
+  }
+  .dc-run-tools {
+    display: flex;
+    align-items: end;
+    justify-content: end;
+    flex-wrap: wrap;
+    max-width: 68%;
+  }
+  .dc-run-tools label {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .dc-run-tools button {
+    min-height: 38px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .dc-run-tools small {
+    flex-basis: 100%;
+    text-align: right;
+  }
+  .dc-stats {
+    margin-bottom: 10px;
+  }
+  .dc-stats > div {
+    padding: 8px 12px;
+    gap: 3px;
+  }
+  .dc-stats strong {
+    font-size: 20px;
+  }
+  .dc-workspace {
+    gap: 16px;
+  }
+  .dc-app:has(.dc-draft) .dc-workspace {
+    display: none;
+  }
+  .dc-app .dc-draft {
+    margin: 6px 0;
+    padding: 14px;
+  }
+  .dc-mini {
+    max-width: clamp(116px, 100dvh - 625px, 170px);
+  }
+  .dc-offers {
+    margin-top: 12px;
+  }
+  .dc-offers article {
+    gap: 6px;
+    padding: 12px;
+  }
+  .dc-board-panel {
+    padding: 12px 18px;
+  }
+  .dc-board-panel .dc-eyebrow {
+    margin-bottom: 2px;
+  }
+  .dc-board-panel h2 {
+    font-size: 22px;
+  }
+  .dc-room-copy {
+    margin: 4px 0;
+  }
+  .dc-sidebar {
+    position: relative;
+    contain: size;
+    align-self: stretch;
+    overflow: auto;
+    padding: 4px;
+  }
+  .dc-tactics {
+    grid-template-columns: minmax(0, 1fr) minmax(236px, 32%);
+    align-items: center;
+  }
+  .dc-tactics .dc-board {
+    max-width: clamp(300px, 100dvh - 442px, 570px);
+  }
+  .dc-tactics .dc-controls[data-fighting='false'] {
+    flex-direction: column;
+  }
+  .dc-tactics .dc-controls[data-fighting='true'] .dc-actions button {
+    min-height: 70px;
+  }
+  .dc-tactics .dc-legend {
+    justify-content: center;
+    padding-top: 8px;
+  }
+  .dc-hint {
+    margin-top: 6px;
+  }
+}

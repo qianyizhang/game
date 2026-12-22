@@ -160,7 +160,7 @@ export default function CartographerApp() {
   useEffect(() => {
     if (previousDecision.current && !decisionOpen) {
       board.current?.focus({ preventScroll: true });
-      tactics.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      tactics.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
     previousDecision.current = decisionOpen;
   }, [decisionOpen]);
@@ -437,29 +437,31 @@ export default function CartographerApp() {
                 <span>↑ Unexplored doorway</span>
               </div>
             </div>
-            <TurnControls
-              turn={{
-                player: s.player,
-                combat: combatProfile(s),
-                room,
-                tiles,
-                enemies,
-                relics: s.relics,
-                cleared: s.cleared,
-              }}
-              selected={selected}
-              busy={busy}
-              send={send}
-            />
+            <div className="dc-turn-panel">
+              <TurnControls
+                turn={{
+                  player: s.player,
+                  combat: combatProfile(s),
+                  room,
+                  tiles,
+                  enemies,
+                  relics: s.relics,
+                  cleared: s.cleared,
+                }}
+                selected={selected}
+                busy={busy}
+                send={send}
+              />
+              {atDoor && !enemies.length && !busy && (
+                <button
+                  className="dc-primary dc-explore"
+                  onClick={() => send({ type: 'explore', direction: atDoor.direction })}
+                >
+                  Explore {atDoor.direction} · draft a room
+                </button>
+              )}
+            </div>
           </div>
-          {atDoor && !enemies.length && !busy && (
-            <button
-              className="dc-primary dc-explore"
-              onClick={() => send({ type: 'explore', direction: atDoor.direction })}
-            >
-              Explore {atDoor.direction} · draft a room
-            </button>
-          )}
           <p className="dc-hint">
             Arrows / WASD to move · E at a doorway · Space to brace. Select an enemy, then an
             action. Each preview shows your life after the marked attacks resolve.
@@ -571,19 +573,19 @@ export default function CartographerApp() {
               permanent upgrades between runs.
             </p>
           </details>
+          <section className="dc-journal">
+            <p className="dc-eyebrow">FIELD NOTES</p>
+            <ol aria-live="polite">
+              {s.log.slice(-4).map((entry, i) => (
+                <li key={`${i}:${entry}`}>{entry}</li>
+              ))}
+            </ol>
+          </section>
         </aside>
       </div>
       {decisionOpen && (
         <ExpeditionChoice key={`${s.seed}:${s.layout.rooms.length}`} state={s} send={send} />
       )}
-      <section className="dc-journal">
-        <p className="dc-eyebrow">FIELD NOTES</p>
-        <ol aria-live="polite">
-          {s.log.slice(-4).map((entry, i) => (
-            <li key={`${i}:${entry}`}>{entry}</li>
-          ))}
-        </ol>
-      </section>
     </main>
   );
 }

@@ -49,7 +49,7 @@ for (const game of games) {
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await page.getByLabel('Choose game').selectOption(game.id);
     const input = page.getByLabel('Import replay file');
     const before = await page.evaluate((key) => localStorage.getItem(key), game.key);
@@ -92,7 +92,7 @@ for (const game of games) {
 }
 
 test('a later replay import supersedes a pending read', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   const input = page.getByLabel('Import replay file');
   await input.setInputFiles({
     name: 'delayed.json',
@@ -117,7 +117,7 @@ test('a later replay import supersedes a pending read', async ({ page }) => {
 });
 
 test('leaving a game cancels its pending replay import', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByLabel('Import replay file').setInputFiles({
     name: 'delayed.json',
     mimeType: 'application/json',

@@ -6,6 +6,9 @@ test('the published build loads every game and keeps replay navigation inside th
 }) => {
   const picker = page.getByLabel('Choose game');
   await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Game library' })).toBeVisible();
+  await page.getByRole('link', { name: 'Play Blindside', exact: true }).click();
+  await expect(page).toHaveURL(`${baseURL}?game=balatro`);
   await page.getByRole('button', { name: 'Play Small Blind' }).click();
   await expect(page.locator('.playing-card')).toHaveCount(8);
   await page.reload();

@@ -11,7 +11,7 @@ for (const width of [320, 768, 1440]) {
     page,
   }, info) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto('/');
+    await page.goto('/?game=balatro');
     await page.getByRole('button', { name: '◇ Challenges', exact: true }).click();
     await expect(page.locator('.challenge-tile > [data-challenge-art]')).toHaveCount(3);
     await expect(page.locator('.challenge-illustrated-status')).toHaveText([

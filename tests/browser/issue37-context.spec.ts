@@ -107,8 +107,8 @@ test('capture matched opening Joker collection, held rack and shop at desktop an
   await page.addInitScript(() => localStorage.setItem('card-workshop.playback-speed', '1000'));
   const collectionBounds: Record<string, Awaited<ReturnType<typeof collection>>> = {};
   for (const [label, url] of [
-    ['baseline', 'http://127.0.0.1:4174/'],
-    ['candidate', 'http://127.0.0.1:4173/'],
+    ['baseline', 'http://127.0.0.1:4174/?game=balatro'],
+    ['candidate', 'http://127.0.0.1:4173/?game=balatro'],
   ]) {
     for (const viewport of [
       { name: 'desktop', width: 1440, height: 1080 },

@@ -34,7 +34,7 @@ test('the deal and live scoring sound once, while inspection and restores stay s
   const notes = () => page.evaluate(() => window.tableAudio.notes);
   const save = () => page.evaluate((key) => localStorage.getItem(key), blindsideSession.key);
   const button = (name: string) => page.getByRole('button', { name, exact: true });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   expect(await notes()).toBe(0);
   await page.getByRole('button', { name: /Play Small Blind/ }).click();
   const dealt = await notes();
@@ -91,7 +91,7 @@ test('a blocked audio device and reduced motion still allow a complete hand', as
       },
     });
   });
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   await page.getByRole('button', { name: /Play Small Blind/ }).click();
   await expect(page.locator('.card-column').first()).toHaveCSS('animation-name', 'none');
   await page.locator('.playing-card').first().click();

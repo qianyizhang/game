@@ -56,7 +56,8 @@
 }
 .game-guide-copy {
   padding: 22px;
-  display: flow-root;
+  display: flex;
+  flex-direction: column;
 }
 .game-guide-genre,
 .game-guide-reference {
@@ -82,8 +83,7 @@
   display: flex;
   justify-content: space-between;
   gap: 18px;
-  float: right;
-  margin-left: 8px;
+
   background: #204b3e;
   color: #faf0d7;
   padding: 11px 18px;
@@ -94,26 +94,64 @@
 .game-guide-play:hover {
   background: #36634c;
 }
-.game-guide-copy summary {
-  cursor: pointer;
-  width: fit-content;
-  padding: 12px 0;
+
+.game-guide-actions,
+.game-instructions header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.game-guide-actions {
+  margin-top: auto;
+}
+.game-guide-actions button,
+.game-instructions header button {
+  border: 1px solid #878f7e;
+  background: transparent;
+  color: #264537;
   font-size: 14px;
   font-weight: 600;
+  padding: 10px 14px;
 }
-.game-guide-copy summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.game-guide-actions button:hover:not(:disabled),
+.game-instructions header button:hover:not(:disabled) {
+  background: #ede4cb;
 }
-.game-guide-reference {
-  clear: both;
-  margin-top: 12px;
-  border-top: 1px solid #d6ceb6;
-  padding-top: 18px;
-}
-.game-guide-copy details {
-  font-size: 14px;
+.game-instructions {
+  width: min(560px, 94vw);
+  max-height: 90dvh;
+  color: #263d35;
+  background: #fff9e9;
+  border: 0;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 15px;
   line-height: 1.55;
+}
+.game-instructions[open] {
+  display: flex;
+  flex-direction: column;
+}
+.game-instructions::backdrop {
+  background: #061814bb;
+}
+.game-instructions header,
+.game-instructions .game-guide-actions {
+  padding: 18px 24px;
+  background: #f1e8d3;
+}
+.game-instructions h2,
+.game-instructions aside {
+  margin: 0;
+}
+.game-instructions-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 24px;
+}
+.game-instructions-body:focus-visible {
+  outline-offset: -4px;
 }
 .game-guide h3 {
   font-size: 12px;
@@ -210,5 +248,76 @@
     padding: 8px 0;
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
+}
+
+.library-shell {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.library-shell .game-guide {
+  min-height: 0;
+  overflow: auto;
+}
+.library-shell .game-guide-card {
+  display: flex;
+  flex-direction: column;
+}
+.game-guide-copy {
+  flex: 1;
+}
+@media (min-width: 960px) {
+  .library-shell .game-guide:not(.glossary) {
+    display: grid;
+    grid-template-rows: auto minmax(min-content, 1fr);
+    padding-inline: max(24px, calc((100% - 1220px) / 2));
+  }
+  .library-shell .game-guide-intro {
+    padding: clamp(12px, 2.2dvh, 28px) 0;
+  }
+  .library-shell h1 {
+    font-size: clamp(36px, 5.4dvh, 58px);
+  }
+  .library-shell .game-guide-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(min-content, 1fr));
+    align-items: stretch;
+    gap: clamp(12px, 2dvh, 24px);
+    padding-block: clamp(14px, 2.4dvh, 30px);
+  }
+  .game-guide-plate {
+    position: relative;
+    background: #183c33;
+    border-radius: 8px 8px 0 0;
+    flex: 1 0 104px;
+    overflow: hidden;
+  }
+  .game-guide-plate svg {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .game-guide-copy {
+    flex: 0 0 auto;
+    padding: clamp(12px, 1.8dvh, 22px) 18px;
+  }
+  .game-guide-genre {
+    margin-bottom: 3px;
+  }
+  .game-guide-card h2 {
+    font-size: clamp(23px, 2.2vw, 30px);
+    margin-bottom: 4px;
+  }
+  .game-guide-hook {
+    margin-bottom: clamp(8px, 1.4dvh, 18px);
+    line-height: 1.4;
+  }
+  .library-shell .game-guide:not(.glossary) footer {
+    display: none;
   }
 }

@@ -7,16 +7,18 @@ export function WorkshopHeader({
   page,
   children,
   links,
+  extra,
 }: {
   game?: GameId;
   page?: 'games' | 'glossary';
   children?: ReactNode;
   links?: string;
+  extra?: ReactNode;
 }) {
   const suffix = game ? `&game=${game}` : '';
   return (
     <nav className="workshop-masthead" aria-label="Card Workshop">
-      <a className="workshop-brand" href={`?guide=games${suffix}`}>
+      <a className="workshop-brand" href="./">
         Card <em>Workshop</em>
       </a>
       {children}
@@ -30,15 +32,16 @@ export function WorkshopHeader({
         >
           Look up a term
         </a>
-        {page ? (
-          <a className="return-game" href={game ? `?game=${game}` : './'}>
-            {game ? 'Return to ' + GAME_METADATA[game].name : 'Back to play'}
+        {page && game ? (
+          <a className="return-game" href={`?game=${game}`}>
+            Return to {GAME_METADATA[game].name}
           </a>
         ) : (
           <a href="?prototype=scrapyard" aria-label="Try Scrapyard · horde prototype →">
             Scrapyard <small>Prototype</small>
           </a>
         )}
+        {extra}
       </div>
     </nav>
   );
@@ -70,7 +73,7 @@ export function GamePicker({
         toggle.current.focus();
       }}
     >
-      <WorkshopHeader game={current} links={links}>
+      <WorkshopHeader game={current} links={links} extra={!children && workshopLinks}>
         <select
           aria-label="Choose game"
           value={current}
@@ -87,7 +90,7 @@ export function GamePicker({
           ref={toggle}
           className="game-more"
           aria-expanded={open}
-          aria-controls={workshopLinks ? `${links} ${links}-workshop` : links}
+          aria-controls={children && workshopLinks ? `${links} ${links}-workshop` : links}
           onClick={() => setOpen(!open)}
         >
           More <span aria-hidden="true">{open ? '▴' : '▾'}</span>

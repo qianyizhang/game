@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test('all three legal losses render and restarting one game preserves the others', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?game=balatro');
   for (const [game, heading] of [
     ['balatro', 'Another hand. Another idea.'],
     ['spire', 'Defeat'],
@@ -50,7 +50,7 @@ test('a corrupt stored run is archived before replacement, and valid Spire impor
     },
     { key: spireSession.key },
   );
-  await page.goto('/');
+  await page.goto('/?game=spire');
   await expect(page.getByRole('alert')).toContainText('Save could not be loaded');
   expect(await page.evaluate((key) => localStorage.getItem(key), spireSession.key)).toBe(
     '{broken save',
