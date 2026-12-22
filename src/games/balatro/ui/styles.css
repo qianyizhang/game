@@ -824,29 +824,102 @@
   margin: 0 4px;
   padding: 6px 8px;
 }
+
+.balatro-theme .table-area:has(.blind-setup) .inventory-header:not(:has(+ .joker-rack)),
+.balatro-theme .table-area:has(.blind-setup) .consumable-bar:not(:has(.pocket)) {
+  display: none;
+}
+.balatro-theme .playmat:has(.blind-setup) {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
 .blind-intro.blind-setup {
-  padding: 22px;
+  padding: 0;
 }
 .setup-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 150px;
+  text-align: left;
+  background: #f3e7ca;
+  color: #173b30;
+  border-radius: 8px;
+  padding: 22px 37% 22px 26px;
+}
+.setup-heading h1 {
+  color: inherit;
+  font-size: clamp(34px, 3.2vw, 54px);
+  margin: 0;
+}
+.setup-heading h1 em {
+  color: #9c432a;
+}
+.setup-title p {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 10px 0 0;
+}
+.setup-cards {
+  position: absolute;
+  width: 36%;
+  height: 100%;
+  right: 0;
+}
+.setup-cards .blindside-poker-art {
+  position: absolute;
+  width: 42%;
+  height: auto;
+  top: 18%;
+  left: 28%;
+  padding: 4%;
+  border-radius: 6%;
+  background: #fffae9;
+  border: 1px solid #bb9c6d;
+  box-shadow: 0 5px 13px #46381b42;
+  transform: rotate(5deg);
+}
+.setup-cards svg:first-child {
+  transform: rotate(-15deg);
+  left: 8%;
+  top: 26%;
+}
+.setup-cards svg:last-child {
+  transform: rotate(22deg);
+  left: 48%;
+  top: 32%;
+}
+.setup-settings {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
-.setup-heading h1 {
-  font-size: clamp(26px, 2.35vw, 40px);
+.setup-settings:not(:empty) {
+  margin-top: 18px;
+}
+.setup-settings h2 {
+  font:
+    22px Georgia,
+    serif;
+  letter-spacing: -0.025em;
   margin: 0;
 }
-.setup-heading label {
-  font-size: 12px;
-  color: #c7d4bd;
+.setup-settings label {
+  font-size: 13px;
+  color: #d3dece;
 }
-.setup-heading select {
+.setup-settings select {
+  max-width: 100%;
   margin-left: 5px;
-  font-size: 12px;
-  border: 1px solid #627f6d;
-  border-radius: 6px;
+  font-size: 13px;
+  border: 1px solid #769784;
+  border-radius: 5px;
   color: var(--ink);
   background: #122e27;
   padding: 8px;
@@ -854,13 +927,9 @@
 .deck-picker {
   min-width: 0;
   padding: 0;
-  margin: 20px 0;
+  margin: 10px 0 20px;
   text-align: left;
   border: none;
-}
-.deck-picker .eyebrow {
-  padding: 0;
-  margin-bottom: 8px;
 }
 .deck-picker > div,
 .blind-options {
@@ -884,7 +953,8 @@
 }
 .deck-picker label:has(:checked) {
   border-color: var(--gold);
-  background: #394a31;
+  background: #314d3a;
+  box-shadow: inset 0 0 0 1px var(--gold);
   color: #ffe4a7;
 }
 .deck-picker input {
@@ -917,7 +987,8 @@
   font-size: 15px;
 }
 .blind-options .play-offer {
-  background: #274838;
+  background: #214c3c;
+  border-color: #7a9977;
 }
 .blind-options .blindside-emblem,
 .blind-options .skip-offer .shop-art {
@@ -941,10 +1012,37 @@
   font-size: 11px;
   color: #c4d7c4;
 }
-.balatro-theme .playmat:has(.blind-setup) {
-  min-height: 0;
-}
 @media (min-width: 701px) {
+  .blind-options > div {
+    display: grid;
+    grid-template-columns: minmax(65px, 25%) 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 16px;
+    text-align: left;
+    align-items: start;
+    padding: 20px;
+  }
+  .blind-options .blindside-emblem,
+  .blind-options .skip-offer .shop-art {
+    width: 100%;
+    grid-area: 1/1/3/2;
+  }
+  .blind-options :is(button, small) {
+    grid-column: 1/-1;
+    text-align: center;
+  }
+  .blind-options button {
+    justify-content: center;
+  }
+  .blind-options strong {
+    font:
+      21px/1.16 Georgia,
+      serif;
+    letter-spacing: -0.025em;
+  }
+  .blind-options small {
+    font-size: 12px;
+  }
   .balatro-theme .round-strip {
     margin-bottom: 16px;
   }
@@ -979,9 +1077,22 @@
   }
 }
 @media (max-width: 700px) {
-  .blind-intro.blind-setup {
-    padding: 14px;
+  .setup-heading {
+    padding: 16px 32% 16px 16px;
+    min-height: 120px;
   }
+  .setup-heading h1 {
+    font-size: 28px;
+  }
+  .setup-title p {
+    font-size: 12px;
+  }
+  .setup-cards {
+    width: 40%;
+    right: -6%;
+    height: 90px;
+  }
+
   .deck-picker > div {
     grid-template-columns: 1fr;
     gap: 6px;
@@ -1000,8 +1111,5 @@
   .deck-picker small {
     margin: 0;
     font-size: 11px;
-  }
-  .setup-heading {
-    justify-content: center;
   }
 }

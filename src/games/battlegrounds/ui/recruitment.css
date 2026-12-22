@@ -86,15 +86,6 @@
   font-weight: 400;
 }
 @media (min-width: 960px) {
-  .battlegrounds-theme .topbar:has(.practice-banner) .breadcrumb {
-    display: none;
-  }
-  .battlegrounds-theme .topbar:has(.practice-banner) .topbar-actions {
-    margin-left: auto;
-  }
-  .app-shell.battlegrounds-theme:has(.recruit-table) .topbar {
-    min-height: 52px;
-  }
   .hearth-table.recruit-table {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(244px, 30%, 320px);
@@ -280,7 +271,7 @@
     max-width: 73px;
   }
   .recruit-table .empty-minion {
-    min-height: 96px;
+    min-height: 72px;
     flex-basis: 92px;
   }
   .recruit-table .unit-controls {

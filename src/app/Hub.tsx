@@ -267,7 +267,11 @@ function GameHub() {
             <Challenges onExit={() => showChallenges(false)} />
           </Suspense>
         )}
-        {!GAME_METADATA[game].workshopTools || challengeOpen ? workshopLinks : null}
+        {challengeOpen ? (
+          <footer className="workshop-links challenge-tools">{workshopLinks}</footer>
+        ) : !GAME_METADATA[game].workshopTools ? (
+          workshopLinks
+        ) : null}
       </div>
       {artOpen && !dccOpen && (
         <Suspense

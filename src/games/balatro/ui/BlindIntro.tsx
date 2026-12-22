@@ -2,7 +2,7 @@ import { currentBoss, targetFor } from '../content/blinds';
 import { STARTING_DECKS, isStartingDeck } from '../content/startingDecks';
 import { blindResources, interestOnClear } from '../domain/game';
 import { DIFFICULTIES, type Command, type RunState } from '../domain/types';
-import { BossArt } from './Artwork';
+import { BossArt, PokerArt } from './Artwork';
 import { SkipBlind } from './ShopExtras';
 
 export function BlindIntro({
@@ -15,12 +15,24 @@ export function BlindIntro({
   dispatch: (command: Command) => boolean;
 }) {
   const { handsLeft, discardsLeft } = blindResources(run);
+  const chooseDeck = run.version >= 6 && !run.setupLocked;
   return (
     <section className="blind-intro blind-setup">
       <div className="setup-heading">
-        <h1>
-          Every hand <em>has potential.</em>
-        </h1>
+        <div className="setup-title">
+          <h1>
+            Every hand <em>has potential.</em>
+          </h1>
+          <p>Build poker hands and collect Jokers to beat each blind.</p>
+        </div>
+        <div className="setup-cards" aria-hidden="true">
+          <PokerArt rank={12} suit="clubs" />
+          <PokerArt rank={13} suit="hearts" />
+          <PokerArt rank={14} suit="spades" />
+        </div>
+      </div>
+      <div className="setup-settings">
+        {chooseDeck && <h2 id="starting-deck">Starting deck</h2>}
         {run.version >= 5 && !run.setupLocked && (
           <label>
             Difficulty{' '}
@@ -49,9 +61,8 @@ export function BlindIntro({
           </label>
         )}
       </div>
-      {run.version >= 6 && !run.setupLocked && (
-        <fieldset className="deck-picker">
-          <legend className="eyebrow">Starting deck</legend>
+      {chooseDeck && (
+        <fieldset className="deck-picker" aria-labelledby="starting-deck">
           <div>
             {Object.entries(STARTING_DECKS).map(([id, deck]) => (
               <label key={id}>

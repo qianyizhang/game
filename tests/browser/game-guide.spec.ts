@@ -25,8 +25,12 @@ test('illustrated guide explains all games and returns to the saved run', async 
   const ids = ['balatro', 'spire', 'battlegrounds', 'diablo2', 'cartographer', 'night-passage'];
   for (let i = 0; i < names.length; i++) {
     const entry = page.getByRole('article', { name: names[i], exact: true });
+    const instructions = entry.getByText('How to play', { exact: true });
+    await expect(entry.getByRole('link', { name: `Play ${names[i]}`, exact: true })).toBeVisible();
+    await instructions.click();
     await expect(entry.getByRole('heading', { name: 'Your first moves' })).toBeVisible();
     await expect(entry.getByRole('listitem')).toHaveCount(3);
+    await instructions.click();
     await expect(
       entry.getByRole('link', { name: `Play ${names[i]}`, exact: true }),
     ).toHaveAttribute('href', `?game=${ids[i]}`);
@@ -61,6 +65,7 @@ test('glossary translates chat terms, finds abbreviations and teaches Block on p
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/?guide=games');
+  await page.getByRole('article', { name: 'Slay the Spire' }).getByText('How to play').click();
   await page.getByRole('link', { name: 'Terms for Slay the Spire' }).click();
   await expect(page.getByRole('combobox', { name: 'Glossary topic' })).toHaveValue('spire');
   const search = page.getByRole('searchbox', { name: 'Search terms and abbreviations' });
@@ -91,7 +96,7 @@ test('glossary translates chat terms, finds abbreviations and teaches Block on p
   }
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(search).toHaveValue('');
-  await page.getByText('Translate sentences from the linked chat', { exact: true }).click();
+  await page.getByText('Examples from a workshop discussion', { exact: true }).click();
   await page.getByRole('link', { name: 'Spheric Guardian', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Spheric Guardian', exact: true })).toBeFocused();
   await expect(page.getByRole('article', { name: 'Spheric Guardian', exact: true })).toContainText(
@@ -102,6 +107,10 @@ test('glossary translates chat terms, finds abbreviations and teaches Block on p
     page.getByRole('heading', { name: 'Spheric Guardian', exact: true }),
   ).toBeInViewport();
   await page.getByRole('link', { name: 'Block ↗', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Return to Slay the Spire' })).toHaveAttribute(
+    'href',
+    '?game=spire',
+  );
   const block = page.getByRole('article', { name: 'Block', exact: true });
   await expect(block.getByText('4 HP lost', { exact: true })).toBeVisible();
   await block.getByRole('slider', { name: 'Incoming damage', exact: true }).press('ArrowRight');

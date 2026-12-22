@@ -1,14 +1,12 @@
 /** Navigation identity only. Replay formats and save keys remain game-owned. */
 export const GAME_METADATA = {
-  balatro: { name: 'Blindside', icon: '♠', detail: 'Balatro', workshopTools: true },
-  spire: { name: 'Slay the Spire', icon: '↑', detail: '', workshopTools: true },
-  battlegrounds: { name: 'Last Hearth', icon: '⚑', detail: 'Battlegrounds', workshopTools: true },
-  cartographer: { name: 'Dungeon Cartographer', icon: '◇', detail: '', workshopTools: false },
-  diablo2: { name: 'Emberwake', icon: '✧', detail: 'Diablo II', workshopTools: false },
+  balatro: { name: 'Blindside', workshopTools: true },
+  spire: { name: 'Slay the Spire', workshopTools: true },
+  battlegrounds: { name: 'Last Hearth', workshopTools: true },
+  cartographer: { name: 'Dungeon Cartographer', workshopTools: false },
+  diablo2: { name: 'Emberwake', workshopTools: false },
   'night-passage': {
     name: 'Night Passage',
-    icon: '☾',
-    detail: 'Action Roguelite',
     workshopTools: false,
   },
 } as const;

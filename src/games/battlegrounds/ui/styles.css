@@ -13,10 +13,6 @@
 .battlegrounds-theme .topbar {
   background: #282b23;
 }
-.battlegrounds-theme .game-choice.selected {
-  background: #4a4430;
-  border-color: #8c744b;
-}
 .battlegrounds-theme .adventure-notice {
   border-color: #bc9251;
 }

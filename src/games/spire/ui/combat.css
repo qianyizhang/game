@@ -200,8 +200,11 @@
   }
 }
 @media (min-width: 980px) and (max-height: 850px) {
-  .app-shell.spire-theme:has(.in-combat) .topbar {
-    min-height: 52px;
+  .in-combat .sts-battlefield {
+    padding-block: 4px;
+  }
+  .in-combat .sts-pile-buttons {
+    padding-block: 4px;
   }
   .spire-theme .spire-table.in-combat {
     padding-block: 7px;

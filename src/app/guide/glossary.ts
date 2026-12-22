@@ -1048,7 +1048,3 @@ export const GLOSSARY: GlossaryTerm[] = [
     ['escape', 'finishing-time bonus', 'executed ticks'],
   ),
 ];
-
-export function termHref(id: string) {
-  return `?guide=glossary&term=${id}#term-${id}`;
-}

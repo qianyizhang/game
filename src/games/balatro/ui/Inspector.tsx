@@ -5,31 +5,54 @@ import type { RunState, HandType } from '../domain/types';
 import type { SelectionPreview } from '../domain/selection';
 
 const number = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+function StartingValues() {
+  return (
+    <>
+      <h4>Starting hand values</h4>
+      <div className="hand-levels">
+        {Object.entries(HANDS).map(([id, definition]) => (
+          <div key={id}>
+            <span>{definition.name}</span>
+            <strong>
+              {definition.chips} × {definition.mult}
+            </strong>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
 export function Inspector({ run, preview }: { run: RunState; preview: SelectionPreview }) {
   const [tab, setTab] = useState('Score');
   const score = preview ? preview.score : run.lastScore;
   return (
     <aside className="inspector">
       <div className="inspector-title">
-        <span className="eyebrow">UNDER THE HOOD</span>
-        <span className="live-dot" />
+        <span className="eyebrow">HAND INSPECTOR</span>
       </div>
       <div className="tabs inspector-tabs">
         {['Score', 'Deck', 'Guide', 'Log'].map((item) => (
-          <button key={item} onClick={() => setTab(item)} className={tab === item ? 'active' : ''}>
+          <button
+            key={item}
+            aria-pressed={tab === item}
+            onClick={() => setTab(item)}
+            className={tab === item ? 'active' : ''}
+          >
             {item}
           </button>
         ))}
       </div>
       {tab === 'Score' && (
         <>
-          <h3>{preview ? 'Your hand, explained.' : 'Follow every effect.'}</h3>
+          <h3>{preview ? 'Your hand, explained.' : score ? 'Last hand' : 'How scoring works'}</h3>
           <p className="muted small">
             {preview?.kind === 'incomplete'
               ? 'The Five requires exactly five cards.'
               : preview
                 ? 'Live preview · growth applies afterward. Glass breakage happens after scoring.'
-                : 'Select cards to inspect a score, or review your last played hand below.'}
+                : score
+                  ? 'Select cards to preview your next hand.'
+                  : 'Chips × multiplier gives your score. Select up to five cards to preview a hand.'}
           </p>
           {score ? (
             <>
@@ -61,14 +84,7 @@ export function Inspector({ run, preview }: { run: RunState; preview: SelectionP
               score.
             </p>
           ) : (
-            <div className="inspector-empty">
-              <span>ƒ</span>
-              <p>
-                A hand is a little program.
-                <br />
-                Watch yours come together.
-              </p>
-            </div>
+            <StartingValues />
           )}
         </>
       )}
@@ -149,17 +165,7 @@ export function Inspector({ run, preview }: { run: RunState; preview: SelectionP
               Boss restrictions are visible before entry.
             </p>
           </div>
-          <h4>Starting hand values</h4>
-          <div className="hand-levels">
-            {Object.entries(HANDS).map(([id, definition]) => (
-              <div key={id}>
-                <span>{definition.name}</span>
-                <strong>
-                  {definition.chips} × {definition.mult}
-                </strong>
-              </div>
-            ))}
-          </div>
+          <StartingValues />
         </>
       )}
       {tab === 'Log' && (

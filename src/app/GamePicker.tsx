@@ -1,6 +1,49 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { GAME_METADATA, type GameId } from './games';
 export type { GameId } from './games';
+
+export function WorkshopHeader({
+  game,
+  page,
+  children,
+  links,
+}: {
+  game?: GameId;
+  page?: 'games' | 'glossary';
+  children?: ReactNode;
+  links?: string;
+}) {
+  const suffix = game ? `&game=${game}` : '';
+  return (
+    <nav className="workshop-masthead" aria-label="Card Workshop">
+      <a className="workshop-brand" href={`?guide=games${suffix}`}>
+        Card <em>Workshop</em>
+      </a>
+      {children}
+      <div className="game-guides" id={links}>
+        <a href={`?guide=games${suffix}`} aria-current={page === 'games' ? 'page' : undefined}>
+          Explore all games
+        </a>
+        <a
+          href={`?guide=glossary${suffix}`}
+          aria-current={page === 'glossary' ? 'page' : undefined}
+        >
+          Look up a term
+        </a>
+        {page ? (
+          <a className="return-game" href={game ? `?game=${game}` : './'}>
+            {game ? 'Return to ' + GAME_METADATA[game].name : 'Back to play'}
+          </a>
+        ) : (
+          <a href="?prototype=scrapyard" aria-label="Try Scrapyard · horde prototype →">
+            Scrapyard <small>Prototype</small>
+          </a>
+        )}
+      </div>
+    </nav>
+  );
+}
+
 export function GamePicker({
   current,
   onSwitch,
@@ -27,10 +70,8 @@ export function GamePicker({
         toggle.current.focus();
       }}
     >
-      <div className="game-switcher">
-        <label htmlFor="game-picker">PLAY A GAME</label>
+      <WorkshopHeader game={current} links={links}>
         <select
-          id="game-picker"
           aria-label="Choose game"
           value={current}
           onChange={(event) => onSwitch(event.target.value as GameId)}
@@ -38,7 +79,6 @@ export function GamePicker({
           {Object.entries(GAME_METADATA).map(([id, game]) => (
             <option key={id} value={id}>
               {game.name}
-              {game.detail ? ` · ${game.detail}` : ''}
             </option>
           ))}
         </select>
@@ -52,28 +92,21 @@ export function GamePicker({
         >
           More <span aria-hidden="true">{open ? '▴' : '▾'}</span>
         </button>
-      </div>
-      <div className="game-guides" id={links}>
-        <a className="game-guide-entry" href={`?guide=games&game=${current}`}>
-          Explore all games →
-        </a>
-        <a className="game-guide-entry" href={`?guide=glossary&game=${current}`}>
-          Look up a term →
-        </a>
-        <a className="game-guide-entry" href="?prototype=scrapyard">
-          Try Scrapyard · horde prototype →
-        </a>
-      </div>
-      {children}
-      {/* A player may enter on desktop and return at phone width. Keep the trigger focusable. */}
-      {workshopLinks && (
-        <div
-          className="game-workshop"
-          id={`${links}-workshop`}
-          onClickCapture={() => setOpen(true)}
-        >
-          {workshopLinks}
-        </div>
+      </WorkshopHeader>
+      {children && (
+        <nav className="sidebar" aria-label="Main navigation">
+          {children}
+          {/* Keep the trigger focusable when returning at a narrower width. */}
+          {workshopLinks && (
+            <div
+              className="game-workshop"
+              id={`${links}-workshop`}
+              onClickCapture={() => setOpen(true)}
+            >
+              {workshopLinks}
+            </div>
+          )}
+        </nav>
       )}
     </div>
   );

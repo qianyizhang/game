@@ -75,27 +75,23 @@ export default function Challenges({ onExit }: { onExit: () => void }) {
   const back = () => choose(null);
   return (
     <div className={`challenge-workspace ${theme}`}>
-      <nav className="challenge-topbar" aria-label="Challenge navigation">
-        <button onClick={onExit}>← Return to my run</button>
-        <strong>
-          CARD WORKSHOP <span>/ CHALLENGES</span>
+      <nav className="workshop-masthead challenge-topbar" aria-label="Challenge navigation">
+        <strong className="workshop-brand">
+          Card <em>Workshop</em>
         </strong>
-        <span>LOCAL PLAY · SAVED SEPARATELY</span>
+        <span>Challenges</span>
+        <button onClick={onExit}>← Return to my run</button>
       </nav>
       <main className="challenge-main">
         {!selected && (
           <>
             <header className="challenge-library-heading">
-              <p className="eyebrow">THREE TABLES. THREE TURNING POINTS.</p>
               <h1 ref={title} tabIndex={-1}>
                 Find the better move.
               </h1>
               <p>
-                Short tactical puzzles for players who know the basics. Commit a choice, inspect
-                what happened, then try another line.
-              </p>
-              <p className="muted">
-                Your normal runs and practice branches stay where you left them.
+                Try a tactic, inspect the result and play it another way. Puzzles save separately
+                from your runs.
               </p>
               <p className="challenge-library-progress">
                 {entries.filter((entry) => entry.progress.cleared).length} of {catalogue.length}{' '}

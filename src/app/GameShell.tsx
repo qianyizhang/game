@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GamePicker, type GameId } from './GamePicker';
-import { GAME_METADATA } from './games';
+import { GameGuideArt } from './guide/GameGuideArt';
 
 interface Controls {
   error: string;
@@ -63,78 +63,42 @@ export function GameShell({
   }, [focused]);
   return (
     <div className={`app-shell ${gameId}-theme${focused ? ' table-focus' : ''}`}>
-      <nav className="sidebar" aria-label="Main navigation">
-        <a
-          className="brand"
-          aria-label="Card Workshop · Back to play"
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            onView('play');
-          }}
+      <GamePicker current={gameId} onSwitch={onSwitch} workshopLinks={workshopLinks}>
+        <button
+          aria-current={view === 'play' ? 'page' : undefined}
+          className={`game-choice ${view === 'play' ? 'selected' : ''}`}
+          onClick={() => onView('play')}
         >
-          <span className="brand-mark">▧</span>
-          <span>
-            CARD
-            <br />
-            WORKSHOP<span className="brand-period">.</span>
-          </span>
-        </a>
-        <GamePicker current={gameId} onSwitch={onSwitch} workshopLinks={workshopLinks}>
-          <button
-            aria-current={view === 'play' ? 'page' : undefined}
-            className={`game-choice ${view === 'play' ? 'selected' : ''}`}
-            onClick={() => onView('play')}
-          >
-            <span>{GAME_METADATA[gameId].icon}</span>
-            <div>
-              <strong>{title}</strong>
-              <small>{subtitle}</small>
-            </div>
+          <GameGuideArt game={gameId} />
+          <div>
+            <strong>{title}</strong>
+            <small>{subtitle}</small>
+          </div>
+        </button>
+        <div className="game-tabs">
+          <button className="nav-link" data-challenge-entry onClick={onChallenges}>
+            ◇ Challenges
           </button>
-          <div className="nav-divider" />
-          <div className="game-tabs">
-            <button className="nav-link" data-challenge-entry onClick={onChallenges}>
-              ◇ Challenges
-            </button>
-            <button
-              aria-label="Collection"
-              aria-current={view === 'collection' ? 'page' : undefined}
-              className={`nav-link ${view === 'collection' ? 'active' : ''}`}
-              onClick={() => onView('collection')}
-            >
-              ▦ Collection
-            </button>
-            <button
-              aria-label="Rules & workshop"
-              aria-current={view === 'guide' ? 'page' : undefined}
-              className={`nav-link ${view === 'guide' ? 'active' : ''}`}
-              onClick={() => onView('guide')}
-            >
-              ⌘ Rules & workshop
-            </button>
-          </div>
-        </GamePicker>
-        {!workshopLinks && (
-          <div className="sidebar-bottom">
-            <span className="sidebar-flower">✳</span>
-            <p>
-              Learn the rules.
-              <br />
-              Find the edges.
-              <br />
-              <strong>Make something fun.</strong>
-            </p>
-            <small>LOCAL PLAY · READABLE RULES</small>
-          </div>
-        )}
-      </nav>
+          <button
+            aria-label="Collection"
+            aria-current={view === 'collection' ? 'page' : undefined}
+            className={`nav-link ${view === 'collection' ? 'active' : ''}`}
+            onClick={() => onView('collection')}
+          >
+            Collection
+          </button>
+          <button
+            aria-label="Rules & workshop"
+            aria-current={view === 'guide' ? 'page' : undefined}
+            className={`nav-link ${view === 'guide' ? 'active' : ''}`}
+            onClick={() => onView('guide')}
+          >
+            Rules & workshop
+          </button>
+        </div>
+      </GamePicker>
       <div className="workspace">
         <header className="topbar">
-          <div className="breadcrumb">
-            CARD WORKSHOP <span>/</span>
-            <strong>{title.toUpperCase()}</strong>
-          </div>
           <div className="topbar-actions">
             {view === 'play' ? (
               <button
@@ -193,10 +157,6 @@ export function GameShell({
           }}
         />
         {typeof children === 'function' ? children(() => setNewRun(true)) : children}
-        <footer className="footer">
-          <span>{title.toUpperCase()} / CARD WORKSHOP</span>
-          <span>Built to be played. Made to be changed.</span>
-        </footer>
       </div>
       <dialog
         ref={dialog}
