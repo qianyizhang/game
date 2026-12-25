@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { GAME_METADATA, type GameId } from './games';
+import { useI18n } from './i18n';
 export type { GameId } from './games';
 
 export function WorkshopHeader({
@@ -15,32 +16,50 @@ export function WorkshopHeader({
   links?: string;
   extra?: ReactNode;
 }) {
+  const { lang, toggleLang } = useI18n();
+  const zh = lang === 'zh';
   const suffix = game ? `&game=${game}` : '';
   return (
-    <nav className="workshop-masthead" aria-label="Card Workshop">
+    <nav className="workshop-masthead" aria-label={zh ? '卡牌工坊' : 'Card Workshop'}>
       <a className="workshop-brand" href="./">
-        Card <em>Workshop</em>
+        {zh ? (
+          <>
+            卡牌<em>工坊</em>
+          </>
+        ) : (
+          <>
+            Card <em>Workshop</em>
+          </>
+        )}
       </a>
       {children}
       <div className="game-guides" id={links}>
         <a href={`?guide=games${suffix}`} aria-current={page === 'games' ? 'page' : undefined}>
-          Explore all games
+          {zh ? '探索全部游戏' : 'Explore all games'}
         </a>
         <a
           href={`?guide=glossary${suffix}`}
           aria-current={page === 'glossary' ? 'page' : undefined}
         >
-          Look up a term
+          {zh ? '术语速查' : 'Look up a term'}
         </a>
-        {page && game ? (
+        {page && game && (
           <a className="return-game" href={`?game=${game}`}>
-            Return to {GAME_METADATA[game].name}
-          </a>
-        ) : (
-          <a href="?prototype=scrapyard" aria-label="Try Scrapyard · horde prototype →">
-            Scrapyard <small>Prototype</small>
+            {zh ? `返回 ${GAME_METADATA[game].name}` : `Return to ${GAME_METADATA[game].name}`}
           </a>
         )}
+        <a href="https://github.com/qianyizhang/game" target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+        <a href="https://qianyizhang.github.io/">{zh ? '← 项目索引' : '← Projects'}</a>
+        <button
+          type="button"
+          className="lang-toggle"
+          title={zh ? 'Switch to English' : '切换到中文'}
+          onClick={toggleLang}
+        >
+          {zh ? 'EN' : '中文'}
+        </button>
         {extra}
       </div>
     </nav>
@@ -58,6 +77,8 @@ export function GamePicker({
   children?: ReactNode;
   workshopLinks?: ReactNode;
 }) {
+  const { lang } = useI18n();
+  const zh = lang === 'zh';
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const links = useId();
@@ -75,7 +96,7 @@ export function GamePicker({
     >
       <WorkshopHeader game={current} links={links} extra={!children && workshopLinks}>
         <select
-          aria-label="Choose game"
+          aria-label={zh ? '选择游戏' : 'Choose game'}
           value={current}
           onChange={(event) => onSwitch(event.target.value as GameId)}
         >
@@ -93,11 +114,11 @@ export function GamePicker({
           aria-controls={children && workshopLinks ? `${links} ${links}-workshop` : links}
           onClick={() => setOpen(!open)}
         >
-          More <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          {zh ? '更多' : 'More'} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
         </button>
       </WorkshopHeader>
       {children && (
-        <nav className="sidebar" aria-label="Main navigation">
+        <nav className="sidebar" aria-label={zh ? '主导航' : 'Main navigation'}>
           {children}
           {/* Keep the trigger focusable when returning at a narrower width. */}
           {workshopLinks && (

@@ -1,21 +1,28 @@
 import { useEffect, useRef } from 'react';
-import { GAME_GUIDES } from './games';
+import { getGameGuides, type GameGuideEntry } from './games';
 import { canonicalGameId, type GameId } from '../games';
 import { GameGuideArt } from './GameGuideArt';
 import { WorkshopHeader } from '../GamePicker';
+import { useI18n } from '../i18n';
 import './GameGuide.css';
 
 function LibraryEntry({
   game,
   current,
+  zh,
 }: {
-  game: (typeof GAME_GUIDES)[number];
+  game: GameGuideEntry;
   current: GameId | null;
+  zh: boolean;
 }) {
   const instructions = useRef<HTMLDialogElement>(null);
   const play = (
-    <a className="game-guide-play" href={`?game=${game.id}`} aria-label={`Play ${game.name}`}>
-      Play <span aria-hidden="true">→</span>
+    <a
+      className="game-guide-play"
+      href={`?game=${game.id}`}
+      aria-label={zh ? `开始游玩 ${game.name}` : `Play ${game.name}`}
+    >
+      {zh ? '开始游玩' : 'Play'} <span aria-hidden="true">→</span>
     </a>
   );
   return (
@@ -37,7 +44,7 @@ function LibraryEntry({
             aria-haspopup="dialog"
             onClick={() => instructions.current?.showModal()}
           >
-            How to play
+            {zh ? '玩法说明' : 'How to play'}
           </button>
           {play}
         </div>
@@ -46,22 +53,22 @@ function LibraryEntry({
         <header>
           <h2 id={`rules-${game.id}`}>{game.name}</h2>
           <button type="button" onClick={() => instructions.current?.close()}>
-            Close
+            {zh ? '关闭' : 'Close'}
           </button>
         </header>
         <div className="game-instructions-body" tabIndex={0}>
           <p className="game-guide-reference">{game.reference}</p>
           <p>{game.description}</p>
-          <h3>Your first moves</h3>
+          <h3>{zh ? '新手前三步' : 'Your first moves'}</h3>
           <ol>
             {game.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
           <dl>
-            <dt>The goal</dt>
+            <dt>{zh ? '目标' : 'The goal'}</dt>
             <dd>{game.goal}</dd>
-            <dt>Controls</dt>
+            <dt>{zh ? '操作' : 'Controls'}</dt>
             <dd>{game.controls}</dd>
           </dl>
           <aside>{game.tip}</aside>
@@ -71,7 +78,7 @@ function LibraryEntry({
             className="game-guide-terms"
             href={`?guide=glossary&group=${game.id}&game=${current ?? game.id}`}
           >
-            Terms for {game.name} →
+            {zh ? `查看 ${game.name} 术语 →` : `Terms for ${game.name} →`}
           </a>
           {play}
         </div>
@@ -81,8 +88,13 @@ function LibraryEntry({
 }
 
 export default function GameGuide() {
+  const { lang } = useI18n();
+  const zh = lang === 'zh';
+  const guides = getGameGuides(lang);
   useEffect(() => {
-    document.title = 'Game library · Card Workshop';
+    document.title = zh ? '游戏库 · 卡牌工坊' : 'Game library · Card Workshop';
+  }, [zh]);
+  useEffect(() => {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
   const current = canonicalGameId(new URLSearchParams(location.search).get('game'));
@@ -91,23 +103,26 @@ export default function GameGuide() {
       <WorkshopHeader page="games" game={current ?? undefined} />
       <main className="game-guide">
         <header className="game-guide-intro">
-          <h1 id="guide-title">Game library</h1>
-          <p>Each game saves separately in this browser. Play picks up where you left off.</p>
+          <h1 id="guide-title">{zh ? '游戏库' : 'Game library'}</h1>
+          <p>
+            {zh
+              ? '每款游戏的进度独立保存在当前浏览器中，点击“开始游玩”即可接着上次继续。'
+              : 'Each game saves separately in this browser. Play picks up where you left off.'}
+          </p>
         </header>
-        <nav aria-label="Games in this guide" className="guide-index">
-          {GAME_GUIDES.map((game) => (
-            <a key={game.id} href={`#guide-${game.id}`}>
-              {game.name}
-            </a>
-          ))}
-        </nav>
         <div className="game-guide-grid">
-          {GAME_GUIDES.map((game) => (
-            <LibraryEntry key={game.id} game={game} current={current} />
+          {guides.map((game) => (
+            <LibraryEntry key={game.id} game={game} current={current} zh={zh} />
           ))}
         </div>
         <footer>
-          <a href="#guide-title">Back to top ↑</a>
+          <a href="#guide-title">{zh ? '回到顶部 ↑' : 'Back to top ↑'}</a>
+          <a
+            href="?prototype=scrapyard"
+            aria-label={zh ? '试玩 Scrapyard · 尸潮原型 →' : 'Try Scrapyard · horde prototype →'}
+          >
+            {zh ? 'Scrapyard 原型' : 'Scrapyard prototype'}
+          </a>
         </footer>
       </main>
     </div>

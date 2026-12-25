@@ -2,6 +2,7 @@ import { ContentBoundary } from './ContentBoundary';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { GamePicker, type GameId } from './GamePicker';
 import { canonicalGameId, GAME_METADATA } from './games';
+import { I18nProvider, useI18n } from './i18n';
 import './Hub.css';
 
 const BlindsidePolicyReview = lazy(() => import('../games/balatro/agent/Review'));
@@ -32,11 +33,23 @@ const KEY = 'card-workshop.active-game';
 const GameGuide = lazy(() => import('./guide/GameGuide'));
 const Glossary = lazy(() => import('./guide/GameGlossary'));
 export default function Hub() {
+  return (
+    <I18nProvider>
+      <HubRouter />
+    </I18nProvider>
+  );
+}
+
+function HubRouter() {
+  const { lang } = useI18n();
+  const zh = lang === 'zh';
   const query = new URLSearchParams(location.search);
   if (query.get('prototype') === 'scrapyard')
     return (
       <ContentBoundary>
-        <Suspense fallback={<p role="status">Opening Scrapyard…</p>}>
+        <Suspense
+          fallback={<p role="status">{zh ? '正在打开 Scrapyard…' : 'Opening Scrapyard…'}</p>}
+        >
           <ScrapyardApp />
         </Suspense>
       </ContentBoundary>
@@ -53,7 +66,7 @@ export default function Hub() {
         <Suspense
           fallback={
             <main className="game-loading">
-              <p role="status">Opening the game guide…</p>
+              <p role="status">{zh ? '正在打开游戏库…' : 'Opening the game guide…'}</p>
             </main>
           }
         >
@@ -67,7 +80,7 @@ export default function Hub() {
         <Suspense
           fallback={
             <main className="game-loading">
-              <p role="status">Opening policy review…</p>
+              <p role="status">{zh ? '正在打开策略评审…' : 'Opening policy review…'}</p>
             </main>
           }
         >
@@ -89,6 +102,8 @@ export default function Hub() {
 }
 
 function GameHub() {
+  const { lang } = useI18n();
+  const zh = lang === 'zh';
   const [dccOpen, setDccOpen] = useState(
     () => new URLSearchParams(location.search).get('workbench') === 'dcc',
   );
@@ -164,8 +179,22 @@ function GameHub() {
     }
   });
   useEffect(() => {
-    document.title = `${dccOpen ? 'DCC Workbench' : artOpen ? '3D Object Studies' : challengeOpen ? 'Challenges' : GAME_METADATA[game].name} · Card Workshop`;
-  }, [game, challengeOpen, artOpen, dccOpen]);
+    const brand = zh ? '卡牌工坊' : 'Card Workshop';
+    const section = dccOpen
+      ? zh
+        ? 'DCC 工作台'
+        : 'DCC Workbench'
+      : artOpen
+        ? zh
+          ? '3D 物件研究'
+          : '3D Object Studies'
+        : challengeOpen
+          ? zh
+            ? '挑战'
+            : 'Challenges'
+          : GAME_METADATA[game].name;
+    document.title = `${section} · ${brand}`;
+  }, [game, challengeOpen, artOpen, dccOpen, zh]);
   const change = (id: GameId) => {
     setGame(id);
     const url = new URL(location.href);
@@ -191,7 +220,7 @@ function GameHub() {
         className="dcc-workbench-entry"
         onClick={() => showDcc(true)}
       >
-        ↗ DCC workbench
+        {zh ? '↗ DCC 工作台' : '↗ DCC workbench'}
       </button>
       <button
         hidden={!GAME_METADATA[game].workshopTools}
@@ -199,11 +228,18 @@ function GameHub() {
         className="art-studio-entry"
         onClick={() => showArt(true)}
       >
-        ↗ 3D art gallery
+        {zh ? '↗ 3D 美术馆' : '↗ 3D art gallery'}
       </button>
+      <a
+        href="?prototype=scrapyard"
+        className="scrapyard-entry"
+        aria-label={zh ? '试玩 Scrapyard · 尸潮原型 →' : 'Try Scrapyard · horde prototype →'}
+      >
+        {zh ? '↗ Scrapyard 原型' : '↗ Scrapyard prototype'}
+      </a>
       {import.meta.env.DEV && (
         <a href="/__art/" className="art-history-entry">
-          ↗ 2D asset gallery
+          {zh ? '↗ 2D 素材库' : '↗ 2D asset gallery'}
         </a>
       )}
     </>
@@ -212,8 +248,8 @@ function GameHub() {
     onSwitch: change,
     onChallenges: () => showChallenges(true),
     workshopLinks: !challengeOpen && (
-      <div role="group" aria-label="Workshop tools" className="workshop-links">
-        <span className="eyebrow">Workshop tools</span>
+      <div role="group" aria-label={zh ? '工坊工具' : 'Workshop tools'} className="workshop-links">
+        <span className="eyebrow">{zh ? '工坊工具' : 'Workshop tools'}</span>
         {workshopLinks}
       </div>
     ),
@@ -227,7 +263,7 @@ function GameHub() {
             fallback={
               <main className="game-loading">
                 <GamePicker current={game} onSwitch={change} />
-                <p role="status">Opening your table…</p>
+                <p role="status">{zh ? '正在打开牌桌…' : 'Opening your table…'}</p>
               </main>
             }
           >
@@ -261,8 +297,10 @@ function GameHub() {
           <Suspense
             fallback={
               <main className="game-loading">
-                <button onClick={() => showChallenges(false)}>← Return to my run</button>
-                <p role="status">Opening challenges…</p>
+                <button onClick={() => showChallenges(false)}>
+                  {zh ? '← 返回当前对局' : '← Return to my run'}
+                </button>
+                <p role="status">{zh ? '正在打开挑战…' : 'Opening challenges…'}</p>
               </main>
             }
           >
@@ -274,7 +312,7 @@ function GameHub() {
         <Suspense
           fallback={
             <main className="game-loading">
-              <p role="status">Opening object studies…</p>
+              <p role="status">{zh ? '正在打开 3D 物件研究…' : 'Opening object studies…'}</p>
             </main>
           }
         >
@@ -285,8 +323,10 @@ function GameHub() {
         <Suspense
           fallback={
             <main className="game-loading">
-              <button onClick={() => showDcc(false)}>← Return to my table</button>
-              <p role="status">Opening the DCC workbench…</p>
+              <button onClick={() => showDcc(false)}>
+                {zh ? '← 返回牌桌' : '← Return to my table'}
+              </button>
+              <p role="status">{zh ? '正在打开 DCC 工作台…' : 'Opening the DCC workbench…'}</p>
             </main>
           }
         >

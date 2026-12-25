@@ -66,6 +66,22 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+.game-guides .lang-toggle {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.3;
+  color: #e6dec8;
+  background: transparent;
+  border: 1px solid #4d6b5d;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.game-guides .lang-toggle:hover:not(:disabled) {
+  color: #f1ca7b;
+  border-color: #a8935c;
+  background: #14322c;
+}
 .game-more {
   display: none;
 }

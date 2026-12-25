@@ -39,10 +39,7 @@ test('illustrated guide explains all games and returns to the saved run', async 
   }
   await page.screenshot({ path: info.outputPath('guide-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page
-    .getByRole('navigation', { name: 'Games in this guide' })
-    .getByRole('link', { name: /Night Passage/ })
-    .click();
+  await page.getByRole('heading', { name: 'Night Passage', exact: true }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('heading', { name: 'Night Passage', exact: true })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: info.outputPath('guide-phone.png'), fullPage: true });
@@ -250,4 +247,76 @@ test('the six games open inside a stable laptop frame', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Card Workshop' })).toBeInViewport({
     ratio: 1,
   });
+});
+
+test('language toggle switches Card Workshop between English and Chinese without overflow', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { name: 'Game library', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: '中文', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
+  await expect(page).toHaveTitle('游戏库 · 卡牌工坊');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /六款卡牌、策略与动作游戏/,
+  );
+  await expect(page.getByRole('heading', { name: '游戏库', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '探索全部游戏', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '术语速查', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '← 项目索引', exact: true })).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(6);
+  for (const play of await page.getByRole('link', { name: /^开始游玩 / }).all())
+    await expect(play).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+
+  const blindside = page.getByRole('article', { name: 'Blindside', exact: true });
+  await expect(blindside).toContainText('扑克构筑 · 回合制');
+  await expect(blindside).toContainText('用一手小牌，打出惊人高分。');
+  await blindside.getByRole('button', { name: '玩法说明', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Blindside', exact: true });
+  await expect(dialog.getByRole('heading', { name: '新手前三步', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('listitem')).toHaveCount(3);
+  await expect(dialog).toContainText('目标');
+  await expect(dialog).toContainText('操作');
+  await expect(
+    dialog.getByRole('link', { name: '查看 Blindside 术语 →', exact: true }),
+  ).toBeVisible();
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.getByRole('link', { name: '术语速查', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
+  await expect(page).toHaveTitle('术语速查 · 卡牌工坊');
+  await expect(page.getByRole('heading', { name: '术语速查', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: '术语分类' })).toBeVisible();
+  await expect(page.getByText('工坊讨论语境示例', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Visual glossary · Card Workshop');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /Play six browser card/,
+  );
+  await expect(page.getByRole('heading', { name: 'Visual glossary', exact: true })).toBeVisible();
+
+  await page.goto('/?lang=zh-CN');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
+  await expect(page.getByRole('heading', { name: '游戏库', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Game library · Card Workshop');
+  await expect(page.getByRole('heading', { name: 'Game library', exact: true })).toBeVisible();
+
+  expect(errors).toEqual([]);
 });

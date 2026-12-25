@@ -33,9 +33,6 @@
   color: #47584b;
   margin: 0;
 }
-.guide-index {
-  display: none;
-}
 .game-guide-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -196,6 +193,10 @@
   text-underline-offset: 4px;
 }
 .game-guide footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
   padding: 24px 0 40px;
   border-top: 1px solid #bdb8a1;
   font-size: 14px;
@@ -236,18 +237,6 @@
   .game-guide-grid {
     grid-template-columns: 1fr;
     gap: 20px;
-  }
-  .guide-index {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 16px;
-    padding-top: 10px;
-  }
-  .guide-index a {
-    font-size: 13px;
-    padding: 8px 0;
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 }
 

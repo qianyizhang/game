@@ -1,4 +1,5 @@
 import { GAME_GUIDES } from './games';
+import type { Lang } from '../i18n';
 
 export const GLOSSARY_GROUPS = [
   { id: 'shared', name: 'Across games' },
@@ -6,6 +7,20 @@ export const GLOSSARY_GROUPS = [
   { id: 'development', name: 'Development & review' },
   ...GAME_GUIDES.map(({ id, name }) => ({ id, name })),
 ];
+
+const GLOSSARY_GROUP_NAMES_ZH: Record<string, string> = {
+  shared: '通用概念',
+  ai: 'AI 与评测实验',
+  development: '开发与评审',
+};
+
+export function getGlossaryGroups(lang: Lang): { id: string; name: string }[] {
+  if (lang !== 'zh') return GLOSSARY_GROUPS;
+  return GLOSSARY_GROUPS.map((entry) => ({
+    id: entry.id,
+    name: GLOSSARY_GROUP_NAMES_ZH[entry.id] ?? entry.name,
+  }));
+}
 export type TermVisual =
   | 'policy'
   | 'evidence'
